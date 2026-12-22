@@ -5,8 +5,8 @@
   #cv{display:block;width:100vw;height:100vh;cursor:crosshair;}
   .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:rgba(2,3,5,0.88);z-index:50;text-align:center;}
-  .panel{background:#0b0e12;border:1px solid #2c3540;border-radius:10px;padding:28px 36px;max-width:640px;
-    max-height:80vh;overflow-y:auto;box-shadow:0 0 60px rgba(0,0,0,0.9);text-align:left;
+  .panel{background:linear-gradient(165deg,#12161c 0%,#0b0e12 55%,#090b0e 100%);border:1px solid #2c3540;border-radius:10px;padding:28px 36px;max-width:640px;
+    max-height:80vh;overflow-y:auto;box-shadow:0 0 60px rgba(0,0,0,0.9),inset 0 1px 0 rgba(255,255,255,0.04),inset 0 0 50px rgba(0,0,0,0.4);text-align:left;
     animation:panelIn .32s cubic-bezier(.2,.8,.25,1);}
   @keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(0.985);}to{opacity:1;transform:none;}}
   @media (prefers-reduced-motion: reduce){.panel{animation:none;}}
@@ -25,9 +25,10 @@
   h1{font-size:2.1em;letter-spacing:0.14em;color:#ffd76a;margin:0 0 4px;text-shadow:0 0 24px rgba(255,180,60,0.35);}
   h1 small{display:block;font-size:0.38em;color:#8fa3b8;letter-spacing:0.35em;margin-top:6px;}
   h2{color:#ffd76a;letter-spacing:0.08em;margin-top:0;}
-  .btn{display:inline-block;margin-top:18px;padding:12px 34px;background:#1a2430;border:1px solid #ffd76a;
-    color:#ffd76a;font-size:1.05em;letter-spacing:0.12em;border-radius:6px;cursor:pointer;}
-  .btn:hover{background:#ffd76a;color:#10151b;}
+  .btn{display:inline-block;margin-top:18px;padding:12px 34px;background:linear-gradient(180deg,#232e3c,#161e28);border:1px solid #ffd76a;
+    color:#ffd76a;font-size:1.05em;letter-spacing:0.12em;border-radius:6px;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);}
+  .btn:hover{background:linear-gradient(180deg,#ffe49a,#ffd76a);color:#10151b;}
   .controls{columns:2;font-size:0.86em;color:#9db0c0;margin-top:14px;text-align:left;}
   .controls b{color:#e8d9a8;}
   /* ---- enhanced SCP main menu ------------------------------------------- */
@@ -98,6 +99,17 @@
   .modeBtn.active{border-color:#ffd76a;background:#1a2230;}
   .modeBtn.active .mbTitle{color:#ffe4a0;}
   .modeBtn:hover{border-color:#ffd76a;}
+  /* ===== GRAPHICS QUALITY SELECTOR (settings) ===== */
+  .qualityRow{display:flex;gap:8px;margin-top:6px;}
+  .qualBtn{flex:1;padding:8px 4px;text-align:center;background:#101720;border:1px solid #2c3a48;border-radius:6px;
+    font-size:0.8em;letter-spacing:0.1em;color:#9db0c0;cursor:pointer;transition:border-color .14s,background .14s,color .14s;}
+  .qualBtn:hover{border-color:#ffd76a;}
+  .qualBtn.active{border-color:#ffd76a;background:#1a2230;color:#ffe4a0;}
+  /* ===== FILM GRAIN (procedural, zero assets) — sits above every overlay and
+     the HUD so menus, panels and gameplay all pick up the same faint texture
+     instead of reading as flat vector-filled divs. ===== */
+  #grain{position:fixed;inset:0;z-index:999;pointer-events:none;opacity:0.05;mix-blend-mode:overlay;}
+  @media (prefers-reduced-motion: reduce){#grain{display:none;}}
   /* ===== MOBILE CONTROLS ===== */
   #mobileControls{position:fixed;inset:0;z-index:14;display:none;pointer-events:none;}
   body.mobile #mobileControls{display:block;}
@@ -387,6 +399,13 @@
 </style>
 
 <canvas id="cv"></canvas>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="grainFilter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0"/>
+  </filter>
+</svg>
+<div id="grain" style="filter:url(#grainFilter)"></div>
 
 <div id="hud">
   <div id="shiftLabel">STORE OPEN · 03:00</div>
@@ -633,6 +652,15 @@
     <div class="setRow">
       <label>FIELD OF VIEW <b id="setFovVal">74°</b></label>
       <input type="range" id="setFov" min="60" max="100" value="74">
+    </div>
+    <div class="setRow">
+      <label>GRAPHICS QUALITY</label>
+      <div class="qualityRow">
+        <div class="qualBtn" id="qualLow">LOW</div>
+        <div class="qualBtn" id="qualMedium">MEDIUM</div>
+        <div class="qualBtn" id="qualHigh">HIGH</div>
+      </div>
+      <div class="stDesc" style="margin-top:5px">Real shadows and bloom glow. Drop this first if the store stutters.</div>
     </div>
     <div class="setToggleRow">
       <div><div class="stName">SUBTITLES</div><div class="stDesc">Caption intercom lines and ambient narration.</div></div>
@@ -1183,6 +1211,12 @@ function applyBiomeTint(biome){
     YELLOW_HALL:[0xe8d88a,0.95], FLOODED:[0x9ab8b0,0.9], LV2000:[0x8ab0d8,0.95],
     SEASONAL:[0xc8a0a8,0.9], LV333:[0xb8b0a0,0.88], LV100:[0xffffff,1.2],
     EMPLOYEE_MAZE:[0x9ab0d8,0.95], LV777:[0xffd9a0,1.2], COLD:[0xa8cce0,1.0],
+    // extended per-level signatures: cozy levels push warm + bright,
+    // dread levels push cool/sickly + dim — mood by biome, not just color.
+    RETAIL:[0xd8d4c0,1.0], ARMORY:[0x9ab0c0,0.95], BACKROOMS:[0xb8b05a,0.72],
+    WRONG:[0xd8e0f0,1.05], CHECKOUTS:[0xcfd8e0,0.92], LV000:[0xe0d4a8,1.0],
+    LV234:[0xb8d0e8,1.0], LV12245:[0xffbd7a,0.9], LV404:[0xd0d8e8,0.85],
+    LV222:[0xc8d2dc,0.88], LV515:[0x8ab0ac,0.85], LV808:[0xd89a6a,0.8],
   }[biome]||[0xbfc4cc,1];
   game.ambTintHex=light[0]; game.ambMul=light[1];
 }
@@ -1806,9 +1840,14 @@ function rebuildFlowField(px,pz){
 
 // ================================ SECTION 9: ENEMIES =======================
 function makeSilhouette(w,h,eyeMat,eyeY){
+  // the distant-LOD stand-in for EVERY entity in the game (and the permanent
+  // body for Specters/Ghosts) — a rounded capsule-and-sphere read as a
+  // person-shape at a glance instead of two stacked crates.
   const g=new THREE.Group();
-  const body=new THREE.Mesh(geo(new THREE.BoxGeometry(w,h*0.62,w*0.6)),MAT.silhouette); body.position.y=h*0.45; g.add(body);
-  const head=new THREE.Mesh(geo(new THREE.BoxGeometry(w*0.55,h*0.22,w*0.5)),MAT.silhouette); head.position.y=h*0.86; g.add(head);
+  const bodyLen=h*0.62, bodyRad=Math.min(w*0.42,bodyLen*0.46);
+  const body=new THREE.Mesh(geo(new THREE.CapsuleGeometry(bodyRad,Math.max(0.05,bodyLen-bodyRad*2),4,8)),MAT.silhouette);
+  body.position.y=h*0.45; g.add(body);
+  const head=new THREE.Mesh(geo(new THREE.SphereGeometry(w*0.3,10,8)),MAT.silhouette); head.position.y=h*0.88; g.add(head);
   if(eyeMat){ [-1,1].forEach(s=>{ const e=new THREE.Mesh(geo(new THREE.BoxGeometry(0.05,0.05,0.05)),eyeMat);
     e.position.set(s*w*0.14,eyeY||h*0.88,w*0.3); g.add(e); }); }
   g.userData.head=head;
@@ -1833,6 +1872,7 @@ class Enemy{
     const g=new THREE.Group();
     if(typeof artHumanoid==='function'){
       this.detail=artHumanoid(this.type,d); g.add(this.detail);
+      this.detail.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; } });
       this.silo=makeSilhouette(d.w,d.h,null);   // pure black shape — no eye glow
       if(this.type==='crawler'){ this.silo.scale.y=0.5; this.silo.scale.x=1.6; }
       g.add(this.silo); this.silo.visible=false;
@@ -2704,13 +2744,13 @@ function placeFence(){
 // ---------- canvas helpers ----------
 function _cv(size){ const c=document.createElement('canvas'); c.width=c.height=size; return [c,c.getContext('2d')]; }
 function _cvWH(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; }
-function _tex(c,rx,ry){ const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rx)t.repeat.set(rx,ry||rx); t.anisotropy=4; disposables.push(t); return t; }
+function _tex(c,rx,ry){ const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rx)t.repeat.set(rx,ry||rx); t.anisotropy=8; disposables.push(t); return t; }
 function _noise(x,ctx,size,amt,alpha){ for(let i=0;i<amt;i++){ const v=(Math.random()*255)|0; ctx.fillStyle=`rgba(${v},${v},${v},${alpha})`; ctx.fillRect(Math.random()*size,Math.random()*size,1,1);} }
 function _grime(ctx,size,n,col){ for(let i=0;i<n;i++){ const r=8+Math.random()*40; const g=ctx.createRadialGradient(Math.random()*size,Math.random()*size,0,Math.random()*size,Math.random()*size,r); const a=0.04+Math.random()*0.12; g.addColorStop(0,`rgba(${col},${a})`); g.addColorStop(1,`rgba(${col},0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,0,0,7); ctx.fillRect(0,0,size,size);} }
 
 // ---------- TEXTURE FACTORY ----------
 const TextureFactory={
-  linoleum(){ const S=512,[c,x]=_cv(S); x.fillStyle='#c9c6bc'; x.fillRect(0,0,S,S);
+  linoleum(){ const S=768,[c,x]=_cv(S); x.fillStyle='#c9c6bc'; x.fillRect(0,0,S,S);
     // tile grid
     const tile=S/4; for(let i=0;i<=4;i++){ x.strokeStyle='rgba(60,58,52,0.5)'; x.lineWidth=2; x.beginPath(); x.moveTo(i*tile,0); x.lineTo(i*tile,S); x.moveTo(0,i*tile); x.lineTo(S,i*tile); x.stroke(); }
     // per-tile tint variation + speckle
@@ -2723,14 +2763,14 @@ const TextureFactory={
     _grime(x,S,10,'40,36,28');
     return _tex(c,6,5); },
 
-  concrete(){ const S=512,[c,x]=_cv(S); x.fillStyle='#43423f'; x.fillRect(0,0,S,S);
+  concrete(){ const S=768,[c,x]=_cv(S); x.fillStyle='#43423f'; x.fillRect(0,0,S,S);
     _noise(0,x,S,S*S*0.3,0.06); _grime(x,S,18,'20,20,18');
     for(let i=0;i<5;i++){ x.strokeStyle='rgba(25,25,23,0.5)'; x.lineWidth=1; x.beginPath(); let px=Math.random()*S,py=0; x.moveTo(px,py); for(let s=0;s<10;s++){px+=Math.random()*30-15;py+=S/10;x.lineTo(px,py);} x.stroke(); }
     // stains
     for(let i=0;i<8;i++){ const g=x.createRadialGradient(Math.random()*S,Math.random()*S,0,Math.random()*S,Math.random()*S,60); g.addColorStop(0,'rgba(30,26,18,0.3)'); g.addColorStop(1,'rgba(30,26,18,0)'); x.fillStyle=g; x.fillRect(0,0,S,S); }
     return _tex(c,7,6); },
 
-  metalShelf(){ const S=256,[c,x]=_cv(S); x.fillStyle='#7a8087'; x.fillRect(0,0,S,S);
+  metalShelf(){ const S=384,[c,x]=_cv(S); x.fillStyle='#7a8087'; x.fillRect(0,0,S,S);
     for(let i=0;i<S;i+=2){ x.fillStyle=`rgba(255,255,255,${Math.random()*0.05})`; x.fillRect(i,0,1,S); x.fillStyle=`rgba(0,0,0,${Math.random()*0.06})`; x.fillRect(i+1,0,1,S); }
     // sparse rust bloom along bottom edge, drawn as soft streaks not dots
     for(let i=0;i<40;i++){ const yy=S-Math.random()*Math.random()*S*0.35; const xx=Math.random()*S;
@@ -2748,7 +2788,7 @@ const TextureFactory={
     x.fillStyle='rgba(80,60,40,0.25)'; x.fillRect(0,S/2-9,S,2); x.fillRect(0,S/2+7,S,2);
     return _tex(c); },
 
-  ceilingTile(){ const S=256,[c,x]=_cv(S); x.fillStyle='#d7d4c9'; x.fillRect(0,0,S,S);
+  ceilingTile(){ const S=384,[c,x]=_cv(S); x.fillStyle='#d7d4c9'; x.fillRect(0,0,S,S);
     // 2x2 acoustic tiles with recessed grid
     x.strokeStyle='#8f8d84'; x.lineWidth=4; x.strokeRect(2,2,S-4,S-4); x.beginPath(); x.moveTo(S/2,0); x.lineTo(S/2,S); x.moveTo(0,S/2); x.lineTo(S,S/2); x.stroke();
     // pinhole texture
@@ -2757,7 +2797,7 @@ const TextureFactory={
     for(let i=0;i<4;i++){ const cx=Math.random()*S,cy=Math.random()*S; const g=x.createRadialGradient(cx,cy,2,cx,cy,20+Math.random()*40); g.addColorStop(0,'rgba(120,95,55,0.35)'); g.addColorStop(0.7,'rgba(140,110,60,0.18)'); g.addColorStop(1,'rgba(140,110,60,0)'); x.fillStyle=g; x.fillRect(0,0,S,S); }
     return _tex(c,4,3); },
 
-  wallPaint(){ const S=256,[c,x]=_cv(S); x.fillStyle='#6c727a'; x.fillRect(0,0,S,S);
+  wallPaint(){ const S=512,[c,x]=_cv(S); x.fillStyle='#6c727a'; x.fillRect(0,0,S,S);
     _noise(0,x,S,S*S*0.12,0.04);
     // scuffs low on the wall
     for(let i=0;i<50;i++){ const yy=S*0.55+Math.random()*S*0.45; x.strokeStyle=`rgba(30,30,32,${0.04+Math.random()*0.1})`; x.lineWidth=1+Math.random()*3; x.beginPath(); x.moveTo(Math.random()*S,yy); x.lineTo(Math.random()*S,yy+Math.random()*8-4); x.stroke(); }
@@ -2765,6 +2805,17 @@ const TextureFactory={
     return _tex(c,5,2); },
 
   plastic(dark){ const S=64,[c,x]=_cv(S); x.fillStyle=dark?'#2b3138':'#3a424b'; x.fillRect(0,0,S,S); _noise(0,x,S,S*S*0.1,0.05); return _tex(c); },
+
+  // generic subtle pore/weave noise — shared bump+roughness source for
+  // skin and every uniform fabric (and the player's own viewmodel hands),
+  // so flat single-color materials stop reading as dead plastic.
+  fabricNoise(){ const S=64,[c,x]=_cv(S); x.fillStyle='#e2e2e2'; x.fillRect(0,0,S,S);
+    // kept bright on average (~0.88) so using it as a roughnessMap only adds
+    // gentle multiplicative variation instead of darkening the base roughness
+    _noise(0,x,S,S*S*0.9,0.05);
+    for(let i=0;i<40;i++){ x.strokeStyle=`rgba(0,0,0,${0.02+Math.random()*0.04})`; x.lineWidth=1;
+      x.beginPath(); x.moveTo(Math.random()*S,0); x.lineTo(Math.random()*S,S); x.stroke(); }
+    return _tex(c,4,4); },
 
   rust(){ const S=128,[c,x]=_cv(S); x.fillStyle='#5a5f63'; x.fillRect(0,0,S,S);
     for(let i=0;i<S;i+=1){ x.fillStyle=`rgba(255,255,255,${Math.random()*0.04})`; x.fillRect(i,0,1,S); }
@@ -2867,43 +2918,49 @@ function buildArtMaterials(){
   buildArtTextures();
   const std=(o)=>new THREE.MeshStandardMaterial(o);
   const lam=(o)=>new THREE.MeshLambertMaterial(o);
+  const fabricTex=TextureFactory.fabricNoise();
   MAT={
     // polished linoleum: matte grime up close, long fluorescent streaks down
-    // the aisle (the reference-photo look) via low-rough envmap reflection
-    floor:std({map:TX.lino,color:0xb0ada4,roughness:0.68,metalness:0.0,envMapIntensity:0.16}),
-    floorBack:std({map:TX.concrete,roughness:0.92,metalness:0.02}),
-    wall:std({map:TX.wall,roughness:0.85,metalness:0.03}),
-    ceil:lam({map:TX.ceil}),
-    shelf:std({map:TX.metal,roughness:0.5,metalness:0.7,envMapIntensity:0.7}),
-    shelfGoods:std({map:TX.card,roughness:0.85,metalness:0}),
-    crate:std({map:TX.card,roughness:0.9,metalness:0}),
+    // the aisle (the reference-photo look) via low-rough envmap reflection.
+    // bumpMap reuses the diffuse canvas itself — every scuff/crack/grime
+    // speck drawn into the texture now physically perturbs the surface
+    // normal too, so the new dynamic shadows/flashlight catch real texture.
+    floor:std({map:TX.lino,color:0xb0ada4,roughness:0.68,metalness:0.0,envMapIntensity:0.16,bumpMap:TX.lino,bumpScale:0.012}),
+    floorBack:std({map:TX.concrete,roughness:0.92,metalness:0.02,bumpMap:TX.concrete,bumpScale:0.03}),
+    wall:std({map:TX.wall,roughness:0.85,metalness:0.03,bumpMap:TX.wall,bumpScale:0.018}),
+    ceil:std({map:TX.ceil,roughness:0.9,metalness:0,bumpMap:TX.ceil,bumpScale:0.01}),
+    shelf:std({map:TX.metal,roughness:0.5,metalness:0.7,envMapIntensity:0.7,bumpMap:TX.metal,bumpScale:0.01}),
+    shelfGoods:std({map:TX.card,roughness:0.85,metalness:0,bumpMap:TX.card,bumpScale:0.012}),
+    crate:std({map:TX.card,roughness:0.9,metalness:0,bumpMap:TX.card,bumpScale:0.012}),
     register:std({map:TX.plasticD,roughness:0.6,metalness:0.1}),
     fixtureOn:new THREE.MeshBasicMaterial({color:0xf7f3dd}),
     fixtureOff:new THREE.MeshBasicMaterial({color:0x181815}),
-    fixtureHousing:std({map:TX.metal,roughness:0.6,metalness:0.6,color:0x9a9a96}),
+    fixtureHousing:std({map:TX.metal,roughness:0.6,metalness:0.6,color:0x9a9a96,bumpMap:TX.metal,bumpScale:0.012}),
     silhouette:new THREE.MeshBasicMaterial({color:0x000000}),
     eyes:new THREE.MeshBasicMaterial({color:0xff2211}),
     childEyes:new THREE.MeshBasicMaterial({color:0x9fd8ff}),
     specter:new THREE.MeshBasicMaterial({color:0xbfd8e0,transparent:true,opacity:0.24}),
     puddle:new THREE.MeshStandardMaterial({color:0x0c1a26,roughness:0.05,metalness:0.4,transparent:true,opacity:0.7,envMapIntensity:1.2}),
-    vault:std({map:TX.metal,roughness:0.45,metalness:0.85,color:0xb59a52,envMapIntensity:0.8}),
-    genr:std({map:TX.rust,roughness:0.7,metalness:0.6,color:0x3a5a3a}),
-    barr:std({map:TX.metal,roughness:0.55,metalness:0.7,color:0x8a8a92}),
+    vault:std({map:TX.metal,roughness:0.45,metalness:0.85,color:0xb59a52,envMapIntensity:0.8,bumpMap:TX.metal,bumpScale:0.014}),
+    genr:std({map:TX.rust,roughness:0.7,metalness:0.6,color:0x3a5a3a,bumpMap:TX.rust,bumpScale:0.02}),
+    barr:std({map:TX.metal,roughness:0.55,metalness:0.7,color:0x8a8a92,bumpMap:TX.metal,bumpScale:0.012}),
     fire:new THREE.MeshBasicMaterial({color:0xff7722,transparent:true,opacity:0.85}),
     fence:new THREE.MeshBasicMaterial({color:0x66eaff}),
     note:new THREE.MeshBasicMaterial({color:0xe8e2c8}),
     loot:new THREE.MeshBasicMaterial({color:0x9adf6a}),
     lootRare:new THREE.MeshBasicMaterial({color:0xffcc44}),
     sign:new THREE.MeshBasicMaterial({color:0x0a4d9c}),
-    cabin:std({map:TX.metal,roughness:0.5,metalness:0.75,color:0x6a7178}),
-    cart:std({map:TX.metal,roughness:0.4,metalness:0.85,color:0xaab0b6,envMapIntensity:0.9}),
+    cabin:std({map:TX.metal,roughness:0.5,metalness:0.75,color:0x6a7178,bumpMap:TX.metal,bumpScale:0.012}),
+    cart:std({map:TX.metal,roughness:0.4,metalness:0.85,color:0xaab0b6,envMapIntensity:0.9,bumpMap:TX.metal,bumpScale:0.01}),
     emergency:new THREE.MeshBasicMaterial({color:0x550000}),
-    // skin/uniform for humanoids
-    skin:std({color:0x9c8a76,roughness:0.85}),
-    vest:std({color:0x14315e,roughness:0.8}),     // Walmart blue, darkened/gritty
-    pants:std({color:0x2a2620,roughness:0.9}),
-    suit:std({color:0x101014,roughness:0.7}),
-    apron:std({color:0x1b3a20,roughness:0.85}),
+    // skin/uniform for humanoids (and the player's own viewmodel hands/sleeves,
+    // which reuse these same materials) — a faint fabric/skin-pore noise map
+    // adds believable micro-roughness instead of a dead-flat plastic look.
+    skin:std({color:0x9c8a76,roughness:0.85,bumpMap:fabricTex,bumpScale:0.006,roughnessMap:fabricTex}),
+    vest:std({color:0x14315e,roughness:0.8,bumpMap:fabricTex,bumpScale:0.009,roughnessMap:fabricTex}),     // Walmart blue, darkened/gritty
+    pants:std({color:0x2a2620,roughness:0.9,bumpMap:fabricTex,bumpScale:0.009,roughnessMap:fabricTex}),
+    suit:std({color:0x101014,roughness:0.7,bumpMap:fabricTex,bumpScale:0.008,roughnessMap:fabricTex}),
+    apron:std({color:0x1b3a20,roughness:0.85,bumpMap:fabricTex,bumpScale:0.009,roughnessMap:fabricTex}),
   };
 }
 
@@ -3003,7 +3060,11 @@ function artCartMesh(){
 }
 
 // ---------- HUMANOID ENEMY MODELS ----------
-function _box(w,h,d,mat,x,y,z){ const m=new THREE.Mesh(geo(new THREE.BoxGeometry(w,h,d)),mat); m.position.set(x,y,z); return m; }
+function _box(w,h,d,mat,x,y,z){ const m=new THREE.Mesh(geo(new THREE.BoxGeometry(w,h,d)),mat); m.position.set(x,y,z);
+  // flat architectural surfaces receive the flashlight's shadow but never cast it onto themselves
+  const flat=(mat===MAT.floor||mat===MAT.floorBack||mat===MAT.ceil);
+  m.castShadow=!flat; m.receiveShadow=true;
+  return m; }
 function artHumanoid(type,def){
   const g=new THREE.Group(); const H=def.h;
   // THE ASSEMBLER (LV808): half machine, half mannequin — bare welded frame
@@ -3041,16 +3102,21 @@ function artHumanoid(type,def){
   // CRAWLER: a proper quadruped build — elongated low body, spine ridge,
   // four articulated limbs (animated in Enemy.animate), head slung forward.
   if(type==='crawler'){
-    const hide=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.85,metalness:0.05,color:0x7a6a5c}); disposables.push(hide);
-    const body=_box(0.5,0.32,1.15,hide,0,0.42,0); g.add(body);
+    const hide=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.85,metalness:0.05,color:0x7a6a5c,bumpMap:TX.rust,bumpScale:0.02}); disposables.push(hide);
+    // elongated capsule torso (rotated onto its side) instead of a crate —
+    // the single biggest "does this read as an animal" fix for this model
+    const body=new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.2,0.75,4,8)),hide);
+    body.rotation.x=Math.PI/2; body.position.set(0,0.42,0); g.add(body);
     for(let i=0;i<4;i++){ const ridge=_box(0.1,0.09,0.12,MAT.pants,0,0.62,-0.4+i*0.27); g.add(ridge); }
-    const head=_box(0.3,0.24,0.34,MAT.skin,0,0.42,0.72); g.add(head); g.userData.head=head;
+    const head=new THREE.Mesh(geo(new THREE.SphereGeometry(0.17,10,8)),MAT.skin);
+    head.scale.set(1,0.85,1.15); head.position.set(0,0.42,0.72); g.add(head); g.userData.head=head;
     // torn uniform scrap still clinging to the back — it WAS an employee
     g.add(_box(0.46,0.05,0.5,MAT.vest,0,0.6,-0.2));
-    const limbs=[]; const limbGeo=geo(new THREE.BoxGeometry(0.11,0.5,0.13));
+    const limbs=[]; const limbGeo=geo(new THREE.CapsuleGeometry(0.06,0.38,4,6));
     [[-0.26,0.42],[0.26,0.42],[-0.26,-0.42],[0.26,-0.42]].forEach(([lx,lz])=>{
       const pivot=new THREE.Group(); pivot.position.set(lx,0.45,lz);
       const limb=new THREE.Mesh(limbGeo,MAT.skin); limb.position.y=-0.25; pivot.add(limb);
+      const paw=new THREE.Mesh(geo(new THREE.SphereGeometry(0.065,6,5)),MAT.skin); paw.position.y=-0.44; pivot.add(paw);
       g.add(pivot); limbs.push(pivot); });
     g.userData.limbs=limbs;
     g.userData.type=type;
@@ -3061,9 +3127,14 @@ function artHumanoid(type,def){
   // copy of a person, not a person, and was never issued a badge.
   const faceless=type==='faceless'||type==='echo';
   const uniform=faceless?MAT.pants:type==='manager'?MAT.suit:MAT.vest;
-  // legs
-  g.add(_box(0.2,H*0.4,0.22,MAT.pants,-0.14,H*0.2,0));
-  g.add(_box(0.2,H*0.4,0.22,MAT.pants, 0.14,H*0.2,0));
+  // legs — tapered capsules read as actual limbs instead of flat slabs;
+  // small shoe blocks ground them (shoes legitimately ARE boxy)
+  const legLen=H*0.4, legRad=Math.min(0.095,legLen*0.28);
+  [-0.14,0.14].forEach(lx=>{
+    const leg=new THREE.Mesh(geo(new THREE.CapsuleGeometry(legRad,Math.max(0.05,legLen-legRad*2),4,8)),MAT.pants);
+    leg.position.set(lx,legLen/2,0); g.add(leg);
+    g.add(_box(0.11,0.07,0.17,MAT.suit,lx,0.04,0.025));
+  });
   // torso
   const torso=_box(def.w*1.05,H*0.34,def.w*0.7,uniform,0,H*0.58,0); g.add(torso);
   // name tag / badge on chest (the Faceless has never been issued one)
@@ -3072,23 +3143,39 @@ function artHumanoid(type,def){
     const tag=new THREE.Mesh(geo(new THREE.PlaneGeometry(0.22,0.16)),new THREE.MeshBasicMaterial({map:tagTex})); tag.position.set(0.12,H*0.62,def.w*0.36+0.01); g.add(tag);
   }
   if(type==='stocker'){ const apron=_box(def.w*0.9,H*0.3,0.04,MAT.apron,0,H*0.5,def.w*0.36); g.add(apron); }
-  // arms
-  const armL=_box(0.12,H*0.36,0.14,uniform,-def.w*0.62,H*0.58,0); g.add(armL);
-  const armR=_box(0.12,H*0.36,0.14,uniform, def.w*0.62,H*0.58,0); g.add(armR);
-  g.userData.armR=armR; g.userData.armL=armL;
+  // arms — shoulder-pivoted capsules: the PIVOT (not the mesh) takes the
+  // walk-swing rotation in Enemy.animate(), so an arm rotates from the
+  // shoulder like a real limb instead of a box flipping around its own
+  // middle. A small hand sphere and shoulder cap finish the joint reads.
+  const armLen=H*0.36, armRad=Math.min(0.07,armLen*0.22), shoulderY=H*0.74;
+  function mkArm(side){
+    const pivot=new THREE.Group(); pivot.position.set(side*def.w*0.62,shoulderY,0);
+    const arm=new THREE.Mesh(geo(new THREE.CapsuleGeometry(armRad,Math.max(0.04,armLen-armRad*2),4,8)),uniform);
+    arm.position.y=-armLen/2; pivot.add(arm);
+    const hand=new THREE.Mesh(geo(new THREE.SphereGeometry(armRad*0.85,6,5)),MAT.skin);
+    hand.position.y=-armLen; pivot.add(hand);
+    const cap=new THREE.Mesh(geo(new THREE.SphereGeometry(armRad*1.08,8,6)),uniform);
+    cap.position.set(side*def.w*0.62,shoulderY,0); g.add(cap);
+    g.add(pivot); return pivot;
+  }
+  const armL=mkArm(-1), armRPivot=mkArm(1);
+  g.userData.armR=armRPivot; g.userData.armL=armL;
   // neck + head
-  g.add(_box(0.1,0.08,0.1,MAT.skin,0,H*0.79,0));
-  const head=_box(0.26,0.28,0.26,MAT.skin,0,H*0.9,0); g.add(head); g.userData.head=head;
+  const neck=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.052,0.06,0.1,8)),MAT.skin);
+  neck.position.set(0,H*0.79,0); g.add(neck);
+  const head=new THREE.Mesh(geo(new THREE.SphereGeometry(0.14,12,10)),MAT.skin);
+  head.position.set(0,H*0.9,0); g.add(head); g.userData.head=head;
   // face — ONE plane, texture swapped by shift (day smiley / night uncanny).
   // No glowing eyes, no overlays. The Faceless gets nothing at all.
   if(!faceless){
     const faceKind=type==='greeter'?'greeter':type==='stocker'?'blind':'normal';
     const dayTex=TextureFactory.face(faceKind,false);
     const nightTex=TextureFactory.face(faceKind,true);
-    // DoubleSide: the face can never flicker out at oblique view angles
+    // DoubleSide: the face can never flicker out at oblique view angles.
+    // z=0.148 clears the head sphere's r=0.14 equator with a hair of room.
     const face=new THREE.Mesh(geo(new THREE.PlaneGeometry(0.24,0.26)),
       new THREE.MeshBasicMaterial({map:dayTex,transparent:true,side:THREE.DoubleSide}));
-    face.position.set(0,H*0.9,0.135); g.add(face);
+    face.position.set(0,H*0.9,0.148); g.add(face);
     g.userData.face=face; g.userData.faceDay=dayTex; g.userData.faceNight=nightTex;
   }
   // type-specific silhouette shaping
@@ -3131,7 +3218,7 @@ function artBuildViewmodel(){
   const bounce=new THREE.PointLight(0xffeedd,0.35,1.6,1.5); bounce.position.set(0,0.1,0.2); VM.group.add(bounce);
   // crowbar — angled across the view like it's gripped
   const crow=new THREE.Group();
-  const bar=_box(0.03,0.03,0.42,new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.7,metalness:0.6,color:0xb04020}),0,0,-0.08);
+  const bar=_box(0.03,0.03,0.42,new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.7,metalness:0.6,color:0xb04020,bumpMap:TX.rust,bumpScale:0.02}),0,0,-0.08);
   const hook=_box(0.03,0.11,0.03,bar.material,0,0.055,-0.28); const claw=_box(0.03,0.03,0.09,bar.material,0,0.1,-0.33);
   crow.add(bar);crow.add(hook);crow.add(claw);
   crow.scale.setScalar(0.65); crow.rotation.set(0.55,0.3,0.3); crow.position.set(0.05,-0.05,0.08);
@@ -3139,9 +3226,9 @@ function artBuildViewmodel(){
   // PIPE SHOTGUN — deliberately the opposite of the rifle: warm oxidized
   // rust-brown scrap, asymmetric, double-taped together. Reads as SCRAP
   // even at a glance, never confusable with the rifle's clean dark steel.
-  const rustBrl=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.85,metalness:0.35,color:0x9a5a34});
-  const rustReceiver=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.8,metalness:0.4,color:0x7a4a2e});
-  const wood=new THREE.MeshStandardMaterial({color:0x7a5330,roughness:0.85});
+  const rustBrl=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.85,metalness:0.35,color:0x9a5a34,bumpMap:TX.rust,bumpScale:0.025});
+  const rustReceiver=new THREE.MeshStandardMaterial({map:TX.rust,roughness:0.8,metalness:0.4,color:0x7a4a2e,bumpMap:TX.rust,bumpScale:0.025});
+  const wood=new THREE.MeshStandardMaterial({color:0x7a5330,roughness:0.85,bumpMap:TX.card,bumpScale:0.012});
   const tapeM=new THREE.MeshStandardMaterial({color:0x39352a,roughness:0.95});
   const boltM=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:0.6,metalness:0.5});
   const sg=new THREE.Group();
@@ -3162,8 +3249,8 @@ function artBuildViewmodel(){
   // no rust map, no wood, no tape — machined and uniform. Silencer, drum
   // mag, and a barrel-mounted flashlight sell the "military pre-mod" read.
   const rf=new THREE.Group();
-  const gun=new THREE.MeshStandardMaterial({color:0x14171d,roughness:0.35,metalness:0.8});
-  const gunAccent=new THREE.MeshStandardMaterial({color:0x2a3038,roughness:0.3,metalness:0.85});
+  const gun=new THREE.MeshStandardMaterial({color:0x14171d,roughness:0.35,metalness:0.8,bumpMap:TX.metal,bumpScale:0.008});
+  const gunAccent=new THREE.MeshStandardMaterial({color:0x2a3038,roughness:0.3,metalness:0.85,bumpMap:TX.metal,bumpScale:0.008});
   rf.add(_box(0.05,0.08,0.5,gun,0,0,-0.08));
   const sil=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.022,0.022,0.2,12)),gunAccent); sil.rotation.x=Math.PI/2; sil.position.set(0,0.01,-0.42); rf.add(sil);
   const drum=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.08,0.08,0.045,16)),gun); drum.rotation.x=Math.PI/2; drum.position.set(0,-0.085,-0.02); rf.add(drum);
@@ -3408,10 +3495,14 @@ function artMannequin(x,z,rng){
   disposables.push(plastic);
   const g=new THREE.Group();
   g.add(_box(0.34,0.62,0.22,plastic,0,0.95,0));
-  g.add(_box(0.11,0.5,0.13,plastic,-0.1,0.32,0)); g.add(_box(0.11,0.5,0.13,plastic,0.1,0.32,0));
-  g.add(_box(0.1,0.44,0.12,plastic,-0.24,0.98,0)); g.add(_box(0.1,0.44,0.12,plastic,0.24,0.98,0));
+  // real retail mannequins have smooth molded limbs, not plywood slabs
+  const legGeo=geo(new THREE.CapsuleGeometry(0.06,0.38,4,8));
+  [-0.1,0.1].forEach(lx=>{ const leg=new THREE.Mesh(legGeo,plastic); leg.position.set(lx,0.32,0); g.add(leg); });
+  const armGeo=geo(new THREE.CapsuleGeometry(0.055,0.34,4,8));
+  [-0.24,0.24].forEach(ax=>{ const arm=new THREE.Mesh(armGeo,plastic); arm.position.set(ax,0.98,0); g.add(arm); });
   const head=new THREE.Mesh(geo(new THREE.SphereGeometry(0.14,10,8)),plastic); head.position.y=1.42; g.add(head);
   // featureless — no face. that IS the face.
+  g.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
   g.position.set(x,0,z); g.rotation.y=rng()*Math.PI*2; world.add(g);
   mannequins.push({g,x,z,turned:false});
 }
@@ -3443,6 +3534,7 @@ function artVending(x,z,rng){
   const glass=new THREE.Mesh(geo(new THREE.PlaneGeometry(0.7,1.5)),new THREE.MeshBasicMaterial({map:glassTex}));
   glass.position.set(-0.1,1.2,0.41); g.add(glass);
   const slot=new THREE.Mesh(geo(new THREE.PlaneGeometry(0.24,0.5)),MAT.fixtureOn); slot.position.set(0.36,1.2,0.41); g.add(slot);
+  g.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
   g.position.set(x,0,z); g.rotation.y=(rng()*4|0)*Math.PI/2; world.add(g);
   const [cx,cz]=worldToCell(x,z); grid[gi(cx,cz)]=G_PROPS;
 }
@@ -3829,20 +3921,46 @@ function artEverscorchDress(rng){
   sunG.position.set(0,3.4,0); world.add(sunG);
   sorrowSun={g:sunG,x:0,z:0,stormIn:16,warned:false};
 
-  // THE GUARDIAN OF ETERNESS — radiant golden judge before the Gate
+  // THE GUARDIAN OF ETERNESS — radiant golden judge before the Gate. The
+  // climactic encounter of the whole game deserves more than stacked
+  // crates: a robed capsule body, a proper head, and a bladed sword instead
+  // of a single rod.
   const M=_lm();
   const gx=HALF_W-10, gz=0;
   const G=new THREE.Group();
-  G.add(_box(0.7,1.4,0.5,M.gold,0,1.5,0));                       // torso
-  G.add(_box(0.3,1.0,0.3,M.gold,-0.22,0.5,0)); G.add(_box(0.3,1.0,0.3,M.gold,0.22,0.5,0));
-  const head=_box(0.4,0.45,0.4,M.gold,0,2.5,0); G.add(head);
-  // wings of molten light
+  const torso=new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.32,0.9,6,10)),M.gold);
+  torso.position.set(0,1.55,0); G.add(torso);                   // robed torso, tapering into legs
+  [-0.22,0.22].forEach(lx=>{ const leg=new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.15,0.75,4,8)),M.gold);
+    leg.position.set(lx,0.5,0); G.add(leg); });
+  [-1,1].forEach(side=>{ const pivot=new THREE.Group(); pivot.position.set(side*0.42,2.0,0);
+    const arm=new THREE.Mesh(geo(new THREE.CapsuleGeometry(0.1,0.55,4,8)),M.gold); arm.position.y=-0.32; pivot.add(arm);
+    G.add(pivot); G.userData['arm'+(side<0?'L':'R')]=pivot; });
+  const neck=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.1,0.12,0.16,8)),M.gold); neck.position.set(0,2.18,0); G.add(neck);
+  const head=new THREE.Mesh(geo(new THREE.SphereGeometry(0.26,14,12)),M.gold); head.position.set(0,2.5,0); G.add(head);
+  // twin radiant eyes — the only break in an otherwise featureless face, and
+  // what actually makes head.rotation.y (it turns to face you) legible,
+  // since a bare sphere looks identical from every angle without them
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xfff6d0}); disposables.push(eyeMat);
+  [-1,1].forEach(s=>{ const eye=new THREE.Mesh(geo(new THREE.SphereGeometry(0.035,8,6)),eyeMat);
+    eye.position.set(s*0.1,0.02,0.23); head.add(eye); });
+  // halo ring behind the head — a judge's radiance, not a hat
+  const haloMat=new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:0.6,side:THREE.DoubleSide}); disposables.push(haloMat);
+  const guardHalo=new THREE.Mesh(geo(new THREE.TorusGeometry(0.4,0.03,8,20)),haloMat); guardHalo.position.set(0,2.55,-0.12); G.add(guardHalo);
+  // wings of molten light — three feather planes per side read as plumage,
+  // not one stiff flag
   const wingMat=new THREE.MeshBasicMaterial({color:0xffd77a,transparent:true,opacity:0.55,side:THREE.DoubleSide});
   disposables.push(wingMat);
-  [-1,1].forEach(s=>{ const w=new THREE.Mesh(geo(new THREE.PlaneGeometry(1.8,2.6)),wingMat);
-    w.position.set(s*1.1,1.9,-0.3); w.rotation.y=s*0.5; w.rotation.z=s*0.25; G.add(w); G.userData['wing'+s]=w; });
-  // sword of the sun
-  const sword=_box(0.09,2.6,0.09,M.gold,0.62,1.4,0.3); sword.rotation.x=0.2; G.add(sword);
+  [-1,1].forEach(s=>{
+    for(let i=0;i<3;i++){ const w=new THREE.Mesh(geo(new THREE.PlaneGeometry(1.5-i*0.3,1.0-i*0.12)),wingMat);
+      w.position.set(s*(0.9+i*0.55),2.1-i*0.45,-0.25-i*0.15); w.rotation.y=s*(0.5+i*0.1); w.rotation.z=s*(0.25+i*0.08);
+      G.add(w); G.userData['wing'+s+'_'+i]=w; }
+    G.userData['wing'+s]=G.userData['wing'+s+'_0']; });
+  // sword of the sun — distinct hilt, guard and tapered blade instead of a rod
+  const blade=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.004,0.07,2.0,4)),M.gold);
+  blade.position.set(0.62,1.95,0.3); blade.rotation.x=0.2; G.add(blade);
+  const guard=_box(0.26,0.04,0.04,M.gold,0.62,0.92,0.3); guard.rotation.x=0.2; G.add(guard);
+  const hilt=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.03,0.03,0.22,8)),M.gold);
+  hilt.position.set(0.62,0.8,0.3); hilt.rotation.x=0.2; G.add(hilt);
   const gLight=new THREE.PointLight(0xffd77a,2,16,1.8); gLight.position.y=2; G.add(gLight);
   G.position.set(gx,0,gz); G.rotation.y=-Math.PI/2; world.add(G);
   guardian={g:G,x:gx,z:gz,judged:false,warnings:0,head};
@@ -3926,9 +4044,9 @@ function playerHasWon(){ return game.state==='won'; }
 // ============================================================================
 function artElevatorCabin(cx,cz){
   const g=new THREE.Group(); g.position.set(cx,0,cz);
-  const steel=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.4,metalness:0.8,color:0x8a9098}); disposables.push(steel);
-  const wood=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:0.6}); disposables.push(wood);
-  const trim=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.3,metalness:0.9,color:0xc8b070}); disposables.push(trim);
+  const steel=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.4,metalness:0.8,color:0x8a9098,bumpMap:TX.metal,bumpScale:0.01}); disposables.push(steel);
+  const wood=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:0.6,bumpMap:TX.card,bumpScale:0.01}); disposables.push(wood);
+  const trim=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.3,metalness:0.9,color:0xc8b070,bumpMap:TX.metal,bumpScale:0.008}); disposables.push(trim);
   const W=4.2,H=4.2,D=4.2;
   // shell: back + sides + ceiling + floor pad
   g.add(_box(W,H,0.25,steel,0,H/2,-D/2));
@@ -4258,8 +4376,8 @@ function artUpgradeViewmodels(){
 // status LED. It powers ON/OFF (left-click) with an animated glow + flicker.
 function artBuildLeaperViewmodel(){
   const g=new THREE.Group();
-  const chassisMat=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.4,metalness:0.75,color:0x2a2f38}); disposables.push(chassisMat);
-  const trimMat=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.3,metalness:0.9,color:0x565c66}); disposables.push(trimMat);
+  const chassisMat=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.4,metalness:0.75,color:0x2a2f38,bumpMap:TX.metal,bumpScale:0.008}); disposables.push(chassisMat);
+  const trimMat=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.3,metalness:0.9,color:0x565c66,bumpMap:TX.metal,bumpScale:0.008}); disposables.push(trimMat);
   // glowing purple circuitry / screen material (shared so power-toggle hits all)
   const glowMat=new THREE.MeshBasicMaterial({color:0xa04ae8}); disposables.push(glowMat);
   const goldGlow=new THREE.MeshBasicMaterial({color:0xe8c24a}); disposables.push(goldGlow);
@@ -4307,7 +4425,7 @@ function artLeaperSetPower(on){
 // small point light so it reads as "anomalous / charged" even in the dark.
 function artBuildGoldenCrowbarViewmodel(){
   const goldMat=new THREE.MeshStandardMaterial({map:TX.metal,roughness:0.18,metalness:1.0,color:0xf2c64a,
-    emissive:0x5a3d08,emissiveIntensity:0.5}); disposables.push(goldMat);
+    emissive:0x5a3d08,emissiveIntensity:0.5,bumpMap:TX.metal,bumpScale:0.006}); disposables.push(goldMat);
   const crow=new THREE.Group();
   const shaft=new THREE.Mesh(geo(new THREE.CylinderGeometry(0.018,0.018,0.4,10)),goldMat);
   shaft.rotation.x=Math.PI/2; shaft.position.z=-0.06; crow.add(shaft);
@@ -4438,7 +4556,7 @@ function artTickSwing(dt){
 
 // ---------- DETAILED HAND (knuckles, fingers, thumb) ----------
 function artBuildHandModel(){
-  const skin=new THREE.MeshStandardMaterial({color:0xb08a6e,roughness:0.65}); disposables.push(skin);
+  const skin=new THREE.MeshStandardMaterial({color:0xb08a6e,roughness:0.65,bumpMap:TX.plastic||null,bumpScale:0.004}); disposables.push(skin);
   const h=new THREE.Group();
   h.add(_box(0.07,0.07,0.2,MAT.vest,0.01,-0.045,0.11));            // sleeve
   const palm=_box(0.075,0.03,0.09,skin,0,-0.02,-0.02); h.add(palm);
@@ -4650,6 +4768,7 @@ function artNezerEntity(M){
     s.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3); g.add(s);
   }
   g.userData.head=head;
+  g.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
   return g;
 }
 
@@ -5533,21 +5652,57 @@ function refreshCheatHUD(){
 
 // ---- SETTINGS ---------------------------------------------------------------
 const Settings={
-  master:0.70, music:1.0, sens:1.0, fov:74, subtitles:true, colorblind:false,
+  master:0.70, music:1.0, sens:1.0, fov:74, subtitles:true, colorblind:false, graphics:'medium',
   load(){
     try{ const s=JSON.parse(localStorage.getItem('iw_settings')); if(s)Object.assign(this,s); }catch(e){}
+    if(typeof Input!=='undefined'&&Input.mobile&&this.graphics==='medium')this.graphics='low'; // conservative default on touch
     this.apply();
   },
   persist(){ try{ localStorage.setItem('iw_settings',JSON.stringify(
-    {master:this.master,music:this.music,sens:this.sens,fov:this.fov,subtitles:this.subtitles,colorblind:this.colorblind})); }catch(e){} },
+    {master:this.master,music:this.music,sens:this.sens,fov:this.fov,subtitles:this.subtitles,colorblind:this.colorblind,graphics:this.graphics})); }catch(e){} },
   apply(){
     if(typeof AudioEngine!=='undefined'&&AudioEngine.ready&&AudioEngine.master)
       AudioEngine.master.gain.value=this.master;
     if(typeof camera!=='undefined'&&camera){ camera.fov=this.fov; camera.updateProjectionMatrix(); }
     document.body.classList.toggle('colorblind',this.colorblind);
     applyColorblindPalette(this.colorblind);
+    if(typeof applyGraphicsQuality==='function')applyGraphicsQuality();
   },
 };
+// LOW: no real-time shadows, no bloom — safest for low-end/mobile/software rendering.
+// MEDIUM: flashlight casts real shadows, bloom at quarter-res. HIGH: bigger shadow map, finer bloom.
+const GRAPHICS_TIERS={
+  low:   {shadows:false, shadowSize:0, bloom:false, bloomScale:4, bumpDetail:false},
+  medium:{shadows:true,  shadowSize:1024, bloom:true, bloomScale:4, bumpDetail:true},
+  high:  {shadows:true,  shadowSize:2048, bloom:true, bloomScale:2, bumpDetail:true},
+};
+// the big screen-covering shared materials (floor/wall/ceiling/shelves/skin/
+// uniforms) carry a bumpMap+roughnessMap for free tactile detail — but on
+// software/low-end rendering, per-fragment bump lookups across that much
+// screen coverage are the single biggest cost, bigger than shadows or bloom.
+// LOW strips them back to flat; MEDIUM/HIGH restore the originals.
+const BUMP_DETAIL_MATS=['floor','floorBack','wall','ceil','shelf','shelfGoods','crate','fixtureHousing','vault','genr','barr','cabin','cart','skin','vest','pants','suit','apron'];
+function applyGraphicsQuality(){
+  const tier=GRAPHICS_TIERS[Settings.graphics]||GRAPHICS_TIERS.medium;
+  if(typeof renderer!=='undefined'&&renderer){ renderer.shadowMap.enabled=tier.shadows; }
+  if(typeof flashSpot!=='undefined'&&flashSpot){
+    flashSpot.castShadow=tier.shadows;
+    if(tier.shadows&&flashSpot.shadow.mapSize.width!==tier.shadowSize){
+      flashSpot.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
+      if(flashSpot.shadow.map){ flashSpot.shadow.map.dispose(); flashSpot.shadow.map=null; }
+    }
+  }
+  if(typeof Bloom!=='undefined'){ Bloom.enabled=tier.bloom; Bloom.setScale(tier.bloomScale); }
+  if(typeof MAT!=='undefined'&&MAT.floor){
+    BUMP_DETAIL_MATS.forEach(k=>{
+      const m=MAT[k]; if(!m||!('bumpMap' in m))return;
+      if(m.userData._bumpMap===undefined){ m.userData._bumpMap=m.bumpMap||null; m.userData._roughMap=m.roughnessMap||null; }
+      m.bumpMap=tier.bumpDetail?m.userData._bumpMap:null;
+      m.roughnessMap=tier.bumpDetail?m.userData._roughMap:null;
+      m.needsUpdate=true;
+    });
+  }
+}
 // SCP class colors, swapped in place so every reader (level card, elevator
 // menu) picks the alt palette up on its next render — no hunting down callers.
 const CLASS_COLORS_DEFAULT={SAFE:'#4ade6a','TICONDEROGA':'#d8c96a',EUCLID:'#f2d43a',
@@ -5583,6 +5738,17 @@ function settingsInit(){
   settingsWireSlider('setFov','setFovVal',v=>v+'°',v=>Settings.fov=v);
   settingsWireToggle('setSubtitles','subtitles');
   settingsWireToggle('setColorblind','colorblind');
+  refreshQualityButtons();
+  ['Low','Medium','High'].forEach(tier=>{
+    const b=el('qual'+tier); if(!b)return;
+    b.onclick=()=>{ Settings.graphics=tier.toLowerCase(); refreshQualityButtons();
+      Settings.persist(); Settings.apply(); AudioEngine.click&&AudioEngine.click(700,0.08); };
+  });
+}
+function refreshQualityButtons(){
+  ['Low','Medium','High'].forEach(tier=>{
+    const b=el('qual'+tier); if(b)b.classList.toggle('active',Settings.graphics===tier.toLowerCase());
+  });
 }
 
 // ---- SERVICE RECORD (cross-run meta-progression) -----------------------------
@@ -6529,6 +6695,15 @@ function updateLightingMood(initial){
     scene.background=new THREE.Color(0x3a2c10);
     scene.fog.density=0.045; scene.fog.color.setHex(0x4a3a18);
   } else ambientLight.color.setHex(game.ambTintHex||0xbfc4cc);
+  // cheap warm-key/cool-fill: the hemisphere sky picks up the level's light
+  // signature (warm practicals, sickly fluorescents, whatever the biome
+  // calls for) while the ground stays a fixed cool dark tone, so every
+  // level reads as lit on purpose instead of flatly washed out — free,
+  // since this is a once-per-floor-build/shift-change call, not per-frame.
+  if(game.biome!=='LVAPO'&&game.biome!=='LVAPO0'){
+    hemiLight.color.setHex(game.ambTintHex||0xcccccc);
+    hemiLight.groundColor.setHex(0x12141a);
+  }
   // fixture states
   fixtures.forEach(f=>{
     const on=game.power==='ON'&&(game.shift==='MORNING'||f.litAtNight);
@@ -7175,8 +7350,8 @@ function tick(now){
   if(typeof MobileUI!=='undefined'&&MobileUI.perfTick)MobileUI.perfTick(dt);   // dynamic resolution on mobile
   if(typeof guideFrame==='function')guideFrame(dt);       // objectives / tutorial / compass / music
   if(game.state==='menu')return;
-  if(game.state==='dead'||game.state==='won'){ renderer.render(scene,camera); return; }
-  if(game.paused){ renderer.render(scene,camera); return; }
+  if(game.state==='dead'||game.state==='won'){ renderFrame(); return; }
+  if(game.paused){ renderFrame(); return; }
   game.time+=dt;
 
   if(game.state==='transit'){
@@ -7210,33 +7385,131 @@ function tick(now){
   // pickup bob
   const bob=Math.sin(game.time*3)*0.06;
   for(const p of pickups)if(!p.taken)p.mesh.position.y=0.06+bob*0.5; // grounded props, gentle float
-  renderer.render(scene,camera);
+  renderFrame();
 }
+
+// ================================ SECTION 22B: BLOOM POST-PROCESS ===========
+// Hand-rolled bright-pass + separable blur + additive composite, built from
+// raw WebGLRenderTarget/ShaderMaterial only (no addon modules — stays a
+// single file). Makes screens, signage, cracked glass, muzzle flashes and
+// embers read as genuinely lit instead of flat-colored.
+const POST_VERT='varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
+const Bloom={
+  enabled:false, supported:false, scale:4,
+  rtScene:null, rtBright:null, rtBlurA:null, rtBlurB:null, quad:null, postScene:null, postCam:null,
+  init(){
+    try{
+      const w=Math.max(2,innerWidth||2), h=Math.max(2,innerHeight||2);
+      const opts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true};
+      this.rtScene=new THREE.WebGLRenderTarget(w,h,{...opts,depthBuffer:true});
+      this.rtScene.texture.encoding=THREE.sRGBEncoding;
+      const bw=Math.max(2,w>>2), bh=Math.max(2,h>>2);
+      const bopts={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false,stencilBuffer:false};
+      this.rtBright=new THREE.WebGLRenderTarget(bw,bh,bopts);
+      this.rtBlurA=new THREE.WebGLRenderTarget(bw,bh,bopts);
+      this.rtBlurB=new THREE.WebGLRenderTarget(bw,bh,bopts);
+      this.postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+      this.postScene=new THREE.Scene();
+      this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);
+      this.quad.frustumCulled=false;
+      this.postScene.add(this.quad);
+      this.matBright=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,
+        uniforms:{tDiffuse:{value:null},threshold:{value:0.72}},
+        vertexShader:POST_VERT,
+        fragmentShader:'uniform sampler2D tDiffuse;uniform float threshold;varying vec2 vUv;'+
+          'void main(){vec4 c=texture2D(tDiffuse,vUv);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));'+
+          'float f=smoothstep(threshold,threshold+0.3,l);gl_FragColor=vec4(c.rgb*f,1.0);}'});
+      this.matBlur=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,
+        uniforms:{tDiffuse:{value:null},dir:{value:new THREE.Vector2(1,0)},texel:{value:new THREE.Vector2(1/bw,1/bh)}},
+        vertexShader:POST_VERT,
+        fragmentShader:'uniform sampler2D tDiffuse;uniform vec2 dir;uniform vec2 texel;varying vec2 vUv;'+
+          'void main(){vec2 o=dir*texel;vec4 s=vec4(0.0);'+
+          's+=texture2D(tDiffuse,vUv-o*3.23076)*0.070301;'+
+          's+=texture2D(tDiffuse,vUv-o*1.38461)*0.316054;'+
+          's+=texture2D(tDiffuse,vUv)*0.227290;'+
+          's+=texture2D(tDiffuse,vUv+o*1.38461)*0.316054;'+
+          's+=texture2D(tDiffuse,vUv+o*3.23076)*0.070301;'+
+          'gl_FragColor=s;}'});
+      this.matComposite=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,
+        uniforms:{tDiffuse:{value:null},tBloom:{value:null},strength:{value:0.85}},
+        vertexShader:POST_VERT,
+        fragmentShader:'uniform sampler2D tDiffuse;uniform sampler2D tBloom;uniform float strength;varying vec2 vUv;'+
+          'void main(){vec4 base=texture2D(tDiffuse,vUv);vec4 bloom=texture2D(tBloom,vUv);'+
+          'gl_FragColor=vec4(base.rgb+bloom.rgb*strength,1.0);}'});
+      this.supported=true;
+    }catch(e){ this.supported=false; }
+  },
+  setScale(s){ if(this.scale===s)return; this.scale=s; this.resize(innerWidth,innerHeight); },
+  resize(w,h){
+    if(!this.supported)return;
+    w=Math.max(2,w|0); h=Math.max(2,h|0);
+    this.rtScene.setSize(w,h);
+    const bw=Math.max(2,w/this.scale|0), bh=Math.max(2,h/this.scale|0);
+    this.rtBright.setSize(bw,bh); this.rtBlurA.setSize(bw,bh); this.rtBlurB.setSize(bw,bh);
+    this.matBlur.uniforms.texel.value.set(1/bw,1/bh);
+  },
+  renderQuad(mat,target){
+    this.quad.material=mat;
+    renderer.setRenderTarget(target);
+    renderer.render(this.postScene,this.postCam);
+  },
+  render(scene,camera){
+    if(!this.enabled||!this.supported){ renderer.setRenderTarget(null); renderer.render(scene,camera); return; }
+    renderer.setRenderTarget(this.rtScene);
+    renderer.render(scene,camera);
+    this.matBright.uniforms.tDiffuse.value=this.rtScene.texture;
+    this.renderQuad(this.matBright,this.rtBright);
+    this.matBlur.uniforms.tDiffuse.value=this.rtBright.texture;
+    this.matBlur.uniforms.dir.value.set(1,0);
+    this.renderQuad(this.matBlur,this.rtBlurA);
+    this.matBlur.uniforms.tDiffuse.value=this.rtBlurA.texture;
+    this.matBlur.uniforms.dir.value.set(0,1);
+    this.renderQuad(this.matBlur,this.rtBlurB);
+    this.matComposite.uniforms.tDiffuse.value=this.rtScene.texture;
+    this.matComposite.uniforms.tBloom.value=this.rtBlurB.texture;
+    renderer.setRenderTarget(null);
+    this.renderQuad(this.matComposite,null);
+  },
+};
+function renderFrame(){ Bloom.render(scene,camera); }
 
 // ================================ SECTION 23: BOOT ==========================
 function boot(){
   const canvas=el('cv');
-  renderer=new THREE.WebGLRenderer({canvas,antialias:false});
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0x000000,0.03);
   camera=new THREE.PerspectiveCamera(74,1,0.1,120);
   camera.rotation.order='YXZ'; camera.position.y=CFG.eyeStand;
   ambientLight=new THREE.AmbientLight(0xbfc4cc,0.5); scene.add(ambientLight);
-  hemiLight=new THREE.HemisphereLight(0xcccccc,0x222222,0.3); scene.add(hemiLight);
+  hemiLight=new THREE.HemisphereLight(0xcccccc,0x14161c,0.3); scene.add(hemiLight);
   // flashlight: tighter cone, soft penumbra, gentler decay — a beam, not a floodlight
   flashSpot=new THREE.SpotLight(0xfff2d0,1.0,30,0.38,0.8,1.0); flashSpot.visible=false;
+  flashSpot.castShadow=true;
+  flashSpot.shadow.mapSize.set(1024,1024);
+  flashSpot.shadow.camera.near=0.25; flashSpot.shadow.camera.far=24;
+  flashSpot.shadow.bias=-0.0028; flashSpot.shadow.radius=3;
   scene.add(flashSpot); scene.add(flashSpot.target);
   scene.add(camera);                                   // camera in graph so viewmodel renders
   if(typeof buildEnvironment==='function')buildEnvironment();
   buildMaterials();
   if(typeof artBuildViewmodel==='function')artBuildViewmodel();
   if(typeof artUpgradeViewmodels==='function')artUpgradeViewmodels();
+  if(typeof Bloom!=='undefined')Bloom.init();
+  // viewmodel never casts/receives — it's camera-local and coincides with the flashlight
+  if(VM.group){ VM.group.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } }); }
   // Persistent art (shared textures, viewmodel geometry, env) is built once
   // here — drop it from the per-floor disposal list so floor rebuilds never
   // free it. Per-floor assets tracked fresh from now on.
   disposables=[];
-  const resize=()=>{ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); };
+  const resize=()=>{ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+    if(typeof Bloom!=='undefined')Bloom.resize(innerWidth,innerHeight); };
   addEventListener('resize',resize); resize();
   Input.init(canvas);
   if(typeof MobileUI!=='undefined')MobileUI.init();     // mode selector + touch controls
