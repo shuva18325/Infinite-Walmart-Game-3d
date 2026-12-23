@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
 <title>Infinite Walmart — Night Shift</title>
+<meta name="claude:search" content="A first-person 3D survival horror game in the browser. You work a night shift in an endless superstore, scavenge parts, craft tools and ride a freight elevator through 32 floors while the staff hunt you. Realistic scanned look: dark aisles, a rusted metro, flooded pumps and a burning rooftop finale. Also called a Backrooms or SCP style game.">
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;}
   body{font-family:'Segoe UI',system-ui,sans-serif;color:#ddd;user-select:none;}
@@ -415,6 +416,7 @@
 #menuOverlay::after,#menuOverlay::before{display:none}
 .sceneBg,.film{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sceneBg{inset:-1.7%;background:#071318 url(data:image/avif;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
+#stock{display:none;--n:0;position:relative;width:min(316px,100%);margin-top:14px;padding-bottom:9px;text-align:left;font:600 13px Arial;color:#ffd06c}#stock:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff24}body.loading #stock{display:block}body.loading #menuOverlay button{opacity:.38;pointer-events:none}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
 @keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
 #deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 url(data:image/avif;base64,@@BLOB:art_death.txt@@) 70% 40%/cover}
@@ -737,6 +739,7 @@ body.mobile #hud #compass{top:38px}
    <button class="playNow primary" id="startBtn">New game <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
    <button class="playNow" id="guidedBtn">Guided start</button>
    <button class="playNow" id="inspectBtn">Armory <svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5v10l-10 5-10-5zm0 0 10 5 10-5M12 12v10"/></svg></button>
+   <div id="stock" role="status">Stocking shelves</div>
   </div>
  </div>
  <div class="navFoot">
@@ -9082,6 +9085,7 @@ async function launch(){
  document.body.append(hint)
 }}
 launch()
+document.body.classList.remove('loading');
 </script>
 
 </body></html>

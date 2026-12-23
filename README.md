@@ -9,11 +9,21 @@ and you can't.
 Scavenge scrap by morning light → craft, weld barricades, and fortify → survive the
 night shift → ride the freight elevator deeper → repeat, forever downward.
 
-## ▶ Play it
-**`web/index.html` is a complete, playable WebGL build** — a single self-contained file
-(Three.js embedded, all audio synthesized live, zero external assets). Open it in any
-desktop browser and click CLOCK IN. Every system below is implemented and running:
+## Play it
+Open `web/index.html` in a desktop browser (keep the `web/data` folder next to it) and
+press New game. To get one self-contained file instead:
 
+    python3 tools/build.py --single Infinite_Walmart.html
+
+## Source layout
+- `src/game.html` game logic and UI. `src/*.js` are inserted at the `@@INCLUDE@@` lines:
+  `engine` (light, reflections, post), `people` (characters), `dress` (floor props),
+  `hands`, `gear` (items and tools), `goods` (groceries), `places` (skies, metro, finale)
+- `src/assets`, `src/blobs` packed scans, characters, sounds
+- `tools/build.py` builds `web/`. The other scripts in `tools/` convert the source scans
+- Credits and licences are listed in the game under Controls, Credits and sources
+
+## What is in it
 - Day/night shift cycle driven by spoken intercom announcements
 - 7 entity types: blind Stockers, cart-riding Rollers, screeching Greeters, the Night
   Shift Manager, light-fearing Backroom Crawlers, the Lost Child, blackout Specters
@@ -26,7 +36,8 @@ desktop browser and click CLOCK IN. Every system below is implemented and runnin
 - Indoor weather: leak rain, growing slippery puddles, fog banks, lightning + thunder
 - Night events: cart stampedes, price-check sirens, creepy intercom
 - 15 collectible lore documents and a journal
-- Pooled lights, instanced geometry, flow-field AI pathing, silhouette shadow models
+- Baked light volume, screen-space reflections, instanced scanned props, mocap characters
+- Graphics setting (Auto, High, Medium, Low); Auto lowers quality until the game runs smoothly
 
 ## Status
 `Assets/Scripts/` holds the engine-portable C# architecture (Unity/Godot) — event bus,
