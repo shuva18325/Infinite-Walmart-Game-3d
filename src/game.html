@@ -7482,7 +7482,7 @@ function instances(){
    }
    if(!sets.has(id))sets.set(id,{mesh:mesh(),mat,items:[]});
    tmp.position.set(x,y,z);tmp.rotation.set(rx,ry,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();
-   sets.get(id).items.push([tmp.matrix.clone(),tint]);if(h>.2&&w*d>.02&&!rx&&!rz&&!/^(pilaster|door|riser)/.test(id))volStamp(x,z,w,d,y-h/2,y+h/2,ry);
+   sets.get(id).items.push([tmp.matrix.clone(),tint]);if(h>.2&&w*d>.02&&!rx&&!rz&&!/^(pilaster|door|riser|chiller|vend|lock|ctr|cup|rug|strip|cdark|evap|pfr|bframe)/.test(id))volStamp(x,z,w,d,y-h/2,y+h/2,ry);
  },
  finish(){let out={};for(const [id,v] of sets){
    let batch=geo(new THREE.InstancedMesh(geo(v.mesh),v.mat,v.items.length)),t=new THREE.Color();   if(/^(casebody|casetop|div|rack|posts|racks|box|boiler|chiller|pillars|chassis|hvac|fir)$/.test(id))batch.castShadow=true;   if(!id.includes(':'))batch.receiveShadow=true;
@@ -8798,7 +8798,7 @@ function branchDress(k,rng,ceil){
   base(x,z,2*n,1.28);
   for(let i=0;i<n;i++){
    let a=x+(i-(n-1)*.5)*2;
-   box('chiller',black,a,1.39,z,1.99,2.78,1.26);
+   box('chiller',surf('plaster',{m:2.4,tint:0xc9d6da,rough:.6,grime:1.3}),a,1.39,z,1.99,2.78,1.26);
    box('liner',white,a,1.45,z+.64,1.85,2.21,.035);
    for(let j=0;j<5;j++){
     let y=.43+j*.395;
