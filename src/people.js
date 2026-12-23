@@ -11,8 +11,7 @@ function castInit(){
   for(const [k,c] of Object.entries(PEOPLE.clips))Cast.clips[k]={...c,q:Float32Array.from(fromB64(c.q,Int16Array),v=>v/32767)};
   Cast.dummy=Cast.names.map(()=>new THREE.Bone());Cast.ident=Cast.names.map(()=>new THREE.Matrix4());
 }
-function castTex(id,k,srgb){const t=new THREE.Texture(),im=new Image();t.flipY=true;t.anisotropy=8;t.dispose=()=>{};t.ready=new Promise(ok=>{im.onload=()=>{t.image=im;t.needsUpdate=true;ok()};im.onerror=()=>{console.error('people',id,k);ok()}});
-  im.src='data:image/avif;base64,'+PEOPLE.cast[id].tex[k];(Cast.wait=Cast.wait||[]).push(t.ready);return t}
+function castTex(id,k){const t=texNew(PEOPLE.cast[id].tex[k],'image/avif',{anisotropy:8});(Cast.wait=Cast.wait||[]).push(t.ready);return t}
 // face presets in rest space: [bone, dx,dy,dz (metres)] or jaw drop in radians
 const FACE={
   greeter:{move:[['LMouthCorner',.016,.017,-.007],['RMouthCorner',-.016,.017,-.007],['LCaninus',.007,.008,0],['RCaninus',-.007,.008,0],['LUpperlip',.004,.006,0],['RUpperlip',-.004,.006,0],['LMouthBottom',.007,.001,0],['RMouthBottom',-.007,.001,0],['LEyeBlinkTop',0,.0035,0],['REyeBlinkTop',0,.0035,0],['LCheek',.003,.006,.002],['RCheek',-.003,.006,.002]],jaw:.10},
@@ -22,7 +21,7 @@ const FACE={
   specter:{move:[],jaw:.55},worker:{move:[['LEyeBlinkTop',0,-.004,0],['REyeBlinkTop',0,-.004,0]],jaw:.03},office:{move:[['LEyeBlinkTop',0,-.004,0],['REyeBlinkTop',0,-.004,0]],jaw:.05},
   child:{move:[],jaw:0},operator:{move:[],jaw:.05}};
 function castBody(id){
-  if(Cast.bodies[id])return Cast.bodies[id];
+  if(Cast.bodies[id]){Object.values(Cast.bodies[id].T).forEach(t=>texNeed(t));return Cast.bodies[id]}
   const src=PEOPLE.cast[id],d=src.like?PEOPLE.cast[src.like]:src,n=Cast.names.length,g=new THREE.BufferGeometry(),map=d.bones.map(b=>Math.max(0,Cast.names.indexOf(b)));
   const v=fromB64(d.v,Int16Array),pos=Float32Array.from(v,x=>x/32767*d.ext),ji=fromB64(d.j,Uint8Array).map(b=>map[b]);
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(fromB64(d.n,Int8Array),3,true));

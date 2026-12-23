@@ -101,7 +101,7 @@ function rotStation(rng){
   world.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.map&&!mats.includes(o.material))o.material.color.setScalar(.34)});
   for(const [x,z] of [[-22,-9.6],[24,9],[-9.4,9.8]]){const L=new THREE.PointLight(0xff4a1c,1.6,9,2);L.position.set(x,3.7,z);world.add(L);const b=egg(world,flat(0xff5a22),x,3.95,z,.09,.11,.09);b.material.color.multiplyScalar(4);rod(world,G.iron,[x,4.05,z],[x,4.95,z],.05,.05,10);Doom.frame.push(()=>{L.intensity=1.3+.5*Math.sin(game.time*2.4+x)})}
   const cable=G.black;for(let i=0;i<26;i++){const x=rng()*70-35,z=(rng()<.5?-13.5:12.5)+(rng()-.5)*4,l=.8+rng()*2.2,q=rng()*6;line3(world,cable,[[x,4.9,z],[x+.05,4.9-l*.6,z+.05],[x+Math.cos(q)*.25,4.9-l,z+Math.sin(q)*.25]],.012,10,5)}
-  for(let i=0;i<7;i++){const s=rng()<.5?-1:1,z0=s<0?-13.5:12.5,z=z0+(rng()<.5?-1.9:1.9),rat=(stocks.street_rat||stockLoad('street_rat')).clone();rat.scale.setScalar(1.75);let x=rng()*60-30,v=0,t=0,dir=1;world.add(rat);
+  for(let i=0;i<7;i++){const s=rng()<.5?-1:1,z0=s<0?-13.5:12.5,z=z0+(rng()<.5?-1.9:1.9),rat=stockNeed('street_rat').clone();rat.scale.setScalar(1.75);let x=rng()*60-30,v=0,t=0,dir=1;world.add(rat);
     Doom.frame.push(dt=>{t-=dt;const near=dist2d(player.x,player.z,x,z)<5;if(near&&v<1){v=3.4;dir=Math.sign(x-player.x)||1;t=2}else if(t<=0){t=.5+Math.random()*2.6;v=Math.random()<.5?0:1.1+Math.random();if(Math.random()<.35)dir=-dir}x+=dir*v*dt;if(Math.abs(x)>36){dir=-Math.sign(x)}rat.position.set(x,v?Math.abs(Math.sin(game.time*19))*.012:0,z);rat.rotation.y=dir>0?Math.PI/2:-Math.PI/2;rat.visible=dist2d(player.x,player.z,x,z)<24})}
 }
 function doomFrame(dt){for(const f of Doom.frame)f(dt)}

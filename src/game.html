@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+  :root{--art-death:url(data:image/jpeg;base64,@@BLOB:art_death.txt@@)}:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
 <title>Infinite Walmart — Night Shift</title>
 <meta name="claude:search" content="A first-person 3D survival horror game in the browser. You work a night shift in an endless superstore, scavenge parts, craft tools and ride a freight elevator through 32 floors while the staff hunt you. Realistic scanned look: dark aisles, a rusted metro, flooded pumps and a burning rooftop finale. Also called a Backrooms or SCP style game.">
 <style>
@@ -417,9 +418,10 @@
 .sceneBg,.film{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sceneBg{inset:-1.7%;background:#071318 url(data:image/jpeg;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
 #stock{display:none;--n:0;position:relative;width:min(316px,100%);margin-top:14px;padding-bottom:9px;text-align:left;font:600 13px Arial;color:#ffd06c}#stock:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff24}body.loading #stock{display:block}body.loading #menuOverlay button{opacity:.38;pointer-events:none}
+#loadScreen{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;justify-content:flex-end;gap:26px;box-sizing:border-box;padding:0 max(24px,7vw) max(34px,8vh);background:linear-gradient(#0007,#000c 72%),#050607 var(--art-death) 70% 38%/cover;color:#f3f1e8;opacity:1;transition:opacity .35s}#loadScreen.out{opacity:0;pointer-events:none}#loadScreen small{display:block;font:700 15px Arial;color:#ffd06c}#loadScreen strong{display:block;font:400 clamp(40px,7vw,92px)/1 Poster,Impact,sans-serif;margin:8px 0 22px}#loadBar{--n:0;height:5px;max-width:560px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff2b;transition:background-size .2s}#loadStep{display:block;margin-top:10px;font:600 14px Arial;color:#c9d2cf}#loadStep.bad{color:#ff8d78;font-size:17px;max-width:44ch}#loadTip{margin:0;font:16px/1.4 Arial;color:#dfe5e1}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
 @keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
-#deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 url(data:image/jpeg;base64,@@BLOB:art_death.txt@@) 70% 40%/cover}
+#deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 var(--art-death) 70% 40%/cover}
 #winOverlay{background:linear-gradient(#0a0202b0,#0a020266),#120403 url(data:image/jpeg;base64,@@BLOB:art_win.txt@@) 60% 40%/cover}
 #deathOverlay,#winOverlay{align-items:flex-start;padding-left:max(24px,7vw);box-sizing:border-box;backdrop-filter:none}#deathOverlay h1,#winOverlay h1{font:400 clamp(44px,6.4vw,92px)/.95 Poster,Impact,sans-serif;letter-spacing:0;margin:0 0 18px;max-width:9ch;text-align:left;text-shadow:0 2px 24px #000}#deathOverlay .panel,#winOverlay .panel{background:#090c0eda;margin-left:0}
 @media(max-width:760px){#deathOverlay,#winOverlay{align-items:center;padding-left:0}}
@@ -1008,6 +1010,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </div>
 
+<div id="loadScreen" role="status"><div><small id="loadFloor"></small><strong id="loadName"></strong><div id="loadBar"></div><span id="loadStep"></span></div><p id="loadTip"></p></div>
 <div id="winOverlay" class="overlay">
   <h1>CLOCKED OUT</h1>
   <div class="panel" style="text-align:center">
@@ -1123,6 +1126,7 @@ const HALF_W=GRID_W/2, HALF_D=GRID_D/2;
 // grid codes
 const G_WALK=0,G_WALL=1,G_SHELF=2,G_BARR=3,G_PROPS=4;
 
+@@INCLUDE:smooth.js@@
 @@INCLUDE:engine.js@@
 // ================================ SECTION 2: AUDIO ENGINE ==================
 // Fully procedural. One AudioContext, pooled one-shot voices, looped beds.
@@ -1485,7 +1489,7 @@ function buildMaterials(){
 }
 
 // ================================ SECTION 6: WORLD GENERATION ==============
-function disposeWorld(){ if(typeof flight!=="undefined")flight=null;Doom.frame.length=0;Doom.rub=null;
+function disposeWorld(){Tex.build++; if(typeof flight!=="undefined")flight=null;Doom.frame.length=0;Doom.rub=null;
   if(world){
     const permanent=new Set([...fixedAssets,...Object.values(MAT),...Object.values(TX),...Object.values(Night.maps),_stripeTex]);
     world.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.material&&!permanent.has(o.material)&&!o.isSprite){for(let mat of [].concat(o.material)){if(!permanent.has(mat)){if(mat.map&&!permanent.has(mat.map))mat.map.dispose();mat.dispose()}}}});
@@ -6159,8 +6163,8 @@ const MobileUI={
   },
   applyPerf(){
     if(!renderer)return;
-    const g=Settings.gfx||'auto',top=Input.mobile?1:g==='low'?.8:g==='medium'?1:1.5;Q.level={auto:2,high:2,medium:1,low:0}[g];
-    renderer.setPixelRatio(Math.min(devicePixelRatio,top));game.perfParticle=Input.mobile||g==='low'?.5:1;Night.key&&(Night.key.castShadow=flashSpot.castShadow=renderer.capabilities.isWebGL2&&!Input.mobile&&g!=='low');
+    const g=Settings.gfx||'auto';if(g==='auto'){Tune.load();Tune.apply()}else{Q.level={high:2,medium:1,low:0}[g];setPixels({high:3.4,medium:1.6,low:.8}[g])}if(Input.mobile)setPixels(1.1);
+    game.perfParticle=Input.mobile||g==='low'?.5:1;Night.key&&(Night.key.castShadow=flashSpot.castShadow=renderer.capabilities.isWebGL2&&!Input.mobile);
     this.perf.ratio=null; this.perf.samples.length=0;
   },
   // lightweight dynamic-resolution scaling for low-end devices
@@ -6171,8 +6175,7 @@ const MobileUI={
     const avg=s.reduce((a,b)=>a+b,0)/s.length;
     const max=Math.min(devicePixelRatio,Input.mobile?1:1.5),cur=renderer.getPixelRatio();
     if(avg<=.042&&s.length<48)return;
-    if(!Input.mobile&&avg>.030&&cur<=Math.min(1,max)+.001&&Q.level>0&&(Q.level===2||cur<=.71)){Q.level--;s.length=0;if(Q.level===0)Night.key.castShadow=false;return}
-    const target=avg>.032?Math.max(Math.min(.6,max),cur-(avg>.042?.2:.1)):avg<.019?Math.min(cur+.1,max):cur;
+        const target=avg>.032?Math.max(Math.min(.6,max),cur-(avg>.042?.2:.1)):avg<.019?Math.min(cur+.1,max):cur;
     if(Math.abs(target-cur)>.002){this.perf.ratio=target;renderer.setPixelRatio(target)}
     s.length=0;
   },
@@ -6713,6 +6716,7 @@ function startElevatorTransit(destBiome,warp,forced){
     'Now arriving: housewares, garden, and the dark.',
     'Floor '+(game.floor+1)+'. Everything must go.',
   ]),'creepy');
+  if(BUILD[dest]){Tex.build++;for(const k of 'fwc'){surfMap(BUILD[dest][k][0],'c');surfMap(BUILD[dest][k][0],'n')}Tex.build--}
   const dangerDest=/KETER|APOLLYON/.test((LEVEL_META[dest]||{}).clazz||'');
   let t=0; const dur=4.2,closeDur=1.05,openStart=dur-1;
   const startFloor=game.floor;const boarded=elevatorInfo;
@@ -6752,25 +6756,24 @@ function startElevatorTransit(destBiome,warp,forced){
       clearInterval(iv);
       if(warp&&elevatorInfo.ceilLight)elevatorInfo.ceilLight.color.setHex(0xfff2d0);
       if(warp&&elevatorInfo.panelLights)elevatorInfo.panelLights.forEach(b=>b.material.color.setHex(0x33ff66));
+      Load.run(dest,()=>{
       game.floor++;
-      // smooth transition: snap to black over the floor swap, then ease clear
-      const fd=el('fade'); if(fd){ fd.style.transition='none'; fd.style.opacity='1'; }
       // a fresh cabin builds a fresh panel — clear any damage from the last one
       game.panelDamage=0; game.panelBroken=false; game.panelEmergency=false; game.panelRepair=0;
       buildFloor(game.floor);
       const e=elevatorInfo; player.x=e.x;player.z=e.z;player.yaw=e.angle;player.pitch=-.049;setElevatorDoors(0);  // arrive inside new cabin
-      if(fd)requestAnimationFrame(()=>{ fd.style.transition='opacity .6s ease'; fd.style.opacity='0'; });
       if(typeof setElevScreen==='function')setElevScreen('B'+LEVEL_META[game.biome].lv);
+      }).then(()=>{const e=elevatorInfo;
       // arrival: chime, then doors slide open (jam on dangerous floors)
       AudioEngine.elevator(false); if(Mix.ready)Mix.play('ding',.45,.96);else AudioEngine.chime();
       const jam=false;
       animateArrivalDoors(jam);
-      showLevelCard(game.biome,4.5);
       game.state='play';e.busy=false;Input.clearKeys();syncCamera(.1);
       // LEVEL EXIT FIX: the panel stays dead until the player has actually
       // stepped OUT of the cabin once — no instant round-trips, ever
       e.rearm=true;
       rebuildFlowField(player.x,player.z);
+      });
     }
   },100);
 }
@@ -7073,12 +7076,7 @@ function benchDraw(inspect=null){
  if(!dock.contains(el('benchCanvas')))dock.append(el('benchCanvas'));
  let b=bench;
  if(!b.drawer){
-  const cv=el('benchCanvas');
-  b.drawer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});b.drawer.outputEncoding=THREE.sRGBEncoding;
-  b.space=new THREE.Scene();b.eye=new THREE.PerspectiveCamera(32,1,.01,20);
-  const key=new THREE.DirectionalLight(0xffedcb,1.55);key.position.set(-2,4,3);
-  const rim=new THREE.DirectionalLight(0x9edfff,1.95);rim.position.set(2,1,-2);
-  b.space.add(key,rim,new THREE.HemisphereLight(0xf2fbff,0x61493e,1.5));b.space.environment=studioEnv(b.drawer);b.hub=joint(b.space);
+  const cv=el('benchCanvas');b.drawer=cv.getContext('2d');b.eye=new THREE.PerspectiveCamera(32,1,.01,20);b.hub=joint(null);
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);b.drag=e.clientX};
   cv.onpointermove=e=>{if(b.drag!=null){b.angle+=(e.clientX-b.drag)*.017;b.drag=e.clientX}};
   cv.onpointerup=cv.onpointercancel=()=>b.drag=null
@@ -7092,11 +7090,10 @@ function benchDraw(inspect=null){
  function draw(t){
   if(epoch!==b.epoch||(inspect?!invUI.open:el('craftOverlay').style.display!=='flex'))return;
   if(!last||t-last>=32){
-   const c=b.drawer.domElement,w=c.clientWidth||400,h=c.clientHeight||200;
-   if(c.width!==Math.round(w*1.35)||c.height!==Math.round(h*1.35))b.drawer.setSize(Math.round(w*1.35),Math.round(h*1.35),false);
+   const c=el('benchCanvas'),w=c.clientWidth||400,h=c.clientHeight||200,W=Math.min(560,Math.round(w*1.2)),H2=Math.round(W*h/w);if(c.width!==W||c.height!==H2){c.width=W;c.height=H2}
    b.eye.aspect=w/h;b.eye.position.z=Math.max(2.75,4.22*h/w);b.eye.updateProjectionMatrix();
    if(b.drag==null&&last)b.angle+=Math.min(64,t-last)*.00043;
-   b.hub.rotation.set(.235,b.angle,-.055);b.drawer.render(b.space,b.eye);last=t
+   b.hub.rotation.set(.235,b.angle,-.055);b.drawer.putImageData(new ImageData(new Uint8ClampedArray(studioShot(b.hub,b.eye,W,H2,{pixels:true})),W,H2),0,0);last=t
   }
   requestAnimationFrame(draw)
  }
@@ -7343,9 +7340,10 @@ function placePlayerAtSpawn(){
 let flowT=0,lastT=0;
 function tick(now){
   requestAnimationFrame(tick);
-  const dt=Math.min((now-lastT)/1000,0.05); lastT=now;    // fail-safe: dt cap
+  const raw=Math.max(0,now-lastT),dt=Math.min(raw/1000,0.05); lastT=now;    // fail-safe: dt cap
+  if(Load.busy)return;
   Input.poll&&Input.poll();                               // stuck-key / focus-loss recovery, every frame
-  if(typeof MobileUI!=='undefined'&&MobileUI.perfTick)MobileUI.perfTick(dt);   // dynamic resolution on mobile
+  Tune.frame(raw);if(Input.mobile)MobileUI.perfTick(dt);   // dynamic resolution on mobile
   if(typeof guideFrame==='function')guideFrame(dt);       // objectives / tutorial / compass / music
   if(game.paused||game.state!=='play')Mix.update(dt);
   if(game.state==='menu')return;
@@ -7894,20 +7892,18 @@ function rotorFrame(dt){
 }
 function clearInput(){Input.clearKeys();document.exitPointerLock?.()}
 function lockView(){if(!Input.mobile&&!game.paused&&game.state==='play'&&!Input.locked){try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}}
+function grabView(){if(!Input.mobile)try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}
+function clockIn(guided){AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display=el('deathOverlay').style.display=el('winOverlay').style.display='none';game.startGuided=guided;grabView();return Load.run('RETAIL',()=>restart()).then(lockView)}
 function armorySetup(){
- const v=Gallery;v.scene=new THREE.Scene();v.scene.background=new THREE.Color(0x081319);v.camera=new THREE.PerspectiveCamera(33,1,.02,18);
- const key=new THREE.DirectionalLight(0xffebca,3.6);key.position.set(3,4,2);
- const rim=new THREE.DirectionalLight(0xb7e0ff,1.6);rim.position.set(-3,1,-2);
- const strip=new THREE.DirectionalLight(0xacd6ff,.43);strip.position.set(-2,1,3);
- v.scene.add(key,rim,strip,new THREE.HemisphereLight(0xc4e8ff,0x99604a,1.17));v.scene.environment=studioEnv();
- const hub=v.hub=joint(v.scene);let g=v.model=rotary();hub.add(g.g);g.g.position.z=.106;g.g.position.y=-.064;
+ const v=Gallery;v.camera=new THREE.PerspectiveCamera(33,1,.02,18);
+ const hub=v.hub=joint(null);let g=v.model=rotary();hub.add(g.g);g.g.position.z=.106;g.g.position.y=-.064;
  function render(t){
   if(!v.active)return;
   const a=innerWidth/innerHeight;v.camera.aspect=a;v.camera.position.z=Math.max(1.85,2.93/a);v.camera.updateProjectionMatrix();
   const elapsed=Math.min(.055,Math.max(0,(t-(v.time??t))*.001));v.time=t;
   if(v.drag===null&&t>(v.resumeAt||0))v.spin+=.154*elapsed;
   hub.rotation.set(.16,v.spin,.072);hub.position.y=.013;g.drum.rotation.z=t*.0015;g.crank.rotation.x=t*.000855;
-  renderer.render(v.scene,v.camera);requestAnimationFrame(render)
+  const z=renderer.getDrawingBufferSize(new THREE.Vector2());studioShot(hub,v.camera,z.x|0,z.y|0,{bg:[.016,.035,.045]});requestAnimationFrame(render)
  }
  const stage=el('armoryView');
  function hide(){v.active=false;stage.style.display='none';el('menuOverlay').style.display='flex';document.body.classList.remove('viewing')}
@@ -7917,7 +7913,7 @@ function armorySetup(){
  stage.onpointermove=e=>{if(v.drag!==null){v.spin+=(e.clientX-v.drag)*.011;v.drag=e.clientX}};
  stage.onpointerup=stage.onpointercancel=()=>{v.drag=null;v.resumeAt=performance.now()+2500};
  el('armoryBack').onclick=hide;
- el('armed').onclick=()=>{hide();el('startBtn').click();addItem('rifle');player.gunKind='rifle';player.rifleLoaded=24;addItem('rifleAmmo',72);game.rotary=true;player.slot=1;refreshHotbar();subtitle('Light Gatling • R to reload • X to switch to the quiet rifle','#fed179',4)};
+ el('armed').onclick=()=>{hide();clockIn(false).then(()=>{addItem('rifle');player.gunKind='rifle';player.rifleLoaded=24;addItem('rifleAmmo',72);game.rotary=true;player.slot=1;refreshHotbar();subtitle('Light Gatling • R to reload • X to switch to the quiet rifle','#fed179',4)})};
  el('controlsBtn').onclick=()=>el('keyPanel').style.display='flex';
   let title=el('menuOverlay');
   for(let button of title.querySelectorAll('button'))button.addEventListener('pointerenter',()=>{if(!Input.mobile&&Mix.ready)Mix.play('switch',.043,1.63)});
@@ -8527,9 +8523,7 @@ function fieldItem(id){
 // Photograph the same loadout used by the inspection panel in a single offscreen render.
 function buildAtlas(){
  if(iconAtlas.sharp)return;
- const grid=new THREE.Scene(),sun=new THREE.DirectionalLight(0xffedcc,3.1),rim=new THREE.DirectionalLight(0x94dfff,2.2),S=192;
- sun.position.set(-2,4,3);rim.position.set(4,2,-2);
- grid.add(sun,rim,new THREE.HemisphereLight(0xfff4de,0x929696,1.5));grid.environment=studioEnv();
+ const grid=joint(null),S=192;
  let ids=Object.keys(ITEMS),n=Math.ceil(Math.sqrt(ids.length)),w=S*n,cam=new THREE.OrthographicCamera(0,n,n,0,.01,40);
  cam.position.z=12;
  ids.forEach((id,i)=>{
@@ -8538,12 +8532,10 @@ function buildAtlas(){
   m.position.sub(box.getCenter(V3()));p.add(m);p.rotation.set(.287,-.47,.096);
   p.scale.setScalar(.87/Math.max(size.x,size.y,size.z))
  });
- const waiting=Object.values(surfTex).filter(t=>!t.image).map(t=>t.ready);if(waiting.length)Promise.all(waiting).then(()=>setTimeout(buildAtlas,60));else iconAtlas.sharp=1;
- const target=new THREE.WebGLRenderTarget(w,w,{encoding:THREE.sRGBEncoding}),pixels=new Uint8Array(4*w*w),alpha=renderer.getClearAlpha(),prev=renderer.getClearColor(new THREE.Color());
- renderer.setClearColor(0,0);renderer.setRenderTarget(target);renderer.render(grid,cam);renderer.readRenderTargetPixels(target,0,0,w,w,pixels);renderer.setRenderTarget(null);renderer.setClearColor(prev,alpha);target.dispose();
+ iconAtlas.sharp=1;const pixels=studioShot(grid,cam,w,w,{pixels:true});
  let [c,g]=_cvWH(S,S),img=g.createImageData(S,S);
  ids.forEach((id,i)=>{
-  for(let y=0;y<S;y++){let o=4*((w-1-S*Math.floor(i/n)-y)*w+(i%n)*S);img.data.set(pixels.subarray(o,o+S*4),y*S*4)}
+  for(let y=0;y<S;y++){let o=4*((S*Math.floor(i/n)+y)*w+(i%n)*S);img.data.set(pixels.subarray(o,o+S*4),y*S*4)}
   g.putImageData(img,0,0);iconAtlas[id]=c.toDataURL('image/webp',.95)
  });
  document.querySelectorAll('img[data-model]').forEach(o=>{if(iconAtlas[o.dataset.model])o.src=iconAtlas[o.dataset.model]})
@@ -8637,7 +8629,7 @@ async function stockroom(){
  libraryData[0]=libraryData[1]=null;
 }
 function prop(k,p,x=0,y=0,z=0,size=1,yaw=0,range=0){
- let o=(stocks[k]||stockLoad(k)).clone();o.scale.setScalar(size);o.position.set(x,y,z);o.rotation.y=yaw;p.add(o);
+ let o=stockNeed(k).clone();o.scale.setScalar(size);o.position.set(x,y,z);o.rotation.y=yaw;p.add(o);
  if(p===world||range){
   for(let m of o.children)m.castShadow=true;
   if(range)assetsNear.push([o,x,z,range])
@@ -9002,7 +8994,7 @@ function branchDress(k,rng,ceil){
 }
 function boot(){
   const canvas=el('cv');
-  renderer=new THREE.WebGLRenderer({canvas,preserveDrawingBuffer:false,antialias:innerWidth>900&&devicePixelRatio<1.5});
+  renderer=new THREE.WebGLRenderer({canvas,preserveDrawingBuffer:false,antialias:false,powerPreference:'high-performance',stencil:false});renderer.debug.checkShaderErrors=false;guardContext(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0x000000,0.03);
@@ -9027,29 +9019,18 @@ function boot(){
   Input.init(canvas);
   if(typeof MobileUI!=='undefined')MobileUI.init();     // mode selector + touch controls
   el('startBtn').onclick=()=>{
-    AudioEngine.init(); AudioEngine.resume();
-    el('menuOverlay').style.display='none';
-    game.startGuided=false;                                            // QUICK START: no tutorial, ever
-    restart();
-    if(!Input.mobile){ try{lockView();}catch(_){} }   // no cursor lock on touch
-    intercom('Good morning team. The store is now open. Welcome, valued customers.','opening');
+    clockIn(false).then(()=>intercom('Good morning team. The store is now open. Welcome, valued customers.','opening'));
   };
   el('guidedBtn')&&(el('guidedBtn').onclick=()=>{
-    AudioEngine.init(); AudioEngine.resume();
-    el('menuOverlay').style.display='none';
-    game.startGuided=true;                                             // GUIDED START: orientation + hints
-    restart();
-    if(!Input.mobile){ try{lockView();}catch(_){} }
-    intercom('New team member on the floor. Orientation is in progress.','opening');
+    clockIn(true).then(()=>intercom('New team member on the floor. Orientation is in progress.','opening'));
   });
   el('tutSkip')&&(el('tutSkip').onclick=()=>{ if(typeof tutorialSkip==='function')tutorialSkip(); });
   if(typeof refreshStartButtons==='function')refreshStartButtons();
-  el('restartBtn').onclick=()=>{ restart(); lockView(); };
-  el('winRestartBtn').onclick=()=>{ restart(); lockView(); };
+  el('restartBtn').onclick=el('winRestartBtn').onclick=()=>clockIn(!!game.startGuided);
   el('resumeBtn').onclick=()=>{ setPaused(false); lockView(); };
   document.querySelectorAll('.closeBtn').forEach(b=>b.onclick=()=>{ closeOverlays(); if(game.state==='play'||game.state==='paused')lockView(); });
   // SAVE / CONTINUE / CHEATS wiring
-  el('continueBtn')&&(el('continueBtn').onclick=()=>{ if(typeof continueGame==='function')continueGame(); });
+  el('continueBtn')&&(el('continueBtn').onclick=()=>{let id='RETAIL';try{id=JSON.parse(localStorage.getItem(SAVE_KEY)).game.biome}catch{}grabView();AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display='none';Load.run(id,()=>continueGame()).then(lockView)});
   el('cheatBtn')&&(el('cheatBtn').onclick=()=>{ AudioEngine.init(); AudioEngine.resume();
     if(typeof renderCheats==='function')renderCheats(); el('cheatOverlay').style.display='flex'; });
   el('pauseSave')&&(el('pauseSave').onclick=()=>{ if(typeof saveGame==='function')saveGame(); });
@@ -9074,18 +9055,17 @@ function boot(){
   el('elevFind').onclick=()=>{ findElevator(); lockView(); };
   el('genFind')&&(el('genFind').onclick=()=>{ findGenerator(); lockView(); });
   el('pauseFind') && (el('pauseFind').onclick=()=>{ findElevator(); lockView(); });
-  armorySetup();refreshHotbar();setTool(true);setTimeout(buildAtlas,135);
-  requestAnimationFrame(tick);
+  armorySetup();refreshHotbar();setTool(true);
+  requestAnimationFrame(tick);document.body.classList.remove('loading');
 }
 async function launch(){
  try{await stockroom();castInit();boot()}catch(err){
- console.error(err);
+ console.error(err);el('stock').textContent='The game could not start.';
  const hint=document.createElement('div');hint.style='position:fixed;bottom:10%;left:5%;right:5%;background:#101920;color:#ffe9ab;padding:20px;border:1px solid #fbc458;z-index:500';
  hint.textContent='Unable to load the 3D scene. Check that WebGL and hardware acceleration are enabled, then reload in a browser such as Chrome or Edge. '+err.message;
  document.body.append(hint)
 }}
 launch()
-document.body.classList.remove('loading');
 </script>
 
 </body></html>

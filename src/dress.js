@@ -3,7 +3,7 @@
 // a real building: columns, pilasters, staff doors, posters, litter, broken tiles.
 function stockLoad(k){
   const d=PROPS[k];if(!d)throw new Error('no prop '+k);const g=stocks[k]=new THREE.Group();g.name=k;g.userData.dim=d.d;
-  const tex=s=>{const t=new THREE.Texture(),im=new Image();t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.dispose=()=>{};t.ready=new Promise(ok=>{im.onload=()=>{t.image=im;t.needsUpdate=true;ok()};im.onerror=()=>ok(console.error('prop',k))});im.src='data:image/avif;base64,'+s;surfTex['prop'+k+Object.keys(surfTex).length]=t;return t};
+  g.userData.tex=[];const tex=s=>{const t=texNew(s,'image/avif',{flipY:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:4});surfTex['prop'+k+Object.keys(surfTex).length]=t;g.userData.tex.push(t);return t};
   for(const p of d.p){const q=new THREE.BufferGeometry();
     q.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(fromB64(p.v,Int16Array),v=>v/32767*d.e),3));q.setAttribute('normal',new THREE.BufferAttribute(fromB64(p.n,Int8Array),3,true));
     q.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(fromB64(p.u,Int16Array),v=>v/4096),2));q.setIndex(new THREE.BufferAttribute(fromB64(p.i,p.w?Uint32Array:Uint16Array),1));
@@ -19,7 +19,7 @@ function place(k,x,y,z,o={}){               // queue an instance; flushed into o
   if(!o.rx&&!o.rz&&d[1]*s>.3)volStamp(x,z,d[0]*s,d[2]*s,y,y+d[1]*s,o.ry||0);
 }
 function placeFlush(){
-  for(const [id,list] of Set3.items){const src=stocks[id.split('|')[0]]||stockLoad(id.split('|')[0]);
+  for(const [id,list] of Set3.items){const src=stockNeed(id.split('|')[0]);
     for(const c of src.children){const im=geo(new THREE.InstancedMesh(c.geometry,c.material,list.length)),t=new THREE.Color(),sp=new THREE.Sphere(),bb=new THREE.Box3(),v=new THREE.Vector3();
       list.forEach(([m,h],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,t.setHex(h??0xffffff));bb.expandByPoint(v.setFromMatrixPosition(m))});im.castShadow=im.receiveShadow=true;
       // cull whole zones: share attributes, private bounds

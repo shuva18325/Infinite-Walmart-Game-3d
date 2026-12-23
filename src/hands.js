@@ -4,7 +4,7 @@
 const Hand={geo:{},mat:null};
 function handMats(){
   if(Hand.mat)return Hand.mat;
-  const tex=(s,rep)=>{const t=new THREE.Texture(),im=new Image();t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.dispose=()=>{};t.ready=new Promise(ok=>{im.onload=()=>{t.image=im;t.needsUpdate=true;ok()};im.onerror=()=>ok(console.error('hand'))});im.src='data:image/avif;base64,'+s;surfTex['hand'+Object.keys(surfTex).length]=t;return t};
+  const tex=s=>{const t=texNew(s,'image/avif',{flipY:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:8});t.pin=true;surfTex['hand'+Object.keys(surfTex).length]=t;return t};
   const mk=(c,t,o={})=>{const nt=tex(t),m=new THREE.MeshStandardMaterial({map:tex(c),normalMap:nt,roughnessMap:nt,roughness:1,metalness:0,envMapIntensity:.8,...o});m.defines={...m.defines,SCANNED:1};
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(texture2D(roughnessMap,vUv).b,.06,1.);')};m.customProgramCacheKey=()=>'prop';fixedAssets.add(m);return m};
   const knit=new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.94});knit.defines={...knit.defines,SCANNED:1};fixedAssets.add(knit);
