@@ -5,8 +5,8 @@ b64=lambda a:base64.b64encode(a if isinstance(a,bytes) else np.ascontiguousarray
 MESH=dict(stocker='MA08',greeter='BM07',manager='BM03',roller='CM07',worker='BM06',operator='DM01',crawler='SM01',child='MC01',office='BF01',specter='FA02',faceless='MA09',mannequinf='SF01')
 SAME=dict(mannequin='crawler',ornament='mannequinf')
 CLIP=dict(walk='m_walk_neutral_01',shamble='m_walk_slow_01',drunk='m_walk_drunk',limp='m_walk_bruised',drag='f_walk_injured',walkf='f_walk_neutral_01',run='m_run_neutral_01',runhurt='m_run_injured',sprint='m_run_fast_01',
-  idle='m_idle_breathe_01',sway='m_idle_drunk_01',nervous='m_idle_nervous_01',roll='m_idle_roll_head_01',push='m_trolley_idle',work='m_work_mid',wave='m_wave_01',crawl='crawl')
-CUT=dict(push=40,sway=110,roll=100,nervous=90,idle=60,wave=60)
+  idle='m_idle_breathe_01',sway='m_idle_drunk_01',nervous='m_idle_nervous_01',roll='m_idle_roll_head_01',push='m_trolley_idle',work='m_work_mid',wave='m_wave_01',crawl='crawl',crouch='m_crouch_idle')
+CUT=dict(crouch=40,push=40,sway=110,roll=100,nervous=90,idle=60,wave=60)
 def qmul(a,b): x,y,z,w=np.moveaxis(a,-1,0); X,Y,Z,W=np.moveaxis(b,-1,0); return np.stack([w*X+x*W+y*Z-z*Y,w*Y-x*Z+y*W+z*X,w*Z+x*Y-y*X+z*W,w*W-x*X-y*Y-z*Z],-1)
 conj=lambda q:q*np.array([-1,-1,-1,1])
 def rot(q,v): v4=np.concatenate([v,np.zeros(v.shape[:-1]+(1,))],-1); return qmul(qmul(q,v4),conj(q))[...,:3]

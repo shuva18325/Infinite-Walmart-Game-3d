@@ -126,7 +126,7 @@ function volBake(){
   for(let it=0;it<34;it++){for(let z=1;z<63;z++)for(let x=1;x<87;x++){const k=x+z*88;if(top[k]>4.5){B[k]=0;continue}
       let s=0,w=0;for(const q of [k-1,k+1,k-88,k+88]){const o=top[q]>4.5?1:top[q]>1.4?den[q]*.35:0;s+=A[q]*(1-o)+A[k]*.86*o;w++}
       B[k]=S[k]*.075+s/w*.93}[A,B]=[B,A]}
-  if(out)A.fill(1);else{let m=0,n=0;for(let k=0;k<5632;k++)if(top[k]<4.5){m+=A[k];n++}m/=n||1;for(let k=0;k<5632;k++)if(top[k]<4.5)A[k]=A[k]*.78+m*.5}
+  if(out)A.fill(1);else{let m=0,n=0;for(let k=0;k<5632;k++)if(top[k]<4.5){m+=A[k];n++}m/=n||1;for(let k=0;k<5632;k++)if(top[k]<4.5)A[k]=Math.max(A[k]*.78+m*.5,game.power==='OFF'?0:game.shift==='NIGHT'?.07:.17)}
   // contact occlusion
   let occ=new Float32Array(N),tmp=new Float32Array(N);
   for(let j=0;j<VOL_H;j++)for(let i=0;i<VOL_W;i++){const k=(i/R|0)+(j/R|0)*88;occ[i+j*VOL_W]=Math.min(1,top[k]/1.6)*den[k]}
@@ -147,14 +147,14 @@ const MOOD={
   RETAIL:[0xf2f7ff,0xdfe3df,0x8d9a9e,.010,1,1],ARMORY:[0xffe2b0,0xc99c66,0x4a3521,.016,.75,.7],BACKROOMS:[0xe4ffd8,0x9fae95,0x222b24,.022,.65,.75],
   COLD:[0xdff2ff,0xb5cfdf,0x9fb9c6,.020,1,.9],YELLOW_HALL:[0xfff3cf,0xe3cf9a,0x8d7f52,.018,.95,1.0],EMPLOYEE_MAZE:[0xe9f2ff,0xaebccb,0x39434e,.017,.8,.95],
   SEASONAL:[0xffd8c0,0xb58676,0x2c1713,.022,.7,.8],WRONG:[0xffe6dc,0xe0b9ab,0xb08d84,.021,1.05,1.05],CHECKOUTS:[0xe6fff4,0xc2d6cd,0x71877f,.018,.95,.95],
-  FLOODED:[0xcfffe6,0x6f9282,0x12221d,.036,.5,.5],BACKWATER:[0xe8fffb,0xb9e2df,0x9fc9c6,.021,1.1,1.25],LV000:[0xfff0d4,0xcdbf9f,0x5e543f,.013,1,1.15],
-  LV020:[0xd9e6b8,0x83876a,0x14170f,.030,.6,.62],LV100:[0xffeccb,0xb9c79c,0xa9b190,.020,1,1],HYPER:[0xfff4e6,0xd9dde2,0xaab4bd,.012,1.05,1.05],
+  FLOODED:[0xcfffe6,0x6f9282,0x172a24,.030,.68,.8],BACKWATER:[0xe8fffb,0xb9e2df,0x9fc9c6,.021,1.1,1.25],LV000:[0xfff0d4,0xcdbf9f,0x5e543f,.013,1,1.15],
+  LV020:[0xdfe6b4,0x9a9a72,0x1c2016,.024,1,1.35],LV100:[0xffeccb,0xb9c79c,0xa9b190,.020,1,1],HYPER:[0xfff4e6,0xd9dde2,0xaab4bd,.012,1.05,1.05],
   LV234:[0xdcf4ff,0x7f98ab,0x18262f,.026,.7,.55],LV666:[0xff9a78,0xb0604c,0x2c0e0a,.030,.8,.95],LV12245:[0xffd59a,0xb8935f,0x3d2e1f,.016,.95,1],
-  LV2000:[0xd5f1ff,0x7fa8ba,0x20323a,.025,.7,.65],LV404:[0xe6e0ff,0x77718f,0x0b0a11,.046,.5,.42],LV011:[0xd6f0ff,0xaacbdc,0xa7c3d0,.050,.95,1.05],
-  LV045:[0xffa660,0xb86d42,0x3a1c0e,.024,.85,1],LV090:[0xd8b6ff,0x6c3f86,0x0c0616,.030,.22,.28],LV222:[0xffc6ad,0xa86a58,0x3b1b14,.026,.7,.65],
-  LV333:[0xffdfae,0x8d7a5c,0x15100b,.038,.5,.45],LV515:[0xd4ffe0,0x5f8872,0x0e1b17,.034,.5,.45],LV777:[0xffd29a,0xc18a55,0x4a2e18,.014,.8,.85],
-  LV808:[0xe2f6ea,0x71877a,0x111a17,.030,.62,.5],LV999:[0xffdf9d,0xd9a552,0x6d4c1f,.016,1,1.05],LVAPO0:[0xffe0a4,0xe0b060,0xd9a94f,.018,1,1.1],
-  LVAPO:[0xff7a4a,0x5b2a2a,0x2a0d0b,.022,1,.55],SCORCH:[0xff9a4e,0xb0502a,0x8a3416,.016,1,.8]};
+  LV2000:[0xd5f1ff,0x7fa8ba,0x20323a,.025,.7,.65],LV404:[0xe6e0ff,0x77718f,0x131119,.034,.8,1.0],LV011:[0xd6f0ff,0xaacbdc,0xa7c3d0,.050,.95,1.05],
+  LV045:[0xffa660,0xb86d42,0x3a1c0e,.024,.85,1],LV090:[0xd8b6ff,0x6c3f86,0x100818,.026,.42,.6],LV222:[0xffc6ad,0xa86a58,0x3b1b14,.026,.7,.65],
+  LV333:[0xffdfae,0x8d7a5c,0x1c150e,.028,.85,1.05],LV515:[0xd4ffe0,0x5f8872,0x13231e,.028,.75,.85],LV777:[0xffd29a,0xc18a55,0x4a2e18,.014,.8,.85],
+  LV808:[0xe2f6ea,0x71877a,0x18231f,.024,.8,.85],LV999:[0xffdf9d,0xd9a552,0x6d4c1f,.016,1,1.05],LVAPO0:[0xffe0a4,0xe0b060,0xd9a94f,.018,1,1.1],
+  LVAPO:[0xff7436,0x7a3a2c,0x481607,.0125,1,.42],SCORCH:[0xff9a4e,0xb0502a,0x8a3416,.016,1,.8]};
 const OUTDOOR=['LVAPO','LVAPO0','SCORCH','LV100'];
 CFG.maxRealLights=0;
 function storeLights(){
@@ -168,7 +168,7 @@ function storeLights(){
   scene.background=new THREE.Color(fog).multiplyScalar(out?1:.5);Night.fog=scene.fog.density;
   volBake();volFlick(0);U.fogLit.value=off?.05:1;Night.envDirty=2;
 }
-const SUN={LVAPO:[[-.45,.62,-.7],1.5],LVAPO0:[[.1,.45,-1],2.6],SCORCH:[[.2,.5,-1],3.2],LV100:[[.55,.8,.35],2.1]};
+const SUN={LVAPO:[[.88,.42,.15],2.1],LVAPO0:[[.1,.45,-1],2.6],SCORCH:[[.2,.5,-1],3.2],LV100:[[.55,.8,.35],2.1]};
 function volFlick(dt){
   if(!fixtures.length){U.volG.value.set(0,0,16,16);return}
   let x0=1e9,z0=1e9;for(const f of fixtures){x0=Math.min(x0,f.x);z0=Math.min(z0,f.z)}U.volG.value.set(x0,z0,16,16);
@@ -183,7 +183,7 @@ function volFlick(dt){
 }
 let lampMat=null;
 function updateLights(dt){
-  U.clock.value=game.time;volFlick(dt);
+  U.clock.value=game.time;volFlick(dt);doomFrame(dt);
   if(scene.userData.lightningT>0){scene.userData.lightningT-=dt;ambientLight.intensity=.6;if(scene.userData.lightningT<=0)updateLightingMood()}
   if(generatorInfo){generatorInfo.emLight.visible=game.power==='OFF';if(game.power==='OFF')generatorInfo.emLight.material=Math.sin(game.time*6)>0?MAT.eyes:MAT.emergency}
   flashSpot.visible=player.flashlight;
@@ -269,7 +269,7 @@ function filmInit(){
 function filmPass(m,target,set){for(const k in set)if(m.uniforms[k])m.uniforms[k].value=set[k];film.quad.material=m;renderer.setRenderTarget(target);renderer.render(film.post,film.cam)}
 function picture(){
   if(Night.envDirty&&--Night.envDirty===0)captureEnv();
-  const seen=volSample(player.x,player.z),want=clamp(.86/Math.pow(Math.max(.05,seen),.55),.58,2.5);Vol.expo=Vol.expo?Vol.expo+(want-Vol.expo)*.045:want;
+  const seen=volSample(player.x,player.z),want=clamp(1.0/Math.pow(Math.max(.05,seen),.55),.66,2.6);Vol.expo=Vol.expo?Vol.expo+(want-Vol.expo)*.045:want;
   flashSpot.intensity=2.5*Math.min(1,1.3/Vol.expo);U.fogLit.value+=((Vol.outdoor?1:clamp(seen*.8,.03,1.1))-U.fogLit.value)*.08;
   if(!renderer.capabilities.isWebGL2||Input.mobile||Q.level===0){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=Vol.expo*1.1;renderer.render(scene,camera);return}
   renderer.toneMapping=THREE.NoToneMapping;

@@ -7,7 +7,7 @@ function stockLoad(k){
   for(const p of d.p){const q=new THREE.BufferGeometry();
     q.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(fromB64(p.v,Int16Array),v=>v/32767*d.e),3));q.setAttribute('normal',new THREE.BufferAttribute(fromB64(p.n,Int8Array),3,true));
     q.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(fromB64(p.u,Int16Array),v=>v/4096),2));q.setIndex(new THREE.BufferAttribute(fromB64(p.i,p.w?Uint32Array:Uint16Array),1));
-    const leafy=/fern|calathea|anthurium|pachira/.test(k),nt=tex(p.t),m=new THREE.MeshStandardMaterial({map:tex(p.c),normalMap:nt,roughnessMap:nt,roughness:1,metalness:p.m>.35?Math.min(.9,p.m+.2):p.m,side:leafy?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.9});
+    const leafy=/fern|calathea|anthurium|pachira/.test(k),nt=tex(p.t),m=new THREE.MeshStandardMaterial({map:tex(p.c),normalMap:nt,roughnessMap:nt,roughness:1,metalness:k==='trashbag'?0:p.m>.35?Math.min(.9,p.m+.2):p.m,side:leafy?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.9});
     m.defines={...m.defines,SCANNED:1};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(texture2D(roughnessMap,vUv).b,.06,1.);')};m.customProgramCacheKey=()=>'prop';
     fixedAssets.add(m);const o=new THREE.Mesh(q,m);o.receiveShadow=true;g.add(o)}
   return g;
@@ -63,17 +63,17 @@ const KIT={
   YELLOW_HALL:{n:7,c:'chairs3 wheelchair1',lit:46,wall:'',ceil:'drop'},EMPLOYEE_MAZE:{n:16,c:'chairs2 boxes2 rack2 cart1 trash1',lit:110,wall:'doors posters',ceil:'drop'},
   SEASONAL:{n:16,c:'boxes3 crates2 trash2',lit:120,wall:'racks doors',col:1},WRONG:{n:8,c:'boxes1 chairs1',lit:20,wall:'doors doors doors',col:0},CHECKOUTS:{n:14,c:'boxes2 trash2 wet1',lit:120,wall:'doors posters',col:1},
   FLOODED:{n:18,c:'barrels3 crates2 pallet1',lit:50,wall:'pipes doors',col:1,wet:1},BACKWATER:{n:0,c:'',lit:0,wall:''},LV000:{n:18,c:'boxes2 chairs3 rack1',lit:170,wall:'doors posters',ceil:'drop'},
-  LV020:{n:26,c:'trash5 barrier2 chairs1 barrels1 wheelchair1 crates1',lit:260,wall:'pipes posters'},LV100:{n:0,c:'',lit:90,wall:'',leaves:1},HYPER:{n:14,c:'lounge3 plants4',lit:40,wall:''},
+  LV020:{n:26,c:'trash5 barrier2 chairs1 barrels1 wheelchair1 crates1',lit:260,wall:'pipes posters'},LV100:{n:9,c:'chairs1 crates2 boxes1',lit:90,wall:'',leaves:1},HYPER:{n:14,c:'lounge3 plants4',lit:40,wall:''},
   LV234:{n:10,c:'boxes1 bust2',lit:30,wall:'doors',col:0},LV666:{n:18,c:'statue4 bust2 trash1',lit:130,wall:'',leaves:1},LV12245:{n:20,c:'pallet5 bags2 cart2 barrels1',lit:80,wall:'racks doors pipes',col:1},
-  LV2000:{n:14,c:'chairs3 boxes2',lit:90,wall:'doors',ceil:'drop',wet:1},LV404:{n:12,c:'chairs2 wheelchair2 boxes1',lit:70,wall:'doors doors'},LV011:{n:12,c:'pallet3 crates3',lit:20,wall:'racks',col:1},
+  LV2000:{n:14,c:'chairs3 boxes2',lit:90,wall:'doors',ceil:'drop',wet:1},LV404:{n:26,c:'chairs2 wheelchair2 boxes1',lit:70,wall:'doors doors'},LV011:{n:12,c:'pallet3 crates3',lit:20,wall:'racks',col:1},
   LV045:{n:18,c:'barrels4 tools2 cart1',lit:70,wall:'pipes doors',col:1},LV090:{n:6,c:'crates1 chairs1',lit:30,wall:'doors'},LV222:{n:16,c:'trash3 boxes2 wheelchair1',lit:190,wall:'doors posters',col:1},
-  LV333:{n:12,c:'chairs3 wheelchair2',lit:80,wall:'doors',ceil:'drop'},LV515:{n:16,c:'barrels2 crates3 pallet1',lit:40,wall:'pipes racks',col:1,wet:1},LV777:{n:9,c:'lounge5 plants2',lit:14,wall:'doors posters'},
+  LV333:{n:22,c:'chairs3 wheelchair2',lit:80,wall:'doors',ceil:'drop'},LV515:{n:16,c:'barrels2 crates3 pallet1',lit:40,wall:'pipes racks',col:1,wet:1},LV777:{n:9,c:'lounge5 plants2',lit:14,wall:'doors posters'},
   LV808:{n:18,c:'crates3 tools3 cart2 pallet1',lit:90,wall:'pipes doors racks',col:1},LV999:{n:8,c:'lounge3 bust3 plants2',lit:0,wall:'',lamps:1},LVAPO0:{n:0,c:'',lit:0,wall:''},LVAPO:{n:22,c:'trash2 barrier3 crates1 barrels3',lit:160,wall:''},SCORCH:{n:8,c:'statue1',lit:0,wall:''}};
 function dressFloor(id,rng){
   const kit=KIT[id]||KIT.RETAIL,b=instances(),B=BUILD[id]||BUILD.RETAIL;
   Pal={b,wood:surf('ply',{m:1.3,tint:0xc2a47c,grime:1}),stone:surf('concwall',{m:2,tint:0xd6d0c4}),pot:surf('concwall',{m:1.6,tint:0x8f918c}),soil:coat(0x2a1d14,1),steel:coat(0x5a6063,.45,.6),dark:coat(0x15181a,.5,.3)};
   // clusters
-  const bag=kit.c.split(' ').filter(Boolean).flatMap(s=>{const m=s.match(/(\D+)(\d+)/);return Array(+m[2]).fill(m[1])});let left=kit.n,guard=0;
+  const bag=kit.c.split(' ').filter(Boolean).flatMap(s=>{const m=s.match(/(\D+)(\d+)/);return Array(+m[2]).fill(m[1])});let left=Math.round(kit.n*1.25),guard=0;
   while(left>0&&bag.length&&guard++<900){const x=(rng()*84|0)-41.5,z=(rng()*60|0)-29.5,wide=2;if(!isFree(x,z,wide)||Math.hypot(x-.5,z+2)<4)continue;CLUSTER[bag[rng()*bag.length|0]](x,z,rng,rng()*6.28);left--}
   // structure
   if(kit.col){const m=surf('plaster',{m:2,tint:id==='LV045'||id==='BACKROOMS'?0x6f7370:0xb9bdba,grime:1,band:[[0,1.15,0xc99a1c,.5],[1.15,1.2,0x15181a,.5]]}),plate=Pal.dark;
