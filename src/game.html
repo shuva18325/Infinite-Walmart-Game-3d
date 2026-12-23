@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>
-  :root{--art-death:url(data:image/jpeg;base64,@@BLOB:art_death.txt@@)}:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+  :root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
 <title>Infinite Walmart — Night Shift</title>
+<style>:root{--art-death:url(data:image/jpeg;base64,@@BLOB:art_death.txt@@)}</style>
 <meta name="claude:search" content="A first-person 3D survival horror game in the browser. You work a night shift in an endless superstore, scavenge parts, craft tools and ride a freight elevator through 32 floors while the staff hunt you. Realistic scanned look: dark aisles, a rusted metro, flooded pumps and a burning rooftop finale. Also called a Backrooms or SCP style game.">
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;}
@@ -6618,7 +6619,7 @@ function startElevatorTransit(destBiome,warp,forced){
   AudioEngine.slide&&AudioEngine.slide();                       // doors begin to glide shut
   let thunked=false;
   const iv=setInterval(()=>{
-    if(boarded!==elevatorInfo||game.state!=='transit'){clearInterval(iv);return}const now=performance.now();if(game.paused){clock=now;return} t+=Math.min(.1,(now-clock)/1000);clock=now;
+    if(boarded!==elevatorInfo||game.state!=='transit'){clearInterval(iv);return}const now=performance.now();if(game.paused){clock=now;return} t+=Math.min(.45,(now-clock)/1000);clock=now;
     // 1) doors slide fully CLOSED over closeDur (p:1 open -> 0 closed)
     if(t<=closeDur&&typeof setElevatorDoors==='function')setElevatorDoors(Math.max(0,1-t/closeDur));
     if(!thunked&&t>=closeDur){ thunked=true;

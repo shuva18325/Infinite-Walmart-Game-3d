@@ -69,8 +69,8 @@ const Load={busy:false,first:true,
       if(this.first){warmers(true);await buildShaders([scene],camera,()=>{});warmers(false);buildAtlas()}
       // look around once in the dark so every mesh is already on the card
       Night.envDirty=0;captureEnv();await breathe();const yaw=player.yaw,pitch=player.pitch;{const all=[],hid=[],lit=player.flashlight;world.traverse(o=>{if(o.isMesh&&o.frustumCulled&&o.geometry?.attributes){o.frustumCulled=false;all.push(o)}});player.flashlight=true;updateLights(0);syncCamera(0);lightFrame();lampsFrame(0);
-      for(const [o] of assetsNear)o.visible=true;for(const e of enemies)e.mesh.visible=true;if(first)VM.group.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});if(first)shadowWarm(true);picture();if(first)shadowWarm(false);this.at(.95,'Checking the aisles');await breathe();   // one frame, torch on, nothing culled: the whole floor goes to the card
-      all.forEach(o=>o.frustumCulled=true);hid.forEach(o=>o.visible=false);player.flashlight=lit;updateLights(0);lightFrame();picture();await breathe()}
+      for(const [o] of assetsNear)o.visible=true;for(const e of enemies)e.mesh.visible=true;if(first)VM.group.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});if(first)shadowWarm(true);if(first||direct())picture();else thumbnail();if(first)shadowWarm(false);this.at(.95,'Checking the aisles');await breathe();   // one frame, torch on, nothing culled: the whole floor goes to the card
+      all.forEach(o=>o.frustumCulled=true);hid.forEach(o=>o.visible=false);player.flashlight=lit;updateLights(0);lightFrame();if(first){picture();await breathe()}}
       player.yaw=yaw;player.pitch=pitch;syncCamera(0);if(first)await tuneQuality();picture();this.last=id;
       this.at(1,'Doors open');const e=performance.now()-t0;if(first&&e<500)await breathe(500-e);this.first=false;
     }catch(e){console.error(e);el('loadStep').textContent=e.message;el('loadStep').classList.add('bad');this.busy=false;throw e}
@@ -85,6 +85,8 @@ function warmers(on){
   put(0,new THREE.Line(pg,new THREE.LineBasicMaterial()));put(0,new THREE.LineSegments(pg,new THREE.LineBasicMaterial({transparent:true})));
   const im=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial(),1);im.setColorAt(0,new THREE.Color());put(0,im);world.add(g);
 }
+// the same draw calls and shaders as a real frame, squeezed into a stamp: uploads everything, costs almost nothing
+function thumbnail(){const M=filmReady().main;renderer.toneMapping=THREE.NoToneMapping;M.viewport.set(0,0,96,54);renderer.setRenderTarget(M);renderer.render(scene,camera);M.viewport.set(0,0,M.width,M.height);renderer.setRenderTarget(null)}
 // shadows of loot and debris that drop in later. three.js only re-picks the shadow shader when instancing flips,
 // so each plain caster follows an instanced one. They stand behind the camera: inside the sun's view, never drawn
 function shadowWarm(on){
