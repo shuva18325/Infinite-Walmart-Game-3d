@@ -103,7 +103,7 @@ J=[(vct,('vct',(.80,.79,.75),(.60,.61,.60),11)),(vct,('vctworn',(.66,.64,.58),(.
  (scan,('parquet','diagonal_parquet',1024,None,.75,.8,None,.6)),(scan,('laminate','laminate_floor_02',1024,None,1,.9,None,.7)),
  (scan,('rubber','rubber_tiles',512,None,1,1.4,None,.5)),(scan,('osb','oriented_strand_board',1024,None,.85,.8)),(scan,('ply','plywood',512,None,.9,.8)),
  (scan,('asphalt','asphalt_02',1024,None,.6,.75)),(scan,('sand','sand_01',1024)),(scan,('stone','large_grey_tiles',1024)),(scan,('burnt','concrete_floor_painted',1024,None,.8,.9)),
- (scan,('shutter','painted_metal_shutter',512)),(scan,('plankold','wood_floor_worn',1024,None,.6,.55)),(scan,('steelblue','blue_metal_plate',1024,None,.7,.8))]
+ (scan,('cotton','cotton_jersey',512)),(scan,('canvas','caban',512)),(scan,('shutter','painted_metal_shutter',512)),(scan,('plankold','wood_floor_worn',1024,None,.6,.55)),(scan,('steelblue','blue_metal_plate',1024,None,.7,.8))]
 def run(j):
     id=j[1][0]
     if ONLY and id not in ONLY or not ONLY and os.path.exists(f'{OUT}/{id}_n.avif'): return id,0,0

@@ -11,6 +11,7 @@ for p in sorted(glob.glob(S+'assets/surf/*.avif')):
 data=[('surfaces','const SURF='+json.dumps(surf,separators=(',',':'))+';')]
 for p in sorted(glob.glob(S+'assets/*.json')):           # packed models, people, clips
     n=os.path.basename(p)[:-5]; data.append((n,f'const {n.upper()}='+read(p)+';'))
+data.append(('props','const PROPS={'+','.join(json.dumps(os.path.basename(p)[:-5])+':'+read(p) for p in sorted(glob.glob(S+'assets/props/*.json')))+'};'))
 fill=lambda t:re.sub(r'@@BLOB:([^@]+)@@',lambda m:read(S+'blobs/'+m.group(1)),t)
 three=fill('@@BLOB:three.min.js.txt@@')
 src=src.replace('@@BLOB:three.min.js.txt@@','@@THREE@@')
