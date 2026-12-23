@@ -102,19 +102,19 @@ const gearCache={};
 function gear(id){const k={rifleAmmo:'rounds'}[id]||id;if(!Gear[k])return null;if(!gearCache[k]){const p=joint(null);Gear[k](p);gearCache[k]=fuse(p)}return gearCache[k].clone()}
 // ---- the pipe shotgun: two lengths of water pipe, a carved plank and hose clamps ---
 function pipeGun(sg){
-  sg.clear();const p=joint(null),s=joint(p);s.rotation.y=Math.PI/2;
+  sg.clear();const p=joint(null),s=joint(p),bp=joint(null),B=joint(bp);s.rotation.y=B.rotation.y=Math.PI/2;      // stock, and the barrels that slide on it
   plate3(s,G.wood,[[-.36,-.135],[-.352,-.012],[-.33,-.002],[-.2,-.006],[-.142,.006],[-.09,.012],[-.04,.008],[.33,.006],[.345,-.004],[.34,-.03],[.31,-.036],[.06,-.04],[.02,-.046],[-.03,-.044],[-.052,-.05],[-.085,-.098],[-.108,-.108],[-.13,-.098],[-.126,-.07],[-.15,-.05],[-.2,-.062],[-.3,-.122]],-.021,.042,.006);
   rounds(s,G.black,-.362,-.072,0,.014,.128,.046,.005);
-  for(const z of [-.0205,.0205]){const b=joint(s,0,.026,z);b.rotation.z=-Math.PI/2;lathe(b,G.rusty,[[.0155,.665],[.0205,.665],[.0205,.01],[.0155,.01],[.0155,.66]],30);helix(b,G.steel,.0204,.628,.664,8,.0013);lathe(b,G.iron,[[.0205,.0],[.0265,.002],[.0265,.056],[.0205,.058]],8);lathe(b,G.black,[[0,.6],[.0154,.6]],20);rod(b,G.brass,[0,-.012,0],[0,.002,0],.0125,.0125,16)}
+  for(const z of [-.0205,.0205]){const b=joint(B,0,.026,z);b.rotation.z=-Math.PI/2;lathe(b,G.rusty,[[.0155,.665],[.0205,.665],[.0205,.01],[.0155,.01],[.0155,.66]],30);helix(b,G.steel,.0204,.628,.664,8,.0013);lathe(b,G.iron,[[.0205,.0],[.0265,.002],[.0265,.056],[.0205,.058]],8);lathe(b,G.black,[[0,.6],[.0154,.6]],20);rod(b,G.brass,[0,-.012,0],[0,.002,0],.0125,.0125,16)}
   rounds(s,G.gun,-.022,.024,0,.036,.06,.1,.006);for(const z of [-.028,.028])rod(s,G.bright,[-.022,.02,z*1.9],[-.022,.02,z*2.05],.008,.008,6);
-  for(const x of [.125,.25,.6]){const h=joint(s,x,x>.4?.026:.006,0);h.rotation.y=Math.PI/2;const b=hoop(h,G.bright,0,0,0,.0325,.0018,40);b.scale.set(1.36,x>.4?.78:1.36,5);const w=joint(h,0,x>.4?.029:.048,0);rounds(w,G.steel,0,0,0,.024,.012,.014,.003);rod(w,G.bright,[.012,0,0],[.026,0,0],.0055,.0055,10);block(w,G.black,.0262,0,0,.001,.008,.0016)}
+  for(const x of [.125,.25,.6]){const h=joint(x>.4?B:s,x,x>.4?.026:.006,0);h.rotation.y=Math.PI/2;const b=hoop(h,G.bright,0,0,0,.0325,.0018,40);b.scale.set(1.36,x>.4?.78:1.36,5);const w=joint(h,0,x>.4?.029:.048,0);rounds(w,G.steel,0,0,0,.024,.012,.014,.003);rod(w,G.bright,[.012,0,0],[.026,0,0],.0055,.0055,10);block(w,G.black,.0262,0,0,.001,.008,.0016)}
   for(let i=0;i<9;i++){const t=joint(s,-.098-i*.0035,-.044-i*.0062,0);t.rotation.z=.5;rounds(t,G.black,0,0,0,.052,.0075,.054+(i%3)*.0012,.003)}
-  for(let i=0;i<7;i++){const t=joint(s,.40-i*.009,-.0,0);t.rotation.z=.12*(i%2?1:-1);const h=hoop(joint(t),G.olive,0,0,0,.028,.0055,30);h.parent.rotation.y=Math.PI/2;h.scale.set(1.55,1.3,1.1)}
+  for(let i=0;i<7;i++){const t=joint(B,.40-i*.009,-.0,0);t.rotation.z=.12*(i%2?1:-1);const h=hoop(joint(t),G.olive,0,0,0,.028,.0055,30);h.parent.rotation.y=Math.PI/2;h.scale.set(1.55,1.3,1.1)}
   line3(s,G.steel,[[-.03,-.042,0],[-.02,-.074,0],[.022,-.078,0],[.036,-.04,0]],.0032,20,8);line3(s,G.bright,[[-.004,-.036,0],[-.012,-.054,0],[-.002,-.066,0]],.003,12,8);
   for(const z of [-.02,.02]){plate3(joint(s,-.05,.03,z),G.steel,[[-.006,-.02],[.006,-.02],[.008,.01],[-.006,.032],[-.018,.034],[-.012,.012]],-.004,.008,.001)}helix(s,G.bright,.006,-.1,-.045,9,.0011,.03,0,'x');
   rounds(s,G.olive,-.215,-.036,.0285,.12,.044,.006,.003);for(let i=0;i<4;i++){const q=joint(s,-.258+i*.029,-.072,.04);q.scale.setScalar(1.16);Gear.shell(q);hoop(joint(s,-.258+i*.029,-.034,.04),G.olive,0,0,0,.0135,.003,20).rotation.x=Math.PI/2}
-  rod(s,G.brass,[.652,.044,0],[.652,.062,0],.004,.003,10);line3(s,G.cloth,[[.36,-.02,.02],[.34,-.07,.03],[.33,-.11,.02]],.004,10,6);
-  sg.add(...fuse(p).children);
+  rod(B,G.brass,[.652,.044,0],[.652,.062,0],.004,.003,10);line3(B,G.cloth,[[.36,-.02,.02],[.34,-.07,.03],[.33,-.11,.02]],.004,10,6);
+  sg.add(...fuse(p).children);const b=fuse(bp);b.name='barrels';sg.add(b);if(sg===VM.models.shotgun)VM.barrels=b;
 }
 // ---- flashlight, throwables and the Leaper, each in an actual hand ----------------
 function gearKit(){

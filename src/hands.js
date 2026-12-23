@@ -13,7 +13,8 @@ function handMats(){
 function handGeo(pose){
   if(Hand.geo[pose])return Hand.geo[pose];const P=HANDS.poses[pose],e=HANDS.e;
   return Hand.geo[pose]=[['v','n','g',8192],['cv','cn','c',4096],['sv','sn','s',4096]].map(([v,n,k,q])=>{const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(fromB64(P[v],Int16Array),a=>a/32767*e),3));g.setAttribute('normal',new THREE.BufferAttribute(fromB64(P[n],Int8Array),3,true));
+    const F=Float32Array.from(fromB64(P[v],Int16Array),a=>a/32767*e);if(k==='s'){let lo=9,hi=-9;for(let i=2;i<F.length;i+=3){lo=Math.min(lo,F[i]);hi=Math.max(hi,F[i])}const z0=lo+(hi-lo)*.4;for(let i=2;i<F.length;i+=3)if(F[i]>z0)F[i]=z0+(F[i]-z0)*2.6}   // forearms long enough to leave the picture
+    g.setAttribute('position',new THREE.BufferAttribute(F,3));g.setAttribute('normal',new THREE.BufferAttribute(fromB64(P[n],Int8Array),3,true));
     g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(fromB64(HANDS[k].u,Int16Array),a=>a/q),2));g.setIndex(new THREE.BufferAttribute(fromB64(HANDS[k].i,Uint16Array),1));g.dispose=()=>{};return g});
 }
 // up: direction the thumb side of the held bar points. back: where the elbow is. left hands are mirrored.

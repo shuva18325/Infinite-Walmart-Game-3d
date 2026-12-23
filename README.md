@@ -18,7 +18,8 @@ press New game. To get one self-contained file instead:
 ## Source layout
 - `src/game.html` game logic and UI. `src/*.js` are inserted at the `@@INCLUDE@@` lines:
   `engine` (light, reflections, post), `people` (characters), `dress` (floor props),
-  `hands`, `gear` (items and tools), `goods` (groceries), `places` (skies, metro, finale)
+  `hands`, `gear` (items and tools), `goods` (groceries), `places` (skies, metro, finale),
+  `motion` (weapon and hand animation), `smooth` (loading screen, shader and texture streaming)
 - `src/assets`, `src/blobs` packed scans, characters, sounds
 - `tools/build.py` builds `web/`. The other scripts in `tools/` convert the source scans
 - Credits and licences are listed in the game under Controls, Credits and sources

@@ -17,11 +17,11 @@ function lampsFrame(dt){                       // the six strongest nearby light
 }
 function lampsPrune(){for(const l of Lamps.all){let o=l;while(o.parent)o=o.parent;if(o!==scene)Lamps.all.delete(l)}for(const s of Lamps.slots){s.src=null;s.gain=0;s.intensity=0}}
 // ---- textures: decoded off the main thread, shrunk on phones, freed when a floor is done ----
-const Tex={build:0,all:new Set(),busy:0,queue:[],failed:0};
+const Tex={lanes:Math.max(4,Math.min(8,navigator.hardwareConcurrency||4)),build:0,all:new Set(),busy:0,queue:[],failed:0};
 const texMax=()=>Input.mobile?512:4096;
 function texNew(b64,mime,o={}){const t=new THREE.Texture();Object.assign(t,o);t.wantFlip=t.flipY;t.source64=[b64,mime];t.dispose=()=>{};Tex.all.add(t);texNeed(t,true);return t}
 function texNeed(t,first){t.used=Math.max(t.used||0,Tex.build);if(!Tex.build)t.pin=true;if(first||t.gone){t.gone=false;t.ready=new Promise(ok=>Tex.queue.push([t,ok]));texPump()}return t}
-function texPump(){while(Tex.busy<4&&Tex.queue.length){Tex.busy++;const [t,ok]=Tex.queue.shift();texDecode(t).catch(e=>{Tex.failed++;console.error('texture',e.message);const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle='#777';x.fillRect(0,0,2,2);t.image=c;t.needsUpdate=true}).then(()=>{Tex.busy--;ok();texPump()})}}
+function texPump(){while(Tex.busy<Tex.lanes&&Tex.queue.length){Tex.busy++;const [t,ok]=Tex.queue.shift();texDecode(t).catch(e=>{Tex.failed++;console.error('texture',e.message);const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle='#777';x.fillRect(0,0,2,2);t.image=c;t.needsUpdate=true}).then(()=>{Tex.busy--;ok();texPump()})}}
 async function texDecode(t){
   const [b64,mime]=t.source64,max=texMax();
   if(window.createImageBitmap&&!Tex.plain){try{const o={premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:t.wantFlip?'flipY':'none'};let im=await createImageBitmap(new Blob([fromB64(b64,Uint8Array)],{type:mime}),o);
@@ -30,6 +30,8 @@ async function texDecode(t){
   const im=new Image();im.src=`data:${mime};base64,`+b64;await im.decode();t.flipY=t.wantFlip;t.onUpdate=null;
   if(im.width>max){const c=document.createElement('canvas');c.width=max;c.height=Math.round(im.height*max/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);t.image=c}else t.image=im;t.needsUpdate=true}
 function texSweep(){for(const t of Tex.all)if(!t.pin&&!t.gone&&t.used<Tex.build&&t.image){THREE.Texture.prototype.dispose.call(t);t.image=null;t.gone=true}}
+// decode the walls, floor and ceiling of the floor you are about to visit while you are still on this one
+function nextUp(id){if(!id||nextUp.id===id+Tex.build||!BUILD[id])return;nextUp.id=id+Tex.build;Tex.build++;try{for(const k of 'fwc'){surfMap(BUILD[id][k][0],'c');surfMap(BUILD[id][k][0],'n')}}finally{Tex.build--}}
 function stockNeed(k){const g=stocks[k]||stockLoad(k);g.userData.tex?.forEach(t=>texNeed(t));return g}
 // ---- one black room, so "no reflections yet" uses the same shaders as reflections ----
 function envBlack(){if(Night.black)return Night.black;const r=renderer,c=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),col=r.getClearColor(new THREE.Color()),a=r.getClearAlpha();r.setClearColor(0,1);for(let i=0;i<6;i++){r.setRenderTarget(c,i);r.clear()}r.setRenderTarget(null);r.setClearColor(col,a);
@@ -51,10 +53,10 @@ const Load={busy:false,first:true,
   show(id){const m=LEVEL_META[id]||{},b=el('loadScreen');el('loadFloor').textContent=m.lv?'Floor B'+m.lv:'Night shift';el('loadName').textContent=m.name?m.name.toLowerCase().replace(/^./,c=>c.toUpperCase()):'Clocking in';el('loadTip').textContent=this.tips[(this.i=(this.i??Math.random()*9|0)+1)%this.tips.length];b.style.display='flex';this.at(0,'Opening the floor')},
   at(k,t){this.k=k;el('loadBar').style.setProperty('--n',k);if(t)el('loadStep').textContent=t},
   async run(id,fn){
-    if(this.busy)return;this.busy=true;this.show(id);const t0=performance.now();await breathe();await breathe(60);
+    if(this.busy)return;const first=this.first;this.busy=true;this.show(id);const t0=performance.now();await breathe();if(first)await breathe(60);
     try{
       fn();texSweep();lampsPrune();updateLights(0);this.at(.08,'Unpacking stock');await breathe();
-      if(this.first)specimenAll();
+      if(this.first){specimenAll();if(!Hold.hand)holdInit()}
       // pictures
       let wait=[...Tex.all].filter(t=>!t.image&&!t.gone),n=wait.length||1,left=wait.length,t1=performance.now();wait.forEach(t=>t.ready.then(()=>left--));
       while(left&&performance.now()-t1<45000){this.at(.08+.37*(1-left/n),'Unpacking stock');await breathe(50)}
@@ -66,11 +68,13 @@ const Load={busy:false,first:true,
       await buildShaders(this.first?[scene,studioScene()]:[scene],camera,k=>this.at(.60+.25*k,'Turning on the lights'));
       if(this.first){warmers(true);await buildShaders([scene],camera,()=>{});warmers(false);buildAtlas()}
       // look around once in the dark so every mesh is already on the card
-      Night.envDirty=0;captureEnv();await breathe();const yaw=player.yaw,pitch=player.pitch;const hid=[];VM.group.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});for(let q=0;q<5;q++){if(q===1)hid.forEach(o=>o.visible=false);player.yaw=yaw+q*1.2566;player.pitch=0;syncCamera(0);lightFrame();lampsFrame(0);picture();this.at(.86+.12*(q+1)/5,'Checking the aisles');await breathe()}
-      player.yaw=yaw;player.pitch=pitch;syncCamera(0);if(this.first||id!==this.last)await tuneQuality();picture();this.last=id;
-      this.at(1,'Doors open');const min=this.first?500:350,e=performance.now()-t0;if(e<min)await breathe(min-e);this.first=false;
+      Night.envDirty=0;captureEnv();await breathe();const yaw=player.yaw,pitch=player.pitch;{const all=[],hid=[],lit=player.flashlight;world.traverse(o=>{if(o.isMesh&&o.frustumCulled&&o.geometry?.attributes){o.frustumCulled=false;all.push(o)}});player.flashlight=true;updateLights(0);syncCamera(0);lightFrame();lampsFrame(0);
+      for(const [o] of assetsNear)o.visible=true;for(const e of enemies)e.mesh.visible=true;if(first)VM.group.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});if(first)shadowWarm(true);picture();if(first)shadowWarm(false);this.at(.95,'Checking the aisles');await breathe();   // one frame, torch on, nothing culled: the whole floor goes to the card
+      all.forEach(o=>o.frustumCulled=true);hid.forEach(o=>o.visible=false);player.flashlight=lit;updateLights(0);lightFrame();picture();await breathe()}
+      player.yaw=yaw;player.pitch=pitch;syncCamera(0);if(first)await tuneQuality();picture();this.last=id;
+      this.at(1,'Doors open');const e=performance.now()-t0;if(first&&e<500)await breathe(500-e);this.first=false;
     }catch(e){console.error(e);el('loadStep').textContent=e.message;el('loadStep').classList.add('bad');this.busy=false;throw e}
-    this.busy=false;const b=el('loadScreen');b.classList.add('out');setTimeout(()=>{b.style.display='none';b.classList.remove('out')},380);if(LEVEL_META[game.biome])showLevelCard(game.biome,4.5);
+    this.busy=false;const b=el('loadScreen');b.classList.add('out');setTimeout(()=>{b.style.display='none';b.classList.remove('out')},first?380:260);if(LEVEL_META[game.biome])showLevelCard(game.biome,4.5);
   }};
 // effects that first appear mid-fight, built early so the first shot does not hitch
 function warmers(on){
@@ -80,6 +84,12 @@ function warmers(on){
   for(const map of [null,tx]){put(0,new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true})));put(0,new THREE.Points(pg,new THREE.PointsMaterial({map,transparent:true})))}
   put(0,new THREE.Line(pg,new THREE.LineBasicMaterial()));put(0,new THREE.LineSegments(pg,new THREE.LineBasicMaterial({transparent:true})));
   const im=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial(),1);im.setColorAt(0,new THREE.Color());put(0,im);world.add(g);
+}
+// shadows of loot and debris that drop in later. three.js only re-picks the shadow shader when instancing flips,
+// so each plain caster follows an instanced one. They stand behind the camera: inside the sun's view, never drawn
+function shadowWarm(on){
+  if(!on){world.remove(shadowWarm.g);return}const g=shadowWarm.g=new THREE.Group(),pg=new THREE.PlaneGeometry(.01,.01);g.position.set(player.x-Math.sin(player.yaw)*2,1,player.z-Math.cos(player.yaw)*2);
+  for(const side of [0,2])for(const map of [null,MAT.crate.map]){const m=new THREE.MeshStandardMaterial({side,map}),c=new THREE.InstancedMesh(pg,m,1);c.setColorAt(0,new THREE.Color());for(const o of [new THREE.InstancedMesh(pg,m,1),new THREE.Mesh(pg,m),c]){o.castShadow=true;g.add(o)}}world.add(g);
 }
 // ---- quality that settles instead of hunting ------------------------------------
 const Tune={steps:[[2,2.1],[2,1.5],[1,1.5],[1,1.0],[0,1.0],[0,.62]],i:0,s:[],skip:60,good:0,fail:-1,
@@ -92,7 +102,8 @@ const Tune={steps:[[2,2.1],[2,1.5],[1,1.5],[1,1.0],[0,1.0],[0,.62]],i:0,s:[],ski
 function setPixels(mp){const r=Math.min(devicePixelRatio||1,Input.mobile?1:1.5,Math.sqrt(mp*1e6/(innerWidth*innerHeight)));if(Math.abs(renderer.getPixelRatio()-r)>.004)renderer.setPixelRatio(r)}
 async function tuneQuality(){                  // time real frames behind the curtain and start where this machine is comfortable
   if((Settings.gfx||'auto')!=='auto'||Input.mobile||direct())return;const gl=renderer.getContext(),px=new Uint8Array(4),shot=()=>{const t=performance.now();picture();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t};
-  for(;;){Tune.apply();shot();await breathe();const a=[shot(),shot(),shot()].sort((x,y)=>x-y)[1];if(a<21||Tune.i>=Tune.steps.length-1)break;Tune.i+=a>60?2:1;Tune.i=Math.min(Tune.i,Tune.steps.length-1);await breathe()}
+  for(;;){Tune.apply();const rough=shot();await breathe();if(rough>500&&Tune.i<Tune.steps.length-1){Tune.i=Tune.steps.length-1;continue}      // hopeless at this setting: do not sit through more of it
+    const a=[shot(),shot(),shot()].sort((x,y)=>x-y)[1];if(a<21||Tune.i>=Tune.steps.length-1)break;Tune.i+=a>60?2:1;Tune.i=Math.min(Tune.i,Tune.steps.length-1);await breathe()}
   Tune.save();Tune.skip=60}
 const direct=()=>!renderer.capabilities.isWebGL2||Input.mobile||!Load.hdr();
 Load.hdr=()=>Load._h??=!!(renderer.extensions.get('EXT_color_buffer_float')||renderer.extensions.get('EXT_color_buffer_half_float'));
