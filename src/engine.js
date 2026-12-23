@@ -255,9 +255,11 @@ function filmInit(){
           if(fr>.004){float hit=-1.;vec2 hu;
             float L=40.;if(p.z+r.z*L>-.12)L=(-.12-p.z)/r.z;vec3 e3=p+r*L;vec4 h0=P*vec4(p,1.),h1=P*vec4(e3,1.);vec2 a=h0.xy/h0.w*.5+.5,b=h1.xy/h1.w*.5+.5,dd=b-a;float i0=1./p.z,i1=1./e3.z;
             float m=1.;vec2 lim=mix((vec2(0.)-a)/dd,(vec2(1.)-a)/dd,step(0.,dd));m=min(1.,max(.0,min(lim.x,lim.y)));
-            float jt=ign(gl_FragCoord.xy+7.),ps=0.;
+            float jt=ign(gl_FragCoord.xy+7.),ps=0.,sp=-999.;
             for(int i=0;i<48;i++){float s=m*pow((float(i)+.35+jt*.65)/48.,1.25);vec2 u=a+dd*s;float rz=1./mix(i0,i1,s),sz=vp(u).z,g=sz-rz;
-              if(g>.015-rz*.0015&&g<.3-rz*.075){for(int k=0;k<4;k++){float md=(ps+s)*.5;vec2 q2=a+dd*md;if(vp(q2).z>1./mix(i0,i1,md))s=md;else ps=md;}hu=a+dd*s;hit=length(e3-p)*s*i1/mix(i0,i1,s);break;}ps=s;}
+              if(g>.015-rz*.0015&&g<.3-rz*.075){float lo=ps,hi=s;for(int k=0;k<7;k++){float md=(lo+hi)*.5;vec2 q2=a+dd*md;if(vp(q2).z>1./mix(i0,i1,md))hi=md;else lo=md;}hu=a+dd*hi;float zr=1./mix(i0,i1,hi);if(vp(hu).z-zr<.05-zr*.012){hit=length(e3-p)*hi*i1/mix(i0,i1,hi);break;}}
+              else if(sp-rz>.0&&sp-rz<.4-rz*.12){float q2=(1./sp-i0)/(i1-i0);vec2 uq=a+dd*q2;vec3 w=vp(uq);if(q2>=ps-.02&&abs(w.z-sp)<.05-sp*.02&&dot(w-p,n)>.2){hu=uq;hit=length(e3-p)*q2*i1/mix(i0,i1,q2);break;}}
+              sp=sz;ps=s;}
             if(hit>0.){float bl=clamp(ro*3.4*(1.-exp(-hit*.3))*4.2,0.,4.);vec3 g=bl<1.?mix(texture2D(cT,hu).rgb,texture2D(b0,hu).rgb,bl):bl<2.?mix(texture2D(b0,hu).rgb,texture2D(b1,hu).rgb,bl-1.):bl<3.?mix(texture2D(b1,hu).rgb,texture2D(b2,hu).rgb,bl-2.):mix(texture2D(b2,hu).rgb,texture2D(b3,hu).rgb,bl-3.);
               vec2 e=smoothstep(vec2(0.),vec2(.09),hu)*smoothstep(vec2(0.),vec2(.05,.03),1.-hu);c=mix(c,min(g,vec3(14.)),fr*e.x*e.y);}}}
         c=mix(c,texture2D(bT,st).rgb,.055);
