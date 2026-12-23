@@ -39,7 +39,7 @@ function holdInit(){
     for(const c of VM.slide.children){const b=new THREE.Box3().setFromObject(c),h=b.max.y-b.min.y;if(c.geometry?.index?.count===1860)c.visible=false}}
   // smear: two fading copies of the bar
   H.smear={};for(const k of ['crowbar','goldcrow']){if(!VM.models[k])continue;H.smear[k]=[.26,.11].map(op=>{const g=VM.models[k].clone();g.children.filter(o=>o.name==='sleeves').forEach(o=>g.remove(o));g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.onBeforeCompile=VM.models[k].children[1].children[0]?.children?.[0]?.material?.onBeforeCompile||o.material.onBeforeCompile;o.material.transparent=true;o.material.opacity=op;o.material.depthWrite=false;fixedAssets.add(o.material);o.castShadow=false}});g.visible=false;VM.group.add(g);return g})}
-  for(const k of ['crowbar','goldcrow','shotgun','rifle','leaper','molotov','emp','fence']){const m=heldModel(k);if(m)restOf(k,m)}
+  for(const k of ['crowbar','goldcrow','shotgun','rifle','gatling','leaper','molotov','emp','fence']){const m=heldModel(k);if(m)restOf(k,m)}
 }
 function artStartSwing(mode){
   const H=Hold,k=inv.owned.goldcrow&&VM.models.goldcrow?'goldcrow':'crowbar',m=VM.models[k];if(!m)return;const pry=mode==='pry',own=isBar(H.shown),r=restOf(k,m);
@@ -95,7 +95,7 @@ function artUpdateViewmodel(dt,moving,running){
   H.head.y=-(1-cb)*.5*.026*amp+.013*amp;H.head.r=sb*.0036*amp;
   if(sw)swingFrame(sw,dt);
   // the item itself
-  const m=key&&heldModel(key);if(m&&!(sw&&sw.key===key)){const r=key==='gatling'?null:restOf(key,m);if(r){m.position.copy(r.p);m.quaternion.copy(r.q)}else rotorFrame(dt);
+  const m=key&&heldModel(key);if(m&&!(sw&&sw.key===key)){const r=restOf(key,m);m.position.copy(r.p);m.quaternion.copy(r.q);if(key==='gatling')rotorFrame(dt);      // every item starts each frame from its rest pose, or offsets pile up
     let P=O3,Q=O3;const t=player.reload>0&&player.reloadKind===(key==='gatling'?'rifle':key)?(key==='shotgun'?2.5:1.6)-player.reload:-1;
     if(key==='shotgun')[P,Q]=pumpFrame(t,dt);else if(key==='rifle')[P,Q]=rifleFrame(t,dt);else if(key==='gatling'&&t>=0){const c=[[0,O3],[.25,[-.05,.03,.05]],[1.3,[-.05,.03,.05]],[1.6,O3]];P=keyed(t,c);cue(t,.30,()=>Mix.play('reload',.3,.8));cue(t,1.02,()=>{Mix.play('pipe',.3,.8);kick(-1.2,-4,0,3)});H.rt=t}else if(H.act)[P,Q]=actFrame(dt);
     if(t<0)H.rt=-1;
