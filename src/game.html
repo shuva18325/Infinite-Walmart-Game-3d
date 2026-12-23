@@ -63,18 +63,6 @@
   .btn:disabled:hover{background:#1a2430;box-shadow:none;transform:none;}
   #continueBtn,#guidedBtn{position:relative;}
   .contSub{display:block;font-size:0.5em;letter-spacing:0.12em;color:#7d8ea0;margin-top:3px;}
-  /* cheats panel */
-  #cheatOverlay .panel{min-width:460px;}
-  .cheatRow{display:flex;flex-direction:column;gap:2px;background:#101720;border:1px solid #2c3a48;
-    border-radius:8px;padding:10px 14px;margin:8px 0;cursor:pointer;transition:border-color .16s,background .16s;}
-  .cheatRow:hover{border-color:#a04ae8;background:#141d28;}
-  .cheatRow.on{border-color:#a04ae8;background:#170f24;box-shadow:inset 0 0 18px rgba(160,74,232,0.12);}
-  .cheatMain{display:flex;align-items:center;gap:10px;}
-  .cheatSw{font-size:1.2em;color:#5d6f80;}
-  .cheatRow.on .cheatSw{color:#c99bf0;}
-  .cheatName{color:#e8d9a8;letter-spacing:0.1em;font-size:0.95em;}
-  .cheatRow.on .cheatName{color:#d9b8f6;}
-  .cheatDesc{font-size:0.74em;color:#8195a6;padding-left:30px;}
   /* save/restore toast + cheat watermark */
   #saveToast{position:fixed;top:22px;left:50%;transform:translate(-50%,-16px);z-index:60;
     font-family:'Courier New',monospace;font-size:0.82em;letter-spacing:0.22em;color:#8fe0b0;
@@ -203,7 +191,6 @@
   .scanlines{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0.35;
     background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,0.16) 2px 3px);}
   /* ===== SETTINGS ===== */
-  #settingsOverlay .panel{min-width:420px;}
   .setRow{margin:16px 0;}
   .setRow label{display:flex;justify-content:space-between;font-size:0.82em;color:#cfe0ee;letter-spacing:0.04em;margin-bottom:6px;}
   .setRow label b{color:#ffd76a;font-weight:600;font-variant-numeric:tabular-nums;}
@@ -420,6 +407,18 @@
 .sceneBg{inset:-1.7%;background:#071318 url(data:image/jpeg;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
 #stock{display:none;--n:0;position:relative;width:min(316px,100%);margin-top:14px;padding-bottom:9px;text-align:left;font:600 13px Arial;color:#ffd06c}#stock:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff24}body.loading #stock{display:block}body.loading #menuOverlay button{opacity:.38;pointer-events:none}
 #loadScreen{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;justify-content:flex-end;gap:26px;box-sizing:border-box;padding:0 max(24px,7vw) max(34px,8vh);background:linear-gradient(#0007,#000c 72%),#050607 var(--art-death) 70% 38%/cover;color:#f3f1e8;opacity:1;transition:opacity .35s}#loadScreen.out{opacity:0;pointer-events:none}#loadScreen small{display:block;font:700 15px Arial;color:#ffd06c}#loadScreen strong{display:block;font:400 clamp(40px,7vw,92px)/1 Poster,Impact,sans-serif;margin:8px 0 22px}#loadBar{--n:0;height:5px;max-width:560px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff2b;transition:background-size .2s}#loadStep{display:block;margin-top:10px;font:600 14px Arial;color:#c9d2cf}#loadStep.bad{color:#ff8d78;font-size:17px;max-width:44ch}#loadTip{margin:0;font:16px/1.4 Arial;color:#dfe5e1}
+#settingsOverlay .panel,body.mobile #settingsOverlay .panel{width:min(760px,94vw);max-width:none;height:min(640px,90vh);padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:left}
+#settingsOverlay header{display:flex;justify-content:space-between;align-items:stretch;border-bottom:1px solid #374b56;flex:none}
+#hubTabs{display:flex}#hubTabs button,#hubX{cursor:pointer;background:none;border:0;border-bottom:3px solid transparent;color:#a9bdc2;font:700 15px Arial;padding:16px 20px;min-height:44px}#hubTabs button:hover,#hubX:hover{color:#fff}#hubTabs button.active{color:#ffe6aa;border-color:#e9b453}
+#hubBody{flex:1;overflow:auto;padding:16px 24px 24px;overscroll-behavior:contain}#hubSay{flex:none;min-height:18px;padding:8px 24px;font:13px Arial;color:#ffd06c;border-top:1px solid #243843}
+#cheatList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.cheatRow{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:#142026;border:1px solid #2f454d;border-radius:3px;padding:10px 12px;color:#e6eff0;font:14px Arial}.cheatRow:hover{border-color:#8aa2a8}.cheatRow.on{border-color:#e9b453;background:#2b2415}.cheatRow span{display:grid;gap:3px}.cheatRow small{color:#9fb3b8;font-size:12px}.cheatRow .toggleSw{pointer-events:none}
+#cheatTools{margin-top:18px}.hubRow{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #243843}.hubRow>b{width:74px;flex:none;font:700 13px Arial;color:#a9bdc2}.hubKeys{display:flex;flex-wrap:wrap;gap:7px;min-width:0;flex:1}
+.hubKeys button,.hubKeys select{background:#142026;border:1px solid #47636a;border-radius:2px;color:#e6eff0;font:700 13px Arial;padding:0 13px;height:38px;max-width:100%}.hubKeys button{cursor:pointer}.hubKeys button:hover{background:#ffd06c;color:#13202a}.hubKeys select{flex:1 1 170px;min-width:0;font-weight:400}
+.hubGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.hubGrid button{cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#142026;border:1px solid #2f454d;border-radius:3px;color:#e6eff0;font:700 15px Arial;padding:0 15px;height:52px}.hubGrid button:hover{border-color:#e9b453;background:#2b2415}.hubGrid i{font:12px monospace;color:#a9bdc2}
+#settingsOverlay button:focus-visible,#settingsOverlay select:focus-visible,#gear:focus-visible{outline:2px solid #ffd06c;outline-offset:1px}
+#gear{position:fixed;top:14px;right:22px;z-index:60;display:flex;align-items:center;gap:7px;height:40px;padding:0 10px;cursor:pointer;background:#061014c9;border:1px solid #adccd966;border-radius:3px;color:#f2f5f2}#gear svg{width:21px;height:21px}#gear i{font:700 13px Arial;color:#c3d3d6}#gear:hover{border-color:#ffd16a;color:#ffd16a}
+body.mobile #gear,body.loading #gear,body:has(.overlay[style*="flex"]:not(#pauseOverlay)) #gear{display:none}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
 @keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
 #deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 var(--art-death) 70% 40%/cover}
@@ -765,7 +764,7 @@ body.mobile #hud #compass{top:38px}
       <div><b>B</b> crafting · <b>J</b> journal · <b>N</b> night vision</div>
       <div><b>Q</b> medkit · <b>V</b> coffee · <b>F5</b> save</div>
       <div><b>M</b> elevator menu · <b>I</b> inventory</div>
-      <div><b>1–6</b> equipment · <b>H</b> help · <b>ESC</b> pause</div>
+      <div><b>1–6</b> equipment · <b>H</b> help · <b>O</b> settings and cheats · <b>ESC</b> pause</div>
       <div><b>T</b> skip tutorial</div>
     <div><b>X</b> wrench / crowbar or rifle / Gatling</div></div>
  <p class="padinfo">On mobile, hold the direction pad to move and drag the right side to look around. Use the tool wheel to equip gear. Hold ATTACK for automatic fire.</p>
@@ -869,18 +868,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <button class="btn closeBtn">Back</button>
 </div></div>
 
-<div id="cheatOverlay" class="overlay">
-  <div class="panel">
-    <div class="scpHeader" style="margin-bottom:10px">RESEARCHER OVERRIDE CONSOLE · UNSANCTIONED</div>
-    <h2>CHEATS</h2>
-    <p style="color:#8195a6;font-size:0.82em;margin:2px 0 6px">Toggles persist for this session. Foundation is not liable.</p>
-    <div id="cheatList"></div>
-    <center><button class="btn closeBtn">CLOSE</button></center>
-  </div>
-</div>
-
 <div id="saveToast"></div>
 <div id="cheatHUD"></div>
+<button id="gear" aria-label="Settings, cheats and more" title="Settings, cheats and more (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.2 2.5h3.6l.6 2.8 1.9.8 2.4-1.6 2.6 2.6-1.6 2.4.8 1.9 2.8.6v3.6l-2.8.6-.8 1.9 1.6 2.4-2.6 2.6-2.4-1.6-1.9.8-.6 2.8h-3.6l-.6-2.8-1.9-.8-2.4 1.6-2.6-2.6 1.6-2.4-.8-1.9L.7 13.8v-3.6l2.8-.6.8-1.9-1.6-2.4 2.6-2.6 2.4 1.6 1.9-.8z" transform="translate(1.2 1.2) scale(.9)"/><circle cx="12" cy="12" r="3.3"/></svg><i>O</i></button>
 <div id="objToast"></div>
 <div id="tutBanner">
   <div id="tutStepNo">ORIENTATION 1 / 6</div>
@@ -906,7 +896,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="mBtn" id="mCrouch">CROUCH</div>
   <div class="mBtn" id="mInv" style="font-size:0.72em">INV</div>
   <div class="mBtn" id="mTools" style="font-size:0.72em">TOOL</div>
-  <div id="mRail"><button class="mBtn" id="mPause">Pause</button><button class="mBtn" id="mBench">Craft</button><button class="mBtn" id="mFlash">Light</button><button class="mBtn" id="mLift">Lift</button><button class="mBtn" id="mHeal">Heal</button></div>
+  <div id="mRail"><button class="mBtn" id="mPause" aria-label="Menu, settings and cheats"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.2 2.5h3.6l.6 2.8 1.9.8 2.4-1.6 2.6 2.6-1.6 2.4.8 1.9 2.8.6v3.6l-2.8.6-.8 1.9 1.6 2.4-2.6 2.6-2.4-1.6-1.9.8-.6 2.8h-3.6l-.6-2.8-1.9-.8-2.4 1.6-2.6-2.6 1.6-2.4-.8-1.9L.7 13.8v-3.6l2.8-.6.8-1.9-1.6-2.4 2.6-2.6 2.4 1.6 1.9-.8z" transform="translate(1.2 1.2) scale(.9)"/><circle cx="12" cy="12" r="3.3"/></svg></button><button class="mBtn" id="mBench">Craft</button><button class="mBtn" id="mFlash">Light</button><button class="mBtn" id="mLift">Lift</button><button class="mBtn" id="mHeal">Heal</button></div>
   <div id="mLower"><button class="mBtn" id="mFlip">Swap</button><button class="mBtn" id="mReload">Reload</button><button class="mBtn" id="mNV">NV</button><button class="mBtn" id="mPick">Grab</button><button class="mBtn" id="mWeld">Weld</button></div>
   <button class="mBtn" id="mRun">Run</button>
   <div id="mHint">DRAG RIGHT SIDE TO LOOK · TAP LEFT TO STRIKE</div>
@@ -942,7 +932,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p style="color:#9db0c0">The store waits. It's good at waiting.</p>
   <div class="menuBtns"><button class="btn" id="resumeBtn">RESUME</button>
   <button class="btn ghost" id="pauseSave">SAVE GAME</button>
-  <button class="btn ghost" id="pauseSettings">SETTINGS</button>
+  <button class="btn ghost" id="pauseSettings">SETTINGS &amp; CHEATS</button>
   <button class="btn" id="returnMenu">MAIN MENU</button><button class="btn" id="pauseFind">FIND ELEVATOR</button></div></div>
 </div>
 
@@ -1038,8 +1028,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
      paint on top of the pause menu (or cheats) that opened them -->
 <div id="settingsOverlay" class="overlay">
   <div class="panel">
-    <div class="scpHeader" style="margin-bottom:10px">SCP FOUNDATION ARCHIVE · TERMINAL CONFIGURATION</div>
-    <h2>SETTINGS</h2>
+    <header><div id="hubTabs"><button value="set">Settings</button><button value="cheat">Cheats</button><button value="game">Game</button></div><button class="closeBtn" id="hubX" aria-label="Close">Close</button></header>
+    <div id="hubBody"><div id="hub_set">
     <div class="setRow">
       <label>MASTER VOLUME <b id="setMasterVal">70%</b></label>
       <input type="range" id="setMaster" min="0" max="100" value="70">
@@ -1067,7 +1057,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div><div class="stName">COLORBLIND-FRIENDLY PALETTE</div><div class="stDesc">Remaps HUD bars and SCP class colors for deuteranopia/protanopia.</div></div>
       <div class="toggleSw" id="setColorblind"></div>
     </div>
-    <center><button class="btn closeBtn">CLOSE</button></center>
+    </div>
+    <div id="hub_cheat"><div id="cheatList"></div><div id="cheatTools"></div></div>
+    <div id="hub_game"></div></div>
+    <div id="hubSay" role="status"></div>
   </div>
 </div>
 
@@ -1417,7 +1410,8 @@ const game={
 };
 // developer cheats — toggled from the main-menu Cheats panel, read across
 // modules. Off by default; a fresh restart keeps whatever was toggled.
-const cheats={ godmode:false, infStamina:false, infAmmo:false, noclip:false, instaCraft:false };
+const cheats={ godmode:false, infStamina:false, infAmmo:false, noclip:false, instaCraft:false,
+  oneHit:false, unseen:false, fast:false, noFear:false, freezeTime:false, allFloors:false };
 let scene,camera,renderer,world;           // three basics; world = per-floor group
 let grid,flowField,noiseField;             // typed arrays per floor
 let enemies=[],interactables=[],barricades=[],pickups=[],puddles=[],leaks=[],fires=[],traps=[],carts=[];
@@ -2173,6 +2167,9 @@ class Enemy{
     if(this.stun>0){ this.stun-=dt; this.vx=this.vz=0; this.windT=this.siegeW=0; stride(this,dt); return; }
     const d=this.def();
     this.hearNoises();
+    if(cheats.unseen&&!['worker','ghost'].includes(this.type)){          // INVISIBLE: nobody home as far as they know
+      this.state='WANDER'; if(!['child','faceless','specter','echo','ornament'].includes(this.type)){ this.wanderTick(dt,d.speed*0.4); this.applyMove(dt); }
+      this.animate(dt); return; }
     // ---- per-type brains ----
     switch(this.type){
       case 'stocker': this.brainStocker(dt,d); break;
@@ -2274,7 +2271,7 @@ class Enemy{
     else if(this.atkCd<=0){ this.atkCd=1.3; this.siegeW=0.24; strike(this); }
   }
   tryAttackPlayer(dt,d){
-    if(!this.hostile()||!d.dmg){ this.windT=0; return; }
+    if(!this.hostile()||!d.dmg||cheats.unseen){ this.windT=0; return; }
     const l=dist2d(this.x,this.z,player.x,player.z);
     if(this.windT>0){                              // the arm is already coming: step back or take it
       this.windT-=dt; this.face(player.x-this.x,player.z-this.z,dt);
@@ -2511,6 +2508,7 @@ class Enemy{
     if(l<8)addFear(dt*10);
   }
   hurt(dmg,fromFire){
+    if(cheats.oneHit&&!fromFire&&!this.dead)dmg=Math.max(dmg,1e5);
     if(this.dead)return;
     if(!fromFire||Math.random()<.04){flinch(this,fromFire?14:dmg);if(!fromFire&&dmg>=16)this.hitT=Math.max(this.hitT||0,Math.min(.34,dmg/110))}
     if(this.type==='faceless')return;           // nothing touches it back
@@ -2617,6 +2615,7 @@ function spawnNightWave(){
 @@INCLUDE:goods.js@@
 @@INCLUDE:places.js@@
 @@INCLUDE:motion.js@@
+@@INCLUDE:hub.js@@
 // ================================ SECTION 10: PLAYER =======================
 const player={
   x:0,z:0,yaw:0,pitch:0,vy:0,
@@ -2677,7 +2676,7 @@ function damagePlayer(dmg,src){
   cancelInteract();                                    // fail-safe: damage interrupts looting
   if(player.hp<=0)die(src);
 }
-function addFear(v){ player.fear=clamp(player.fear+v,0,CFG.fearMax); }
+function addFear(v){ if(cheats.noFear){player.fear=0;return} player.fear=clamp(player.fear+v,0,CFG.fearMax); }
 
 function updatePlayer(dt){
   if(player.slipping>0){ player.slipping-=dt;
@@ -2703,6 +2702,7 @@ function updatePlayer(dt){
 
   let speed=player.crouch?CFG.crouchSpeed:player.running?CFG.runSpeed:CFG.walkSpeed;
   if(inv.owned.boots)speed*=1.05;
+  if(cheats.fast)speed*=2;
   // wading: deeper water = heavier legs (waist-deep is a crawl)
   const depth=game.floodDepth||0;
   if(depth>0.08)speed*=clamp(1-depth*0.9,0.35,1);
@@ -4736,7 +4736,7 @@ function nezerUpdate(dt){
     e.g.rotation.y=Math.atan2(dx,dz);
     e.g.scale.y=1+Math.sin(e.vibT*19)*0.12;
     addFear(dt*12);
-    if(l<1.3)die('nezer');                                              // instant death
+    if(l<1.3&&!cheats.unseen)die('nezer');                                              // instant death
   }
 }
 
@@ -5446,9 +5446,15 @@ const CHEAT_DEFS=[
   {key:'infAmmo',   label:'INFINITE AMMO',    desc:'Magazines and throwables never empty.'},
   {key:'noclip',    label:'NOCLIP',           desc:'Walk through walls and shelving.'},
   {key:'instaCraft',label:'INSTANT CRAFTING', desc:'Free, instant assembly of anything.'},
+  {key:'oneHit',    label:'ONE-HIT KILLS',    desc:'Anything that can die, dies.'},
+  {key:'unseen',    label:'INVISIBLE',        desc:'Mobs wander past and never attack.'},
+  {key:'fast',      label:'SUPER SPEED',      desc:'Move twice as fast.'},
+  {key:'noFear',    label:'NO FEAR',          desc:'The fear bar stays empty.'},
+  {key:'freezeTime',label:'STOP THE CLOCK',   desc:'Day or night stays as it is.'},
+  {key:'allFloors', label:'OPEN EVERY FLOOR', desc:'The roof unlocks without the key.'},
 ];
 function toggleCheat(key){
-  cheats[key]=!cheats[key];
+  cheats[key]=!cheats[key]; if(key==='noFear'&&cheats.noFear)player.fear=0; if(key==='godmode'&&cheats.godmode)player.hp=CFG.hpMax;
   AudioEngine.init&&AudioEngine.init(); AudioEngine.resume&&AudioEngine.resume();
   AudioEngine.click&&AudioEngine.click(cheats[key]?1200:400,0.12);
   renderCheats();
@@ -5456,17 +5462,9 @@ function toggleCheat(key){
   if(typeof refreshCheatHUD==='function')refreshCheatHUD();
 }
 function renderCheats(){
-  const list=el('cheatList'); if(!list)return;
-  list.innerHTML='';
-  CHEAT_DEFS.forEach(c=>{
-    const on=!!cheats[c.key];
-    const row=document.createElement('div'); row.className='cheatRow'+(on?' on':'');
-    row.innerHTML=`<div class="cheatMain"><span class="cheatSw">${on?'◉':'○'}</span>`+
-      `<span class="cheatName">${c.label}</span></div>`+
-      `<span class="cheatDesc">${c.desc}</span>`;
-    row.onclick=()=>toggleCheat(c.key);
-    list.appendChild(row);
-  });
+  el('cheatList').replaceChildren(...CHEAT_DEFS.map(c=>{const b=document.createElement('button'),on=!!cheats[c.key];b.className='cheatRow'+(on?' on':'');b.setAttribute('aria-pressed',on);
+    const t=document.createElement('span'),n=document.createElement('b'),d=document.createElement('small'),w=document.createElement('i');n.textContent=c.label.toLowerCase().replace(/^./,q=>q.toUpperCase());d.textContent=c.desc;w.className='toggleSw'+(on?' on':'');t.append(n,d);b.append(t,w);b.onclick=()=>toggleCheat(c.key);return b}));
+  el('cheatTools').replaceChildren(...(game.state==='play'?[Hub.tools()]:[]));
 }
 function refreshCheatHUD(){
   const w=el('cheatHUD'); if(!w)return;
@@ -6093,7 +6091,7 @@ const MobileUI={
     hold('mCrouch',()=>Input.keys.KeyC=true, ()=>Input.keys.KeyC=false);
     hold('mUse',  ()=>Input.keys.KeyE=true, ()=>Input.keys.KeyE=false);
     hold('mAttack',()=>{Input.firePressed=Input.fireHeld=true},()=>Input.fireHeld=false);
-    for(let [id,key] of Object.entries({mFlash:'KeyF',mBench:'KeyB',mPause:'Escape',mReload:'KeyR',mFlip:'KeyX',mLift:'KeyM',mHeal:'KeyQ',mPick:'KeyG',mNV:'KeyN'}))hold(id,()=>onKeyDown(key));
+    for(let [id,key] of Object.entries({mFlash:'KeyF',mBench:'KeyB',mPause:'KeyO',mReload:'KeyR',mFlip:'KeyX',mLift:'KeyM',mHeal:'KeyQ',mPick:'KeyG',mNV:'KeyN'}))hold(id,()=>onKeyDown(key));
     hold('mRun',()=>Input.keys.ShiftLeft=true,()=>Input.keys.ShiftLeft=false);
     hold('mWeld',()=>Input.altPressed=true);        // fire / melee / leaper toggle (slot-aware)
     // inventory + tool wheel
@@ -6274,6 +6272,7 @@ function sparkBurst(x,z){
 
 // ================================ SECTION 13: SHIFT / POWER / VAULT =========
 function updateShift(dt){
+  if(cheats.freezeTime&&game.shiftClock<1e8)return;
   game.shiftClock+=dt;
   const len=game.shift==='MORNING'?CFG.morningLen:CFG.nightLen;
   if(!game.announced&&game.shiftClock>=len-CFG.leadTime){
@@ -6694,7 +6693,7 @@ const ELEV_MENU_GROUPS=[
  {label:'SERVICE TUNNELS',items:['BACKROOMS','BACKWATER','LV515','LV045','LV12245','LV808']},
  {label:'RESTRICTED',items:['LV404','LV666','LVAPO0','SCORCH']}
 ];
-function apoUnlocked(){ return (inv.counts.realitykey||0)>0||(inv.counts.wrongcard||0)>0; }
+function apoUnlocked(){ return cheats.allFloors||cheats.pass||(inv.counts.realitykey||0)>0||(inv.counts.wrongcard||0)>0; }
 function openElevatorMenu(){
   if(elevatorInfo&&elevatorInfo.rearm){ subtitle('Step out of the elevator first.','#8fa3b8',2); return; }
   if(game.panelBroken){ subtitle(game.panelEmergency?
@@ -7105,7 +7104,7 @@ function openJournal(){Mix.play('rustle',.21,1.1);document.exitPointerLock?.();
   });
 }
 function closeOverlays(){benchStop();
-  ['keyPanel','craftOverlay','journalOverlay','noteOverlay','pauseOverlay','helpOverlay','elevMenu','invOverlay','cheatOverlay','settingsOverlay','recordOverlay'].forEach(id=>el(id).style.display='none');
+  ['keyPanel','craftOverlay','journalOverlay','noteOverlay','pauseOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay'].forEach(id=>el(id).style.display='none');
   if(typeof invUI!=='undefined'){ invUI.open=false; invUI.drag=null; const g=el('invDragGhost'); if(g)g.style.display='none'; }
   game.paused=false;
 }
@@ -7118,8 +7117,8 @@ function setPaused(p){
 // ================================ SECTION 20: KEYBINDS ======================
 function onKeyDown(code){
   if(['menu','dead','won','transit'].includes(game.state))return;
- if(game.paused&&!['KeyI','KeyB','KeyM','KeyJ','Escape','F5','Tab'].includes(code))return;
- if(game.paused&&['KeyI','KeyB','KeyM','KeyJ','Tab'].includes(code)){closeOverlays();lockView();return}
+ if(game.paused&&!['KeyI','KeyB','KeyM','KeyJ','KeyO','Escape','F5','Tab'].includes(code))return;
+ if(game.paused&&['KeyI','KeyB','KeyM','KeyJ','KeyO','Tab'].includes(code)){if(code==='KeyO'&&el('settingsOverlay').style.display!=='flex'){Hub.open();return}closeOverlays();lockView();return}
   switch(code){
     case 'Digit1':case 'Digit2':case 'Digit3':case 'Digit4':case 'Digit5':case 'Digit6':{
       if(player.reload>0)break;
@@ -7164,6 +7163,7 @@ function onKeyDown(code){
         openElevatorMenu();
       }
       break;
+    case 'KeyO': Hub.open(); break;   // settings, cheats, everything
     case 'F5': if(typeof saveGame==='function')saveGame(); break;   // quicksave
     case 'KeyT': if(typeof tutorialSkip==='function')tutorialSkip(); break; // skip orientation
   }
@@ -7173,7 +7173,7 @@ function anyOverlayOpen(){ return ['keyPanel','craftOverlay','journalOverlay','n
 function tryToggleFlashOrGrab(){ player.flashlight=!player.flashlight;Mix.play('switch',.26,player.flashlight?1.15:.8); }
 
 // ================================ SECTION 21: DEATH / RESTART ===============
-function die(src){Mix.play('growl2',.33,.49);
+function die(src){if(cheats.godmode){player.hp=CFG.hpMax;return}Mix.play('growl2',.33,.49);
   game.state='dead';Mix.play('slam',.42,.56);Mix.play('breathe',.28,.77,null,.3);
   document.exitPointerLock&&document.exitPointerLock();
   const causes={stocker:'Restocked by a Stocker.',roller:'Run down by a Rollback Roller.',greeter:'Greeted. Permanently.',
@@ -8933,8 +8933,7 @@ function boot(){
   document.querySelectorAll('.closeBtn').forEach(b=>b.onclick=()=>{ closeOverlays(); if(game.state==='play'||game.state==='paused')lockView(); });
   // SAVE / CONTINUE / CHEATS wiring
   el('continueBtn')&&(el('continueBtn').onclick=()=>{let id='RETAIL';try{id=JSON.parse(localStorage.getItem(SAVE_KEY)).game.biome}catch{}grabView();AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display='none';Load.run(id,()=>continueGame()).then(lockView)});
-  el('cheatBtn')&&(el('cheatBtn').onclick=()=>{ AudioEngine.init(); AudioEngine.resume();
-    if(typeof renderCheats==='function')renderCheats(); el('cheatOverlay').style.display='flex'; });
+  el('cheatBtn').onclick=()=>Hub.open('cheat'); hubInit();
   el('pauseSave')&&(el('pauseSave').onclick=()=>{ if(typeof saveGame==='function')saveGame(); });
   if(typeof refreshContinueButton==='function')refreshContinueButton();
   if(typeof renderCheats==='function')renderCheats();
@@ -8943,8 +8942,8 @@ function boot(){
   // reacquires pointer lock, so opening from Pause and closing drops
   // straight back into gameplay.
   if(typeof settingsInit==='function')settingsInit();     // loads saved settings, applies FOV/volume, wires sliders
-  el('settingsBtn')&&(el('settingsBtn').onclick=()=>{ AudioEngine.init(); AudioEngine.resume(); el('settingsOverlay').style.display='flex'; });
-  el('pauseSettings')&&(el('pauseSettings').onclick=()=>{ el('settingsOverlay').style.display='flex'; });
+  el('settingsBtn').onclick=()=>Hub.open('set');
+  el('pauseSettings').onclick=()=>Hub.open();
   el('recordBtn')&&(el('recordBtn').onclick=()=>{ if(typeof renderServiceRecord==='function')renderServiceRecord();
     el('recordOverlay').style.display='flex'; });
   // menu ambient hum on first interaction (audio needs a user gesture)
