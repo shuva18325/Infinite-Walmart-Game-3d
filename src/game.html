@@ -415,12 +415,12 @@
 #menuOverlay,body.mobile #menuOverlay{isolation:isolate;animation:none;background:#051117;align-items:flex-start;justify-content:center;overflow:auto;padding:0;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;--pad:clamp(24px,6.7vw,132px);--edge:clamp(16px,5vh,60px)}
 #menuOverlay::after,#menuOverlay::before{display:none}
 .sceneBg,.film{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.sceneBg{inset:-1.7%;background:#071318 url(data:image/avif;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
+.sceneBg{inset:-1.7%;background:#071318 url(data:image/jpeg;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
 #stock{display:none;--n:0;position:relative;width:min(316px,100%);margin-top:14px;padding-bottom:9px;text-align:left;font:600 13px Arial;color:#ffd06c}#stock:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff24}body.loading #stock{display:block}body.loading #menuOverlay button{opacity:.38;pointer-events:none}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
 @keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
-#deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 url(data:image/avif;base64,@@BLOB:art_death.txt@@) 70% 40%/cover}
-#winOverlay{background:linear-gradient(#0a0202b0,#0a020266),#120403 url(data:image/avif;base64,@@BLOB:art_win.txt@@) 60% 40%/cover}
+#deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 url(data:image/jpeg;base64,@@BLOB:art_death.txt@@) 70% 40%/cover}
+#winOverlay{background:linear-gradient(#0a0202b0,#0a020266),#120403 url(data:image/jpeg;base64,@@BLOB:art_win.txt@@) 60% 40%/cover}
 #deathOverlay,#winOverlay{align-items:flex-start;padding-left:max(24px,7vw);box-sizing:border-box;backdrop-filter:none}#deathOverlay h1,#winOverlay h1{font:400 clamp(44px,6.4vw,92px)/.95 Poster,Impact,sans-serif;letter-spacing:0;margin:0 0 18px;max-width:9ch;text-align:left;text-shadow:0 2px 24px #000}#deathOverlay .panel,#winOverlay .panel{background:#090c0eda;margin-left:0}
 @media(max-width:760px){#deathOverlay,#winOverlay{align-items:center;padding-left:0}}
 .film{background:linear-gradient(90deg,#02080beb 1%,#020b10b3 33%,#0610131a 66%,#01141d06),linear-gradient(0deg,#03090bf2,transparent 34%,#0a192000 73%,#02070bc2),repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 4px);box-shadow:inset 0 0 10vw #0008}
