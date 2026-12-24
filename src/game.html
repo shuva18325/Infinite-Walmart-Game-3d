@@ -14,18 +14,8 @@
     animation:panelIn .32s cubic-bezier(.2,.8,.25,1);}
   @keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(0.985);}to{opacity:1;transform:none;}}
   @media (prefers-reduced-motion: reduce){.panel{animation:none;}}
-  /* main menu: SCP file chrome + slow-drifting hazard stripes + title flicker */
-  #menuOverlay{background:
-    repeating-linear-gradient(115deg,rgba(255,215,106,0.022) 0 26px,transparent 26px 80px),
-    radial-gradient(ellipse at 50% 30%,rgba(20,26,34,0.9),rgba(2,3,5,0.97));
-    background-size:260px 260px,cover;
-    animation:menuDrift 26s linear infinite;}
-  @keyframes menuDrift{from{background-position:0 0,0 0;}to{background-position:260px 118px,0 0;}}
   .scpHeader{font-family:'Courier New',monospace;font-size:0.72em;letter-spacing:0.3em;color:#5d7088;
     border:1px solid #26313c;border-radius:4px;padding:6px 18px;margin-bottom:14px;background:rgba(8,11,15,0.7);}
-  .flickerTitle{animation:titleFlick 7s infinite;}
-  @keyframes titleFlick{0%,93%,96%,100%{opacity:1;}94%{opacity:0.55;}95%{opacity:0.9;}}
-  @media (prefers-reduced-motion: reduce){#menuOverlay,.flickerTitle{animation:none;}}
   h1{font-size:2.1em;letter-spacing:0.14em;color:#ffd76a;margin:0 0 4px;text-shadow:0 0 24px rgba(255,180,60,0.35);}
   h1 small{display:block;font-size:0.38em;color:#8fa3b8;letter-spacing:0.35em;margin-top:6px;}
   h2{color:#ffd76a;letter-spacing:0.08em;margin-top:0;}
@@ -34,23 +24,6 @@
   .btn:hover{background:#ffd76a;color:#10151b;}
   .controls{columns:2;font-size:0.86em;color:#9db0c0;margin-top:14px;text-align:left;}
   .controls b{color:#e8d9a8;}
-  /* ---- enhanced SCP main menu ------------------------------------------- */
-  #menuOverlay::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-    background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(0,0,0,0.72));
-    animation:menuVig 9s ease-in-out infinite;}
-  @keyframes menuVig{0%,100%{opacity:0.75;}50%{opacity:1;}}
-  #menuOverlay::after{content:"";position:fixed;left:0;right:0;height:34vh;top:-34vh;pointer-events:none;z-index:-1;
-    background:linear-gradient(180deg,transparent,rgba(255,215,106,0.05),transparent);
-    animation:menuSweep 11s linear infinite;}
-  @keyframes menuSweep{from{transform:translateY(0);}to{transform:translateY(160vh);}}
-  @media (prefers-reduced-motion: reduce){#menuOverlay::before,#menuOverlay::after{animation:none;}}
-  .hazardBar{height:10px;width:min(560px,86vw);margin:0 auto 16px;border-radius:2px;
-    background:repeating-linear-gradient(45deg,#e8b13a 0 14px,#161009 14px 28px);opacity:0.85;
-    box-shadow:0 0 14px rgba(232,177,58,0.25);}
-  .fileCard{position:relative;}
-  .fileMeta{font-family:'Courier New',monospace;font-size:0.66em;letter-spacing:0.18em;color:#6a7d90;
-    display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #26313c;padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap;}
-  .fileMeta .redacted{background:#1a222c;color:#1a222c;border-radius:2px;padding:0 6px;}
   .menuBtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px;}
   .btn{transition:background .18s,color .18s,box-shadow .22s,transform .12s,border-color .18s;}
   .btn:hover{box-shadow:0 0 18px rgba(255,215,106,0.35);transform:translateY(-1px);}
@@ -61,8 +34,6 @@
   .btn.danger:hover{background:#a04ae8;color:#100616;box-shadow:0 0 18px rgba(160,74,232,0.4);}
   .btn:disabled{opacity:0.4;cursor:not-allowed;border-color:#3a4350;color:#6a7684;}
   .btn:disabled:hover{background:#1a2430;box-shadow:none;transform:none;}
-  #continueBtn,#guidedBtn{position:relative;}
-  .contSub{display:block;font-size:0.5em;letter-spacing:0.12em;color:#7d8ea0;margin-top:3px;}
   /* save/restore toast + cheat watermark */
   #saveToast{position:fixed;top:22px;left:50%;transform:translate(-50%,-16px);z-index:60;
     font-family:'Courier New',monospace;font-size:0.82em;letter-spacing:0.22em;color:#8fe0b0;
@@ -140,12 +111,6 @@
   body.mobile .overlay .panel{max-width:94vw;min-width:0!important;padding:16px 16px;max-height:90vh;}
   /* the keyboard controls list is irrelevant on touch — hide it so the mode
      selector + CLOCK IN fit without scrolling on short landscape screens */
-  body.mobile #menuOverlay .controls{display:none;}
-  body.mobile #menuOverlay h1{font-size:1.5em;margin-bottom:2px;}
-  body.mobile #menuOverlay h1 small{font-size:0.42em;margin-top:3px;}
-  body.mobile #menuOverlay .hazardBar{height:7px;margin-bottom:10px;}
-  body.mobile #menuOverlay .fileCard>p{font-size:0.82em;margin:6px 0;}
-  body.mobile #menuOverlay{justify-content:flex-start;padding-top:8px;overflow-y:auto;}
   body.mobile #prompt{font-size:1.05em;padding:10px 20px;}
   /* HUD */
   #hud{position:fixed;inset:0;pointer-events:none;z-index:10;}
@@ -377,11 +342,6 @@
 @font-face{font-family:Marker;src:url(data:font/woff2;base64,@@BLOB:font_marker.txt@@) format("woff2")}
 @font-face{font-family:Scrawl;src:url(data:font/woff2;base64,@@BLOB:font_scrawl.txt@@) format("woff2")}
 @font-face{font-family:Poster;src:url(data:font/ttf;base64,@@BLOB:b001_L413.txt@@) format("truetype");font-display:swap}
-#menuOverlay,body.mobile #menuOverlay{isolation:isolate;animation:none;background:#051117;align-items:flex-start;justify-content:center;overflow:auto;padding:0;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;--pad:clamp(24px,6.7vw,132px);--edge:clamp(16px,5vh,60px)}
-#menuOverlay::after,#menuOverlay::before{display:none}
-.sceneBg,.film{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.sceneBg{inset:-1.7%;background:#071318 url(data:image/jpeg;base64,@@BLOB:art_title.txt@@) 78% 42% /cover;transform:translate(var(--mx,0),var(--my,0));transition:transform .6s ease-out;animation:tubes 11s steps(1) infinite}
-#stock{display:none;--n:0;position:relative;width:min(316px,100%);margin-top:14px;padding-bottom:9px;text-align:left;font:600 13px Arial;color:#ffd06c}#stock:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff24}body.loading #stock{display:block}body.loading #menuOverlay button{opacity:.38;pointer-events:none}
 #loadScreen{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;justify-content:flex-end;gap:26px;box-sizing:border-box;padding:0 max(24px,7vw) max(34px,8vh);background:linear-gradient(#0007,#000c 72%),#050607 var(--art-death) 70% 38%/cover;color:#f3f1e8;opacity:1;transition:opacity .35s}#loadScreen.out{opacity:0;pointer-events:none}#loadScreen small{display:block;font:700 15px Arial;color:#ffd06c}#loadScreen strong{display:block;font:400 clamp(40px,7vw,92px)/1 Poster,Impact,sans-serif;margin:8px 0 22px}#loadBar{--n:0;height:5px;max-width:560px;background:linear-gradient(#ffd06c,#ffd06c) 0/calc(var(--n)*100%) 100% no-repeat,#ffffff2b;transition:background-size .2s}#loadStep{display:block;margin-top:10px;font:600 14px Arial;color:#c9d2cf}#loadStep.bad{color:#ff8d78;font-size:17px;max-width:44ch}#loadTip{margin:0;font:16px/1.4 Arial;color:#dfe5e1}
 #settingsOverlay .panel,body.mobile #settingsOverlay .panel{width:min(760px,94vw);max-width:none;height:min(640px,90vh);padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:left}
 #settingsOverlay header{display:flex;justify-content:space-between;align-items:stretch;border-bottom:1px solid #374b56;flex:none}
@@ -412,36 +372,14 @@ body:has(.tabletop[style*="flex"]) #hud,body:has(.tabletop[style*="flex"]) #mobi
 @media(max-aspect-ratio:102/100){.overlay.tabletop{align-items:stretch;justify-content:flex-end}.tableSide{width:100%;height:auto;max-height:46vh;padding:14px 16px;gap:9px;border-left:0;border-top:1px solid #374b56;background:#0a141af5}.tableSide h2{font-size:25px}.sideFoot{gap:8px;padding-top:2px}#belt button{aspect-ratio:auto;height:46px}#belt img{width:34px;height:34px}#packNote{min-height:0}#tablePad{background:radial-gradient(ellipse 90% 60% at 50% 30%,transparent 50%,#0409109e)}}
 @media(max-height:430px) and (min-aspect-ratio:102/100){.tableSide{padding:11px 14px;gap:7px;font-size:13px}.tableSide h2{font-size:22px}#belt button{aspect-ratio:auto;height:38px}#belt img{width:30px;height:30px}.sideFoot{gap:7px;padding-top:0}#needs div{padding:4px 0}#assemble{min-height:42px!important}}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
-@keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
 #deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 var(--art-death) 70% 40%/cover}
 #winOverlay{background:linear-gradient(#0a0202b0,#0a020266),#120403 url(data:image/jpeg;base64,@@BLOB:art_win.txt@@) 60% 40%/cover}
 #deathOverlay,#winOverlay{align-items:flex-start;padding-left:max(24px,7vw);box-sizing:border-box;backdrop-filter:none}#deathOverlay h1,#winOverlay h1{font:400 clamp(44px,6.4vw,92px)/.95 Poster,Impact,sans-serif;letter-spacing:0;margin:0 0 18px;max-width:9ch;text-align:left;text-shadow:0 2px 24px #000}#deathOverlay .panel,#winOverlay .panel{background:#090c0eda;margin-left:0}
 @media(max-width:760px){#deathOverlay,#winOverlay{align-items:center;padding-left:0}}
-.film{background:linear-gradient(90deg,#02080beb 1%,#020b10b3 33%,#0610131a 66%,#01141d06),linear-gradient(0deg,#03090bf2,transparent 34%,#0a192000 73%,#02070bc2),repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 4px);box-shadow:inset 0 0 10vw #0008}
-#menuOverlay button,#armoryView button{cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:#edf4f1;transition:background .14s,color .14s,transform .18s}
-#menuOverlay button:hover,#menuOverlay button:focus-visible,#armoryView button:hover{color:#ffcf66}#menuOverlay svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-#menuOverlay .topline,#menuOverlay .navFoot{position:absolute;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px}
-.topline{top:var(--edge)}
-.rec,.strap{display:flex;align-items:center;gap:13px;color:#d1dedc;font:600 11px monospace;letter-spacing:.16em}
-.rec i{height:13px;width:1px;background:#b5cdcf80}.rec b{height:8px;width:8px;border-radius:100%;background:#ff5e48;box-shadow:0 0 13px #ff372aba;animation:pulseRec 2.6s ease-in-out infinite}
-@keyframes pulseRec{50%{opacity:.43}}
-.choose{display:flex;padding:3px;border:1px solid #d8eef04a;background:#071015c9;border-radius:7px}
-#menuOverlay .choose button{border-radius:4px;padding:9px 15px;gap:8px;font-size:13px;font-weight:600;color:#a5b6bc}
-#menuOverlay .choose .active{background:#dae4e2;color:#0a1a20}
-.front{margin-left:var(--pad);text-align:left;position:relative;top:.6vh}
-.strap{font:700 clamp(10px,1.5vh,14px) Arial,sans-serif;color:#f9ca6b;letter-spacing:.29em;gap:11px}.strap span{width:40px;height:9px;background:repeating-linear-gradient(-58deg,#fec95f 0 4px,transparent 4px 7px)}
-#menuOverlay .front h1{font:400 clamp(66px,min(14.5vh,11vw),182px)/.99 Poster,Impact,sans-serif;letter-spacing:-.019em;color:#f5f4e9;text-shadow:none;margin:2vh 0 4.8vh;filter:drop-shadow(0 5px 20px #04060975)}
-#menuOverlay .front h1 em{font-style:normal;color:#ffca5e}
-.playstack{width:min(316px,34vw);display:flex;flex-direction:column;gap:7px}
-#menuOverlay .playNow{height:clamp(40px,6.5vh,66px);font-size:clamp(14px,2.15vh,21px);font-weight:700;letter-spacing:.01em;justify-content:space-between;border:1px solid #c4dee332;border-radius:4px;padding:0 21px;background:#061318a6}
-#menuOverlay .playNow svg{width:21px;height:21px}
-#menuOverlay .playNow:hover{background:#1e3037;transform:translateX(4px)}
-#menuOverlay .primary,#armoryView #armed{background:#ffca5e;color:#111b20;border:0}
-#menuOverlay .primary:hover,#armoryView #armed:hover{color:#071218;background:#ffdc8a}
-#menuOverlay .contSub{font:10px monospace;color:#cee1de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-#menuOverlay .navFoot{bottom:var(--edge);justify-content:flex-start;gap:clamp(14px,2.3vw,45px)}
-#menuOverlay .navFoot button{font-size:14px;padding:9px 0;color:#dae3e4;font-weight:500}
-#menuOverlay .navFoot button:hover{color:#ffe098}
+#armoryView button{cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:#edf4f1;transition:background .14s,color .14s,transform .18s}
+#armoryView button:hover{color:#ffcf66}
+#armoryView #armed{background:#ffca5e;color:#111b20;border:0}
+#armoryView #armed:hover{color:#071218;background:#ffdc8a}
 #armoryView{background:radial-gradient(ellipse,transparent 45%,#010608ae 100%);touch-action:none;cursor:grab;justify-content:space-between;text-align:left;padding:5vh 6vw}
 body.viewing #hud,body.viewing #mobileControls{display:none}
 .armHead,.armFoot{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -452,34 +390,10 @@ body.viewing #hud,body.viewing #mobileControls{display:none}
 #keyPanel .controls{font:14px/1.8 Arial}.creditBlock{max-height:30vh;overflow:auto;font-size:12px;user-select:text}.creditBlock a{display:inline-block;margin-right:8px}
 summary{cursor:pointer;color:#f3c675}.padinfo{color:#c1d0d6;font-size:13px}
 @media(max-width:650px){
- #menuOverlay .front h1{font-size:min(16vw,12vh)}
- .playstack{width:min(61vw,284px)}
- .rec{font-size:10px;letter-spacing:.07em;gap:6px}.rec i{display:none}.rec{max-width:66px;line-height:1.4}.rec b{flex:none}
- #menuOverlay .choose button{padding:7px 10px}
- #menuOverlay .navFoot{flex-wrap:wrap;column-gap:18px;row-gap:0}
- #menuOverlay .navFoot button{font-size:13px}
- .sceneBg{background-position:62% 50%}
  .armFoot{flex-direction:column-reverse;align-items:flex-start}.armHead strong{font-size:23px}
  #keyPanel .controls{columns:1}
 }
-@media(max-height:550px){
- #menuOverlay,body.mobile #menuOverlay{--edge:11px;--pad:4vw}
- #menuOverlay .front h1{font-size:min(11.8vh,10.5vw);margin:6px 0 14px}
- .strap{font-size:9px}.playstack{width:240px;gap:4px}
- #menuOverlay .playNow{height:34px;font-size:14px;padding:0 13px}
- #menuOverlay .choose button{padding:5px 10px}
- #menuOverlay .navFoot button{font-size:12px;padding:4px 0}
-}
-@media(prefers-reduced-motion:reduce){.rec b,.sceneBg{animation:none;transition:none}}
-#menuOverlay,body.mobile #menuOverlay{overflow:hidden}
 @keyframes weld{from{background-position:100%}to{background-position:0}}
-@media(max-width:650px){
- body.mobile #menuOverlay .front h1{font-size:min(16vw,12vh);margin:18px 0 35px}
- body.mobile #menuOverlay .sceneBg,.sceneBg{background-position:70% 50%}
-}
-@media(max-height:550px){
- body.mobile #menuOverlay .front h1{font-size:min(12vh,10vw);margin:6px 0 13px}
-}
 .panel,body.mobile .panel{box-sizing:border-box;border-radius:5px;background:linear-gradient(145deg,#12232b,#080f15 78%);border-color:#374b56;border-top:2px solid #e9b453;color:#dbe6e9;font-family:Arial,sans-serif}
 .panel h2{font:30px/1.15 Poster;text-transform:uppercase;letter-spacing:.025em;color:#ffe6aa}
 .panel .btn{border-radius:3px;background:#172932;font:bold 14px Arial;color:#ffe4ac;border:1px solid #44575f;padding:11px 18px;letter-spacing:.02em;cursor:pointer}
@@ -548,17 +462,10 @@ body.mobile #hud #compass{top:38px}
  body.mobile #hud #objLog{top:53px;left:135px}
  body.mobile #hud #prompt{top:58%;height:fit-content}
  body.mobile #mRun{left:62px;bottom:180px}
- #menuOverlay .front h1,body.mobile #menuOverlay .front h1{font-size:10.7vh;margin:6px 0 9px}
- #menuOverlay .playNow{height:8.5vh}#menuOverlay .front{top:2vh}
 }
-#menuOverlay .front h1{animation:none}
 #levelCard .lc{box-sizing:border-box;padding-right:37px}
 @media(max-width:385px){body.mobile #mobileControls #mUse{right:99px;width:50px;height:50px}body.mobile #mobileControls #mDpad{transform:scale(.65)}}
-
-
-.mark2,#menuOverlay .strap .mark2,#pack header svg{width:32px;height:32px;color:#ffc456;flex:none}
-#menuOverlay .strap,.strap{display:flex;align-items:center;gap:10px}
-#menuOverlay h1 em{position:relative}#menuOverlay h1 em:before{content:'';position:absolute;left:0;right:0;top:17%;bottom:4%;background:repeating-linear-gradient(177deg,#17181822 0 1px,transparent 1px 7px);pointer-events:none}
+.mark2,#pack header svg{width:32px;height:32px;color:#ffc456;flex:none}
 .kitIcon{pointer-events:none;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 3px #0007)}
 #noteOverlay .panel,#journalOverlay .recipe{background:repeating-linear-gradient(0deg,#2d201308 0 1px,transparent 1px 4px),linear-gradient(94deg,#b8a580,#e6d5ae 8%,#ece1c6 52%,#d7c49f);color:#212524;border:0;border-radius:1px}
 #noteOverlay .panel{max-width:min(510px,92vw);min-width:0;width:90%;padding:clamp(20px,4vw,45px);box-shadow:0 22px 90px black,0 0 70px #58381136 inset;transform:rotate(-1.3deg)}
@@ -583,9 +490,9 @@ body.mobile #hud #compass{top:38px}
  #elevGrid,#journalList{grid-template-columns:1fr}
  .elevActions{flex-wrap:wrap}
 }
-
-
-#railBar{display:flex;flex-wrap:wrap;gap:5px}#railBar button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:8px 11px;color:#d4e4df;font:700 12px Arial}#railBar button.active,#railBar button:hover{background:#ffd06c;color:#101b22;border-color:#ffd06c}#elevMenu .panel{overflow-y:auto;max-height:95dvh}#elevMenu .here{box-shadow:inset -3px 0 #8dffe2}#elevGrid .ebtn:focus-visible{outline:2px solid #fed26c;outline-offset:-3px}@media(max-width:600px){#railBar button{padding:8px 7px}#elevGrid{max-height:39dvh}}</style><canvas id="cv"></canvas>
+#railBar{display:flex;flex-wrap:wrap;gap:5px}#railBar button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:8px 11px;color:#d4e4df;font:700 12px Arial}#railBar button.active,#railBar button:hover{background:#ffd06c;color:#101b22;border-color:#ffd06c}#elevMenu .panel{overflow-y:auto;max-height:95dvh}#elevMenu .here{box-shadow:inset -3px 0 #8dffe2}#elevGrid .ebtn:focus-visible{outline:2px solid #fed26c;outline-offset:-3px}@media(max-width:600px){#railBar button{padding:8px 7px}#elevGrid{max-height:39dvh}}
+@@INCLUDE:clock.css@@
+</style><canvas id="cv"></canvas>
 
 <div id="hud">
   <div id="shiftLabel">STORE OPEN · 03:00</div>
@@ -616,33 +523,33 @@ body.mobile #hud #compass{top:38px}
 <div id="grade"></div><div id="fade"></div>
 <div class="scanlines"></div>
 
-<div id="menuOverlay" class="overlay" style="display:flex">
- <div class="sceneBg"></div><div class="film"></div>
- <div class="topline">
-  <div class="rec"><b></b> CAM 07 <i></i> SALES FLOOR</div>
-  <div class="choose" aria-label="Controls">
-   <button id="modePC" class="active"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M12 17v4m-5 0h10"/></svg>PC</button>
-   <button id="modeMobile"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10 18h4"/></svg>Mobile</button>
-  </div>
- </div>
- <div class="front">
-  <div class="strap"><svg class="mark2" viewBox="0 0 44 44" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="5.8" stroke-linecap="round"><path d="M22 4v9m0 18v9M6 13l8 4.5m16 9L38 31m0-18l-8 4.5m-16 9L6 31"/></g><circle cx="22" cy="22" r="3.5" fill="currentColor"/></svg>
- NIGHT SHIFT &nbsp; / &nbsp; 3.0 &nbsp; · &nbsp; 32 FLOORS</div>
-  <h1>INFINITE<br><em>WALMART</em></h1>
-  <div class="playstack">
-   <button class="playNow" id="continueBtn" style="display:none">Continue <span class="contSub"></span></button>
-   <button class="playNow primary" id="startBtn">New game <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-   <button class="playNow" id="guidedBtn">Guided start</button>
-   <button class="playNow" id="inspectBtn">Armory <svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5v10l-10 5-10-5zm0 0 10 5 10-5M12 12v10"/></svg></button>
-   <div id="stock" role="status">Stocking shelves</div>
-  </div>
- </div>
- <div class="navFoot">
-   <button id="controlsBtn"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15h8"/></svg>Controls</button>
-   <button id="settingsBtn"><svg viewBox="0 0 24 24"><path d="M2 7h10m4 0h6M2 17h5m4 0h11"/><circle cx="14" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></svg>Settings</button>
-   <button id="recordBtn">Service record</button><button id="cheatBtn">Cheats</button>
- </div>
+<div id="menuOverlay" class="overlay dark" style="display:flex">
+ <h1 class="srOnly">Infinite Walmart</h1>
+ <div id="room"><div id="roomBack"></div>
+  <div id="roomLay">
+   <img id="roomOn" alt=""><img id="roomOff" alt="">
+   <canvas id="camTube" width="384" height="288"></canvas><b id="led" aria-hidden="true">00</b>
+   <svg id="hands" data-at="dial" viewBox="-100 -100 200 200" aria-hidden="true"><path id="hHour" d="M-4 14L-3.4-46 0-52 3.4-46 4 14z"/><path id="hMin" d="M-3 17L-2.3-70 0-76 2.3-70 3 17z"/><path id="hSec" d="M-1 24L-.7-80h1.4L1 24z"/><circle r="5"/><path class="shine" d="M-88-30A93 93 0 0 1 20-91C-20-70-58-52-88-30z"/></svg>
+   <button id="clockBtn" class="spot" data-at="clock"><span class="tape">Punch in</span></button>
+   <button id="continueBtn" class="spot card" data-at="card_cont" style="display:none"><img alt=""><span class="contSub"></span><span class="tape">Continue</span></button>
+   <button id="startBtn" class="spot card" data-at="card_new"><img alt=""><span class="tape">New shift</span></button>
+   <button id="guidedBtn" class="spot card" data-at="card_train"><img alt=""><span class="tape">Training</span></button>
+   <button id="inspectBtn" class="spot card" data-at="card_arm"><img alt=""><span class="tape">Armory</span></button>
+   <button id="liftBtn" class="spot" data-at="lift"><span class="tape">Floors</span></button>
+   <button id="settingsBtn" class="spot" data-at="breaker"><span class="tape">Settings</span></button>
+   <button id="recordBtn" class="spot" data-at="file"><span class="tape">Your record</span></button>
+   <button id="camBtn" class="spot" data-at="mon"><span class="tape">Camera 07</span></button>
+   <div id="loom"></div>
+   <div id="slotClip"><div id="fly"><span id="flyNote"></span><b>11:58</b><em>IN</em></div></div>
+  </div></div>
+ <div id="deskBar"><div id="stock" role="status">Stocking shelves</div>
+  <button id="controlsBtn">Controls and credits</button><button id="cheatBtn">Cheats</button>
+  <div class="choose" aria-label="Controls"><button id="modePC" class="active">PC</button><button id="modeMobile">Mobile</button></div></div>
+ <div id="deskDark"></div>
 </div>
+<script id="early">
+@@INCLUDE:clock.js@@
+</script>
 <div id="armoryView" class="overlay">
  <div class="armHead"><button id="armoryBack">← Back</button><div><strong>LIGHT GATLING</strong><small>Drag to rotate</small></div></div>
  <div class="armFoot"><div><a target="_blank" rel="noopener" href="https://sketchfab.com/3d-models/light-gatling-gun-cbc5138a1c464cb5ba8f2ef13aba5127">Light Gatling Gun</a> by thanoidiscominggaming, CC BY 4.0</div><button id="armed">Start with Gatling →</button></div>
@@ -661,7 +568,7 @@ body.mobile #hud #compass{top:38px}
       <div><b>T</b> skip tutorial</div>
     <div><b>X</b> wrench / crowbar or rifle / Gatling</div></div>
  <p class="padinfo">On mobile, hold the direction pad to move and drag the right side to look around. Use the tool wheel to equip gear. Hold ATTACK for automatic fire.</p>
- <details><summary>Credits and sources</summary><div class="creditBlock"><p>Physics: cannon-es, MIT licence, copyright 2015 cannon.js authors.</p><p>Handwriting: Permanent Marker (Apache 2.0) and Reenie Beanie (SIL OFL 1.1, Typeco).</p><p>Light Gatling Gun by thanoidiscominggaming. The original FBX was converted for the web, its textures were remapped and its moving parts were animated for this game. The Metro platform was built using Elbolillo’s design and incorporates their image as a platform poster. Both works are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+ <details><summary>Credits and sources</summary><div class="creditBlock"><p>Physics: cannon-es, MIT licence, copyright 2015 cannon.js authors.</p><p>Staff room: scanned models and surfaces from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0 (television, power box, security camera, fire extinguisher, painted brick, rusted metal and wood).</p><p>Handwriting: Permanent Marker (Apache 2.0) and Reenie Beanie (SIL OFL 1.1, Typeco).</p><p>Light Gatling Gun by thanoidiscominggaming. The original FBX was converted for the web, its textures were remapped and its moving parts were animated for this game. The Metro platform was built using Elbolillo’s design and incorporates their image as a platform poster. Both works are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
 <a href="https://sketchfab.com/3d-models/light-gatling-gun-cbc5138a1c464cb5ba8f2ef13aba5127" target="_blank" rel="noopener">Light Gatling Gun · thanoidiscominggaming</a>
 <a href="https://sketchfab.com/3d-models/metro-b2017b6b23844e79a72b473b516a577e" target="_blank" rel="noopener">Metro · Elbolillo</a>
 <div style="display:flex;gap:6px;margin:8px 0"><img width="43%" alt="Light Gatling Gun by thanoidiscominggaming on Sketchfab" src="data:image/jpeg;base64,@@BLOB:b003_L763.txt@@"><img width="48%" alt="Metro, Sketchfab reference and station poster" src="data:image/jpeg;base64,@@BLOB:b004_L763.txt@@"></div><p>People and motion capture: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox Avatar Library</a>, Copyright (c) 2020 Microsoft. Posed, retextured and reworked for this game. First-person hands: generic hand from <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a>, Copyright (c) 2019 Amazon. Both under the MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><p>Scanned surfaces, plants, tools and furniture: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</p><p>Stock geometry, material maps and Shanghai Bund / Shanghai Riverside panoramas from <a href="https://polyhaven.com/">Poly Haven</a> (CC0). Shopping cart from Grab3D (CC0). Crowbar from the project owner's uploaded USDZ. Geometry and textures converted for the browser.</p><p>Lee Perry-Smith head scan by Infinite-Realities, via <a href="https://threejs.org/examples/models/gltf/LeePerrySmith/">Three.js</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Mesh and textures resized.</p><p>Freesound · CC0 recordings. Edited and mixed for the game.</p><a href="https://freesound.org/people/T.I.B/sounds/788698/" target="_blank">Lift bell</a> <a href="https://freesound.org/people/Sonicorchestra/sounds/434885/" target="_blank">Trolley</a> <a href="https://freesound.org/people/DeqstersLab/sounds/774238/" target="_blank">Station footsteps</a> <a href="https://freesound.org/people/kkenny101/sounds/851476/" target="_blank">Roof rain</a><a href="https://freesound.org/people/launemax/sounds/250516/" target="_blank" rel="noopener">metro · launemax</a> <a href="https://freesound.org/people/viorelilisoi/sounds/176068/" target="_blank" rel="noopener">brake · viorelilisoi</a> <a href="https://freesound.org/people/rocketchicken/sounds/421858/" target="_blank" rel="noopener">amb · rocketchicken</a> <a href="https://freesound.org/people/Rvgerxini/sounds/474312/" target="_blank" rel="noopener">buzz · Rvgerxini</a> <a href="https://freesound.org/people/cocaine/sounds/611424/" target="_blank" rel="noopener">rain · cocaine</a> <a href="https://freesound.org/people/NickTayloe/sounds/813328/" target="_blank" rel="noopener">fire · NickTayloe</a> <a href="https://freesound.org/people/DiscoverSound/sounds/367176/" target="_blank" rel="noopener">motor · DiscoverSound</a> <a href="https://freesound.org/people/kyles/sounds/453553/" target="_blank" rel="noopener">roll · kyles</a> <a href="https://freesound.org/people/TRP/sounds/574100/" target="_blank" rel="noopener">switch · TRP</a> <a href="https://freesound.org/people/LordFluffeh/sounds/812185/" target="_blank" rel="noopener">thunder · LordFluffeh</a> <a href="https://freesound.org/people/BlondPanda/sounds/778085/" target="_blank" rel="noopener">rustle · BlondPanda</a> <a href="https://freesound.org/people/qubodup/sounds/816018/" target="_blank" rel="noopener">tile · qubodup</a> <a href="https://freesound.org/people/IENBA/sounds/834027/" target="_blank" rel="noopener">sole · IENBA</a> <a href="https://freesound.org/people/launemax/sounds/249911/" target="_blank" rel="noopener">wet · launemax</a> <a href="https://freesound.org/people/qyxs/sounds/273647/" target="_blank" rel="noopener">glass · qyxs</a> <a href="https://freesound.org/people/Lunardrive/sounds/48980/" target="_blank" rel="noopener">door · Lunardrive</a> <a href="https://freesound.org/people/magnuswaker/sounds/614063/" target="_blank" rel="noopener">slam · magnuswaker</a> <a href="https://freesound.org/people/Anthousai/sounds/406556/" target="_blank" rel="noopener">pipe · Anthousai</a> <a href="https://freesound.org/people/tonsil5/sounds/555416/" target="_blank" rel="noopener">growl · tonsil5</a> <a href="https://freesound.org/people/Ezcah/sounds/188026/" target="_blank" rel="noopener">growl2 · Ezcah</a> <a href="https://freesound.org/people/xSylviaMoonx/sounds/377337/" target="_blank" rel="noopener">breathe · xSylviaMoonx</a> <a href="https://freesound.org/people/weaveofkev/sounds/396240/" target="_blank" rel="noopener">arc · weaveofkev</a> <a href="https://freesound.org/people/BlondPanda/sounds/778089/" target="_blank" rel="noopener">bag · BlondPanda</a> <a href="https://freesound.org/people/qubodup/sounds/752063/" target="_blank" rel="noopener">creak · qubodup</a> <a href="https://freesound.org/people/nomerodin1/sounds/723110/" target="_blank" rel="noopener">slide · nomerodin1</a> <a href="https://freesound.org/people/NoonerBear/sounds/589849/" target="_blank" rel="noopener">reload · NoonerBear</a> <a href="https://freesound.org/people/Sadiquecat/sounds/802462/" target="_blank" rel="noopener">swing · Sadiquecat</a> <a href="https://freesound.org/people/Qvantor/sounds/883510/" target="_blank" rel="noopener">scan · Qvantor</a> <a href="https://freesound.org/people/danlucaz/sounds/569847/" target="_blank" rel="noopener">blast · danlucaz</a><p>Poly Haven · CC0 surface maps</p><a href="https://polyhaven.com/a/terrazzo_tiles" target="_blank" rel="noopener">terrazzo_tiles</a><a href="https://polyhaven.com/a/metal_plate_02" target="_blank" rel="noopener">metal_plate_02</a><a href="https://polyhaven.com/a/smooth_concrete_floor" target="_blank" rel="noopener">smooth_concrete_floor</a><details><summary>Anton typeface · SIL Open Font License</summary><p>Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
@@ -943,16 +850,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </div>
 
+<div id="liftOverlay" class="overlay"><div class="panel">
+  <header><div id="liftLed" role="status"><b id="liftName">Going down</b><span id="liftAbout"></span></div><button class="closeBtn">Close</button></header>
+  <div id="liftKeys"></div></div></div>
 <div id="recordOverlay" class="overlay">
-  <div class="panel">
-    <div class="scpHeader" style="margin-bottom:10px">SCP FOUNDATION ARCHIVE · PERSONNEL FILE</div>
-    <h2>SERVICE RECORD</h2>
-    <p style="color:#8195a6;font-size:0.82em;margin:2px 0 10px">Aggregated across every shift worked on this device.</p>
+  <div class="panel"><div class="sheet">
+    <div class="clip"></div>
+    <header><div><small>Night shift personnel</small><h2>Employee file</h2></div><div class="mug">Photo not<br>on file</div></header>
     <div class="recGrid" id="recordGrid"></div>
-    <div class="stName" style="margin-top:4px;font-size:0.72em;letter-spacing:0.1em;color:#7d8ea0">ENDINGS WITNESSED</div>
+    <p class="recHead">Ways out you have found</p>
     <div class="recEndings" id="recordEndings"></div>
-    <center><button class="btn closeBtn">CLOSE</button></center>
-  </div>
+    <p id="recordNote"></p>
+    <button class="closeBtn">Put it back</button>
+  </div></div>
 </div>
 <script>
 /**
@@ -5189,8 +5099,8 @@ function saveFlash(text){
 function refreshContinueButton(){
   const b=el('continueBtn'); if(!b)return;
   const m=saveMeta();
-  if(m){ b.style.display='flex'; b.disabled=false;
-    const sub=b.querySelector('.contSub'); if(sub)sub.textContent='B'+m.floor+' · '+(LEVEL_META[m.biome]?LEVEL_META[m.biome].name:m.biome); }
+  if(m){ b.style.display='block'; b.disabled=false;
+    const sub=b.querySelector('.contSub'); if(sub)sub.textContent=(LEVEL_META[m.biome]?LEVEL_META[m.biome].name:m.biome).toLowerCase(); }
   else { b.disabled=true;b.style.display='none'; const sub=b.querySelector('.contSub'); if(sub)sub.textContent='no archive found'; }
 }
 
@@ -5346,17 +5256,10 @@ function renderWinEnding(){
 }
 function renderServiceRecord(){
   MetaRecord.load();
-  const cells=[
-    ['SHIFTS WORKED',MetaRecord.runs],['DEEPEST FLOOR','B'+MetaRecord.deepestFloor],
-    ['TOTAL DEATHS',MetaRecord.deaths],['TOTAL KILLS',MetaRecord.kills],
-    ['DOCUMENTS RECOVERED',MetaRecord.docs.length+'/'+LORE.length],
-    ['ENDINGS WITNESSED',MetaRecord.endings.length+'/2'],
-  ];
-  el('recordGrid').innerHTML=cells.map(([l,v])=>
-    `<div class="recStat"><div class="rsLabel">${l}</div><div class="rsVal">${v}</div></div>`).join('');
-  const eDefs=[['pillar','PREPARED'],['guardian','HUMBLED']];
-  el('recordEndings').innerHTML=eDefs.map(([id,name])=>
-    `<span class="recEnding${MetaRecord.endings.includes(id)?' seen':''}">${MetaRecord.endings.includes(id)?name:'??? '+name}</span>`).join('');
+  const R=MetaRecord,rows=[['Shifts worked',R.runs],['Deepest floor reached',R.deepestFloor?'B'+R.deepestFloor:'none'],['Times found dead',R.deaths],['Staff put down',R.kills],['Papers recovered',R.docs.length+' of '+LORE.length]];
+  el('recordGrid').innerHTML=rows.map(([l,v])=>`<div class="recStat"><span>${l}</span><i></i><b>${v}</b></div>`).join('');
+  el('recordEndings').innerHTML=[['pillar','Prepared'],['guardian','Humbled']].map(([id,name])=>{const got=R.endings.includes(id);return `<span class="recEnding${got?' seen':''}">${got?name:'Not yet'}</span>`}).join('');
+  el('recordNote').textContent=R.endings.length>1?'left twice. keeps coming back. do not promote.':R.endings.length?'left once. came back for the other door.':R.deaths>9?'died '+R.deaths+' times. never once called in sick.':R.deaths?'found dead. on the schedule again tomorrow.':R.runs?'still here. watch this one.':'new. nobody has told them.';
 }
 
 // ============================================================================
@@ -5772,7 +5675,7 @@ function guideFrame(dt){
 }
 // menu button states: once orientation is complete it never auto-shows again —
 // GUIDED START relabels to a replay option
-function refreshStartButtons(){el("guidedBtn").textContent=tutorialDoneFlag()?"Replay tutorial":"Guided start"}
+function refreshStartButtons(){el("guidedBtn").querySelector('.tape').textContent=tutorialDoneFlag()?'Train again':'Training'}
 // ============================================================================
 //  MOBILE MODE  —  mode selector, touch controls, radial tool wheel, perf
 //  Touch inputs feed the exact same Input state the keyboard/mouse feed, so PC
@@ -6772,7 +6675,7 @@ function openJournal(){Mix.play('rustle',.21,1.1);document.exitPointerLock?.();
   });
 }
 function closeOverlays(){benchStop();
-  ['keyPanel','craftOverlay','journalOverlay','noteOverlay','pauseOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay'].forEach(id=>el(id).style.display='none');
+  ['keyPanel','craftOverlay','journalOverlay','noteOverlay','pauseOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay','liftOverlay'].forEach(id=>el(id).style.display='none');Room.back();
   invUI.open=false;
   game.paused=false;
 }
@@ -6837,7 +6740,7 @@ function onKeyDown(code){
   }
 }
 function craftToggle(){ el('craftOverlay').style.display==='flex'?closeOverlays():openCraft(); }
-function anyOverlayOpen(){ return ['keyPanel','craftOverlay','journalOverlay','noteOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay'].some(id=>el(id).style.display==='flex'); }
+function anyOverlayOpen(){ return ['keyPanel','craftOverlay','journalOverlay','noteOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay','liftOverlay'].some(id=>el(id).style.display==='flex'); }
 function tryToggleFlashOrGrab(){ player.flashlight=!player.flashlight;Mix.play('switch',.26,player.flashlight?1.15:.8); }
 
 // ================================ SECTION 21: DEATH / RESTART ===============
@@ -6871,7 +6774,7 @@ function winGame(){Mix.play('slide',.31,.68);
   intercom('Attention team member. Your shift has ended. You may clock out. You may finally clock out.','opening');
 }
 
-function restart(){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;game.rotary=false;game.forcedBiome=null;Mix.trainAt=0;Mix.cartAt=0;Gallery.speed=0;Input.clearKeys();cancelInteract();player.exhausted=false;player.meleeCd=0;player.dmgFlash=0;player.weldRequest=false;setTool(true);game.rotary=false;player.fireCd=0;player.reload=0;player.yaw=Math.PI;player.pitch=0;game.discovered={};game.time=0;Mix.ambientAt=0;game.forcedBiome=null;
+function restart(at){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;game.rotary=false;at=LEVEL_META[at]&&at!=='RETAIL'?at:null;Mix.trainAt=0;Mix.cartAt=0;Gallery.speed=0;Input.clearKeys();cancelInteract();player.exhausted=false;player.meleeCd=0;player.dmgFlash=0;player.weldRequest=false;setTool(true);game.rotary=false;player.fireCd=0;player.reload=0;player.yaw=Math.PI;player.pitch=0;game.discovered={};game.time=0;Mix.ambientAt=0;game.forcedBiome=at;
   el('deathOverlay').style.display='none';
   el('winOverlay').style.display='none';
   Object.assign(game,{state:'play',floor:1,day:1,shift:'MORNING',shiftClock:0,announced:false,
@@ -6886,11 +6789,12 @@ function restart(){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;game
   addItem('cloth',1);
   game.worldSeed=(Math.random()*1e9)|0;
   if(typeof guideReset==='function')guideReset(!!game.startGuided);  // objectives + optional tutorial
-  buildFloor(1);
+  if(at)game.floor=LEVEL_META[at].minFloor||Math.max(2,FREIGHT.indexOf(at)+1);
+  buildFloor(game.floor);
   placePlayerAtSpawn();
   if(typeof refreshCheatHUD==='function')refreshCheatHUD();
   el('grade')&&(el('grade').style.display='block');   // cinematic color grade on
-  showLevelCard('RETAIL',7);
+  showLevelCard(game.biome,7);
 }
 function placePlayerAtSpawn(){
   player.yaw=Math.PI;player.pitch=-.04;player.reload=0;player.fireCd=0;player.pendingMeleeAt=0;player.interactTarget=null;player.interactT=0;
@@ -7456,7 +7360,7 @@ function rotorFrame(dt){
 function clearInput(){Input.clearKeys();document.exitPointerLock?.()}
 function lockView(){if(!Input.mobile&&!game.paused&&game.state==='play'&&!Input.locked){try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}}
 function grabView(){if(!Input.mobile)try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}
-function clockIn(guided){AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display=el('deathOverlay').style.display=el('winOverlay').style.display='none';game.startGuided=guided;grabView();return Load.run('RETAIL',()=>restart()).then(lockView)}
+function clockIn(guided,floor){game.startFloor=floor;AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display=el('deathOverlay').style.display=el('winOverlay').style.display='none';game.startGuided=guided;grabView();return Load.run(floor||'RETAIL',()=>restart(floor)).then(lockView)}
 function armorySetup(){
  const v=Gallery;v.camera=new THREE.PerspectiveCamera(33,1,.02,18);
  const hub=v.hub=joint(null);let g=v.model=rotary();hub.add(g.g);g.g.position.z=.106;g.g.position.y=-.064;
@@ -7469,7 +7373,7 @@ function armorySetup(){
   const z=renderer.getDrawingBufferSize(new THREE.Vector2());studioShot(hub,v.camera,z.x|0,z.y|0,{bg:[.016,.035,.045]});requestAnimationFrame(render)
  }
  const stage=el('armoryView');
- function hide(){v.active=false;stage.style.display='none';el('menuOverlay').style.display='flex';document.body.classList.remove('viewing')}
+ function hide(){v.active=false;stage.style.display='none';el('menuOverlay').style.display='flex';Room.enter();document.body.classList.remove('viewing')}
  v.close=hide;
  el('inspectBtn').onclick=()=>{clearInput();v.drag=null;v.active=true;v.spin=-1.31;v.time=performance.now();v.resumeAt=v.time+3700;document.body.classList.add('viewing');el('menuOverlay').style.display='none';stage.style.display='flex';requestAnimationFrame(render)};
  stage.onpointerdown=e=>{if(e.target.closest('button,a'))return;stage.setPointerCapture(e.pointerId);v.drag=e.clientX};
@@ -7484,9 +7388,8 @@ function armorySetup(){
   el('goHome').onclick=()=>{el('deathOverlay').style.display='none';el('returnMenu').click()};
   el('goHomeWin').onclick=()=>{el('winOverlay').style.display='none';el('returnMenu').click()};
   
- title.addEventListener('pointermove',ev=>{if(Input.mobile||matchMedia('(prefers-reduced-motion: reduce)').matches)return;title.style.setProperty('--mx',(ev.clientX/innerWidth-.5)*12+'px');title.style.setProperty('--my',(ev.clientY/innerHeight-.5)*9+'px')});
  document.addEventListener('keydown',ev=>{if(ev.code==='Escape'&&game.state==='menu'){if(v.active)hide();else {closeOverlays();el('keyPanel').style.display='none'}}});
- el('returnMenu').onclick=()=>{closeOverlays();game.state='menu';clearInput();game.paused=false;el('menuOverlay').style.display='flex';el('raceLabel').style.display='none';el('grade').style.display='none';closeLevelCard();Guide.running=false;Mix.update(.4);window.speechSynthesis?.cancel();refreshContinueButton()};
+ el('returnMenu').onclick=()=>{closeOverlays();game.state='menu';clearInput();game.paused=false;el('menuOverlay').style.display='flex';Room.enter();el('raceLabel').style.display='none';el('grade').style.display='none';closeLevelCard();Guide.running=false;Mix.update(.4);window.speechSynthesis?.cancel();refreshContinueButton()};
 }
 
 // Platform 020. A derelict two-car local stops one lane short of the platform.
@@ -8588,19 +8491,15 @@ function boot(){
   addEventListener('resize',resize); resize();
   Input.init(canvas);
   if(typeof MobileUI!=='undefined')MobileUI.init();     // mode selector + touch controls
-  el('startBtn').onclick=()=>{
-    clockIn(false).then(()=>intercom('Good morning team. The store is now open. Welcome, valued customers.','opening'));
-  };
-  el('guidedBtn')&&(el('guidedBtn').onclick=()=>{
-    clockIn(true).then(()=>intercom('New team member on the floor. Orientation is in progress.','opening'));
-  });
+  el('startBtn').onclick=()=>Room.go('card_new');el('guidedBtn').onclick=()=>Room.go('card_train');el('liftBtn').onclick=Room.open('lift',()=>Room.lift());el('camBtn').onclick=()=>{if(!Room.busy&&!Room.loom){Room.look('screen',.74);Room.glance()}};
+  el('clockBtn').onclick=()=>{const c=el('continueBtn');(c.style.display==='none'?el('startBtn'):c).click()};
   el('tutSkip')&&(el('tutSkip').onclick=()=>{ if(typeof tutorialSkip==='function')tutorialSkip(); });
   if(typeof refreshStartButtons==='function')refreshStartButtons();
-  el('restartBtn').onclick=el('winRestartBtn').onclick=()=>clockIn(!!game.startGuided);
+  el('restartBtn').onclick=el('winRestartBtn').onclick=()=>clockIn(!!game.startGuided,game.startFloor);
   el('resumeBtn').onclick=()=>{ setPaused(false); lockView(); };
   document.querySelectorAll('.closeBtn').forEach(b=>b.onclick=()=>{ closeOverlays(); if(game.state==='play'||game.state==='paused')lockView(); });
   // SAVE / CONTINUE / CHEATS wiring
-  el('continueBtn')&&(el('continueBtn').onclick=()=>{let id='RETAIL';try{id=JSON.parse(localStorage.getItem(SAVE_KEY)).game.biome}catch{}grabView();AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display='none';Load.run(id,()=>continueGame()).then(lockView)});
+  el('continueBtn').onclick=()=>{let id='RETAIL';try{id=JSON.parse(localStorage.getItem(SAVE_KEY)).game.biome}catch{}grabView();AudioEngine.init();AudioEngine.resume();Room.punch('card_cont',()=>{el('menuOverlay').style.display='none';Load.run(id,()=>continueGame()).then(lockView)})};
   el('cheatBtn').onclick=()=>Hub.open('cheat'); hubInit();
   el('pauseSave')&&(el('pauseSave').onclick=()=>{ if(typeof saveGame==='function')saveGame(); });
   if(typeof refreshContinueButton==='function')refreshContinueButton();
@@ -8610,10 +8509,9 @@ function boot(){
   // reacquires pointer lock, so opening from Pause and closing drops
   // straight back into gameplay.
   if(typeof settingsInit==='function')settingsInit();     // loads saved settings, applies FOV/volume, wires sliders
-  el('settingsBtn').onclick=()=>Hub.open('set');
+  el('settingsBtn').onclick=Room.open('breaker',()=>Hub.open('set'));
   el('pauseSettings').onclick=()=>Hub.open();
-  el('recordBtn')&&(el('recordBtn').onclick=()=>{ if(typeof renderServiceRecord==='function')renderServiceRecord();
-    el('recordOverlay').style.display='flex'; });
+  el('recordBtn').onclick=Room.open('file',()=>{renderServiceRecord();el('recordOverlay').style.display='flex'});
   // menu ambient hum on first interaction (audio needs a user gesture)
   el('menuOverlay').addEventListener('pointerdown',()=>{ AudioEngine.init(); AudioEngine.resume(); AudioEngine.humLevel&&AudioEngine.humLevel(0.03); },{once:true});
   el('lcClose').onclick=()=>closeLevelCard();

@@ -38,13 +38,14 @@ def split(n,t,cap=2600000):                              # big tables arrive as 
     out.append((f'{n}_{len(out)}',add(g))); return out
 NAME=dict(surfaces='scans',SURFACES='metal_maps',CUES='sounds',gatlingMaps='gatling_maps',gatlingData='gatling_mesh',libraryData='library')
 data=[p for n,t in data for p in split(NAME.get(n,n),t)]; assert len({n.lower() for n,_ in data})==len(data),'file names must differ by more than case'
-page='\n'.join(keep); i=page.index('<script>'); total=sum(len(t) for _,t in data)+len(three)
+desk=next(d for d in data if d[0]=='desk'); data.remove(desk); data=[(desk[0],desk[1]+'Room.paint();'),('three',three)]+data      # the menu wall comes first and is up while the rest arrives
+page='\n'.join(keep); i=page.index('<script>'); total=sum(len(t) for _,t in data)
 def out(path,single):
-    if single: head=''.join(f'<script>{t}</script>\n' for _,t in [('three',three)]+data)
+    if single: head=''.join(f'<script>{t}</script>\n' for _,t in data)
     else:
         os.makedirs(os.path.dirname(path)+'/data',exist_ok=True); head='<script>document.body.classList.add("loading");function stock(k){const b=document.getElementById("stock");if(k<0){b.textContent="A delivery did not arrive. Reload the page.";return}stock.n=(stock.n||0)+k;b.style.setProperty("--n",stock.n);b.firstChild.data="Stocking shelves "+Math.round(stock.n*100)+"%"}</script>\n'
         for f in glob.glob(os.path.dirname(path)+'/data/*.js'): os.remove(f)
-        for n,t in [('three',three)]+data:
+        for n,t in data:
             open(f'{os.path.dirname(path)}/data/{n}.js','w',encoding='utf-8').write(t); head+=f'<script src="data/{n}.js" onload="stock({len(t)/total:.4f})" onerror="stock(-1)"></script>\n'
     open(path,'w',encoding='utf-8').write((page[:i]+head+page[i:]).replace('@@THREE@@',''))
     print(path,round(os.path.getsize(path)/1e6,2),'MB')
