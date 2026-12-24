@@ -20,7 +20,7 @@ const PRY={side:0,k:[[[.04,-.05,-.06],[-.12,.42,-.90],[.45,-.6,.6]],[[.03,-.07,-
 const _Y=new THREE.Vector3(0,1,0),_U=new THREE.Vector3(1,0,1).normalize(),_L=new THREE.Matrix4().makeBasis(_Y,_U,new THREE.Vector3().crossVectors(_Y,_U)).invert(),_M=new THREE.Matrix4();
 function barPose([p,tip,elbow],out={p:V3(),q:new THREE.Quaternion()}){const y=V3(...tip).normalize(),u=V3(...elbow);u.addScaledVector(y,-u.dot(y)).normalize();_M.makeBasis(y,u,V3().crossVectors(y,u)).multiply(_L);out.q.setFromRotationMatrix(_M);out.p.set(...p);return out}
 const isBar=k=>k==='crowbar'||k==='goldcrow';
-function heldKey(){const s=SLOTS[player.slot];if(s==='crowbar')return inv.owned.goldcrow&&VM.models.goldcrow?'goldcrow':'crowbar';if(s==='gun'){const g=activeGun();return g==='rifle'?(game.rotary?'gatling':'rifle'):g==='shotgun'?'shotgun':null}
+function heldKey(){if(Grab.on)return null;const s=SLOTS[player.slot];if(s==='crowbar')return inv.owned.goldcrow&&VM.models.goldcrow?'goldcrow':'crowbar';if(s==='gun'){const g=activeGun();return g==='rifle'?(game.rotary?'gatling':'rifle'):g==='shotgun'?'shotgun':null}
   if(s==='leaper')return game.leaperInstalled||inv.counts.leaper>0?'leaper':null;return inv.counts[s]>0?s:null}
 const heldModel=k=>k==='gatling'?Gallery.carried?.g:VM.kit?.[k]||VM.models[k];
 function restOf(k,m){let r=Hold.rest.get(k);if(!r)Hold.rest.set(k,r={p:m.position.clone(),q:m.quaternion.clone()});return r}
@@ -58,9 +58,11 @@ function crowbarLands(){
   if(hit){const dx=hit.x-player.x,dz=hit.z-player.z,l=Math.hypot(dx,dz)||1,nx=hit.x+dx/l*.28,nz=hit.z+dz/l*.28;if(hit.type!=='manager'&&hit.type!=='faceless'&&!hit.dead&&!hit.blockedAt(nx,nz,.4)){hit.x=nx;hit.z=nz;hit.mesh.position.x=nx;hit.mesh.position.z=nz}
     const plastic=hit.rig?.o.plastic,at=V3(player.x+dx/l*Math.max(.5,l-.3),Math.min(eye.y-.18,(hit.type==='crawler'?.7:1.45)),player.z+dz/l*Math.max(.5,l-.3));chips(at,plastic?'dust':'blood',plastic?12:26);Mix.play(plastic?'pipe':'wet',plastic?.3:.42,plastic?.85:.8,{x:hit.x,z:hit.z});
     H.freeze=.075;punch(-1.4,1.1*side,1.9*side);shakeCam(gold?.5:.3);if(gold){sparkBurst(hit.x,hit.z);chips(at,'spark',10)}return}
+  const loose=strikeLoose(2.1,gold?26:15);if(loose){chips(loose.at,loose.flesh?'blood':'dust',loose.flesh?14:7);if(loose.p){Mix.play(loose.p.snd,.42,.95,{x:loose.at.x,z:loose.at.z});emitNoise(player.x,player.z,10,.4,'clank')}else Mix.play('wet',.34,.8);H.freeze=.045;punch(.5,-.7*side,-1*side);shakeCam(.2);return}
   const solid=(typeof nezerTapCheck==='function'&&nezerTapCheck())||(typeof crowbarStruckStructure==='function'&&crowbarStruckStructure())||(typeof realityGlassHit==='function'&&realityGlassHit());
   const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw),d=wallRayDist(player.x,player.z,fx,fz,1.9),low=player.pitch<-.62;
   if(solid||d<1.75||low){const q=low&&!(d<1.75)?Math.min(1.7,eye.y/Math.tan(-player.pitch)):Math.min(d,1.6)-.06,at=V3(player.x+fx*q,low&&!(d<1.75)?.03:clamp(eye.y+Math.tan(player.pitch)*q,.05,2.6),player.z+fz*q);
+    if(!low&&Phys.goods)spill(at,gold?9:6,V3(fx,0,fz),1);
     chips(at,'spark',9);chips(at,'dust',5);flashAt(at);if(!solid){Mix.play('pipe',.42,1.02+Math.random()*.16,{x:at.x,z:at.z});Mix.play('slam',.16,1.5,{x:at.x,z:at.z},.01)}emitNoise(player.x,player.z,10,.4,'clank');
     H.freeze=.05;if(H.swing)H.swing.back=1;punch(1.0,-1.2*side,-1.6*side);shakeCam(.24)}
 }
@@ -103,7 +105,7 @@ function artUpdateViewmodel(dt,moving,running){
     m.position.x+=P[0]+run[0]*R;m.position.y+=P[1]+run[1]*R-d*.46;m.position.z+=P[2]+run[2]*R+d*.10;
     m.rotateX(Q[0]+run[3]*R-d*(gun?.75:.5));m.rotateY(Q[1]+run[4]*R);m.rotateZ(Q[2]+run[5]*R+d*.25)}
   if(key!=='gatling')rotorFrame(dt);
-  leaperFrame(key,dt);lobFrame(dt);
+  leaperFrame(key,dt);lobFrame(dt);carryHands(dt);
 }
 function cue(t,at,fn){if(Hold.rt<at&&t>=at)fn()}
 // pump after each shot; barrels forward, two hulls out, two shells in, slam shut on R

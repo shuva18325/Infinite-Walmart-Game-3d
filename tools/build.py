@@ -13,7 +13,7 @@ for p in sorted(glob.glob(S+'assets/*.json')):           # packed models, people
     n=os.path.basename(p)[:-5]; data.append((n,f'const {n.upper()}='+read(p)+';'))
 data.append(('props','const PROPS={'+','.join(json.dumps(os.path.basename(p)[:-5])+':'+read(p) for p in sorted(glob.glob(S+'assets/props/*.json')))+'};'))
 fill=lambda t:re.sub(r'@@BLOB:([^@]+)@@',lambda m:read(S+'blobs/'+m.group(1)),t)
-three=fill('@@BLOB:three.min.js.txt@@')
+three=fill('@@BLOB:three.min.js.txt@@'); data.append(('cannon',fill('@@BLOB:cannon.min.js.txt@@')))
 src=src.replace('@@BLOB:three.min.js.txt@@','@@THREE@@')
 lines=fill(src).split('\n'); keep=[]
 for l in lines:                                          # embedded resource tables become their own scripts
@@ -21,6 +21,7 @@ for l in lines:                                          # embedded resource tab
     if m: data.append((m.group(1),l))
     else: keep.append(l)
 def split(n,t,cap=2600000):                              # big tables arrive as several small files, so the bar keeps moving
+    if n=='cannon': return [(n,t)]
     var,body=re.match(r'const (\w+)=(.*?);?\s*$',t,re.S).groups()
     try: v=json.loads(body)
     except ValueError: return [(n,t)]

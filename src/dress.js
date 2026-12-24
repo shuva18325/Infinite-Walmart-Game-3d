@@ -15,7 +15,7 @@ function stockLoad(k){
 const Set3={items:new Map()};
 function place(k,x,y,z,o={}){               // queue an instance; flushed into one draw per part and 22 m zone
   const d=PROPS[k].d,s=o.s||1,q=new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ')),m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(s,s,s)),id=k+'|'+Math.floor((x+44)/22)+'|'+Math.floor((z+32)/22);
-  if(!Set3.items.has(id))Set3.items.set(id,[]);Set3.items.get(id).push([m,o.tint]);
+  if(!Set3.items.has(id))Set3.items.set(id,[]);const meta=KIND[k]?{k,m,s,cl:place.cl,parts:[]}:null;Set3.items.get(id).push([m,o.tint,meta]);
   if(!o.rx&&!o.rz&&d[1]*s>.3)volStamp(x,z,d[0]*s,d[2]*s,y,y+d[1]*s,o.ry||0);
 }
 function placeFlush(){
@@ -23,7 +23,8 @@ function placeFlush(){
     for(const c of src.children){const im=geo(new THREE.InstancedMesh(c.geometry,c.material,list.length)),t=new THREE.Color(),sp=new THREE.Sphere(),bb=new THREE.Box3(),v=new THREE.Vector3();
       list.forEach(([m,h],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,t.setHex(h??0xffffff));bb.expandByPoint(v.setFromMatrixPosition(m))});im.castShadow=im.receiveShadow=true;
       // cull whole zones: share attributes, private bounds
-      const g2=new THREE.BufferGeometry();g2.index=c.geometry.index;g2.attributes=c.geometry.attributes;im.updateMatrixWorld();bb.getBoundingSphere(sp);sp.radius+=3;const inv=sp;g2.boundingSphere=inv;im.geometry=g2;world.add(im)}}
+      const g2=new THREE.BufferGeometry();g2.index=c.geometry.index;g2.attributes=c.geometry.attributes;list.forEach(([,,q],i)=>q?.parts.push([im,i]));im.updateMatrixWorld();bb.getBoundingSphere(sp);sp.radius+=3;const inv=sp;g2.boundingSphere=inv;im.geometry=g2;world.add(im)}
+    for(const [,,q] of list)if(q)looseAdd(q.k,q.m,q.s,q.parts,q.cl)}
   Set3.items.clear();
 }
 const isFree=(x,z,r=1)=>{const [cx,cz]=worldToCell(x,z);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const i=cx+a,j=cz+b;if(i<1||j<1||i>86||j>62||grid[gi(i,j)]!==G_WALK||nearRooms(i,j))return false}return true};
