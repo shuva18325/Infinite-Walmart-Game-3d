@@ -8837,6 +8837,9 @@ function restart(at){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;ga
   if(at)game.floor=LEVEL_META[at].minFloor||Math.max(2,FREIGHT.indexOf(at)+1);
   buildFloor(game.floor);
   placePlayerAtSpawn();
+  for(const e of enemies)if(dist2d(e.x,e.z,player.x,player.z)<16)for(let t=0;t<60;t++){   // nobody waits right on top of a new arrival
+    const cx=(2+Math.random()*(GRID_W-4))|0,cz=(2+Math.random()*(GRID_D-4))|0;if(cellBlocked(cx,cz))continue;const [x,z]=cellToWorld(cx,cz);
+    if(dist2d(x,z,player.x,player.z)>18){e.x=e.lastX=e.tx=x;e.z=e.lastZ=e.tz=z;e.mesh.position.set(x,e.mesh.position.y,z);break}}
   if(typeof refreshCheatHUD==='function')refreshCheatHUD();
   el('grade')&&(el('grade').style.display='block');   // cinematic color grade on
   showLevelCard(game.biome,7);
