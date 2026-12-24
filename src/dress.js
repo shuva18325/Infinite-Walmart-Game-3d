@@ -3,7 +3,8 @@
 // a real building: columns, pilasters, staff doors, posters, litter, broken tiles.
 function stockLoad(k){
   const d=PROPS[k];if(!d)throw new Error('no prop '+k);const g=stocks[k]=new THREE.Group();g.name=k;g.userData.dim=d.d;
-  g.userData.tex=[];const tex=s=>{const t=texNew(s,'image/avif',{flipY:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:4});surfTex['prop'+k+Object.keys(surfTex).length]=t;g.userData.tex.push(t);return t};
+  Object.defineProperty(g.userData,'tex',{value:[],enumerable:false});   // clones copy userData as JSON; textures must not go along
+  const tex=s=>{const t=texNew(s,'image/avif',{flipY:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:4});surfTex['prop'+k+Object.keys(surfTex).length]=t;g.userData.tex.push(t);return t};
   for(const p of d.p){const q=new THREE.BufferGeometry();
     q.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(fromB64(p.v,Int16Array),v=>v/32767*d.e),3));q.setAttribute('normal',new THREE.BufferAttribute(fromB64(p.n,Int8Array),3,true));
     q.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(fromB64(p.u,Int16Array),v=>v/4096),2));q.setIndex(new THREE.BufferAttribute(fromB64(p.i,p.w?Uint32Array:Uint16Array),1));

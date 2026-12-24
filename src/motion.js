@@ -69,7 +69,7 @@ function crowbarLands(){
 let strikeLight=null;
 function flashAt(at){if(!strikeLight){strikeLight=new THREE.PointLight(0xffb45c,0,5,2);scene.add(strikeLight)}strikeLight.position.copy(at);strikeLight.intensity=1.6;clearTimeout(flashAt.t);flashAt.t=setTimeout(()=>strikeLight.intensity=0,70)}
 // bits thrown off whatever was hit, using the bullet-spark pool
-function chips(at,kind,n){const f=flightKit(),fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);for(let i=0;i<n;i++){const s=kind==='spark',o=flightBit(f,f.ball,kind==='blood'?f.blood:s?(i%3?f.ember:f.flare):f.dust,at,(s?.16:.35)+Math.random()*.3,2),a=2.1+Math.random()*(s?3.4:1.7);
+function chips(at,kind,n){const f=flightKit(),fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);for(let i=0;i<n;i++){const s=kind==='spark',o=flightBit(f,f.ball,kind==='blood'?f.blood:s?(i%3?f.ember:f.flare):kind==='glass'?f.glass:f.dust,at,(s?.16:.35)+Math.random()*.3,2),a=2.1+Math.random()*(s?3.4:1.7);
   o.v=V3(fx*.8+(Math.random()-.5)*2,.35+Math.random()*1.1,fz*.8+(Math.random()-.5)*2).multiplyScalar(a);const q=s?.005:kind==='blood'?.0035+Math.random()**3*.014:.004+Math.random()**2*.012;o.scale.set(q,q*(s?3:1.3),q)}}
 function dropHull(n=1){const f=flightKit(),g=VM.models.shotgun;g.updateWorldMatrix(true,false);for(let i=0;i<n;i++){const o=flightBit(f,f.tube,f.hull,g.localToWorld(V3(i?-.02:.02,.07,-.05)),1.6,3);o.v=V3(-Math.cos(player.yaw)*(1.1+i*.5)-Math.sin(player.yaw)*.6,1.9+Math.random()*.5,Math.sin(player.yaw)*(1.1+i*.5)-Math.cos(player.yaw)*.6);o.scale.set(.95,1.25,.95)}}
 // throwing: a real bottle in a real arc

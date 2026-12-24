@@ -146,9 +146,6 @@
   body.mobile #menuOverlay .hazardBar{height:7px;margin-bottom:10px;}
   body.mobile #menuOverlay .fileCard>p{font-size:0.82em;margin:6px 0;}
   body.mobile #menuOverlay{justify-content:flex-start;padding-top:8px;overflow-y:auto;}
-  body.mobile #invOverlay .panel,body.mobile #invOverlay #invLayout{min-width:0!important;}
-  body.mobile #invGrid{grid-template-columns:repeat(5,1fr);}
-  body.mobile .invItem,body.mobile .invSlot{min-height:52px;}
   body.mobile #prompt{font-size:1.05em;padding:10px 20px;}
   /* HUD */
   #hud{position:fixed;inset:0;pointer-events:none;z-index:10;}
@@ -349,31 +346,8 @@
   .ebThumb{width:34px;height:24px;border-radius:4px;border:1px solid #34404c;flex:none;}
   .ebMeta{font-size:0.58em;color:#8fa3b8;letter-spacing:0.06em;line-height:1.5;}
   /* inventory */
-  #invOverlay .panel{min-width:640px;max-width:760px;}
-  #invLayout{display:grid;grid-template-columns:1fr 220px;gap:16px;margin-top:10px;}
-  #invGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-height:44vh;overflow-y:auto;
-    padding:4px;background:#080b0f;border:1px solid #1c2530;border-radius:8px;}
-  .invItem{position:relative;background:linear-gradient(155deg,#121a23,#0d131a);border:1px solid #263242;
-    border-radius:7px;height:52px;display:flex;align-items:center;justify-content:center;cursor:grab;
-    transition:border-color .12s,transform .12s;}
-  .invItem:hover{border-color:#ffd76a;transform:translateY(-1px);}
-  .invItem:active{cursor:grabbing;}
   .invCnt{position:absolute;bottom:2px;right:5px;font-size:0.62em;color:#cfe0ee;font-variant-numeric:tabular-nums;}
-  #invPreview{background:#080b0f;border:1px solid #1c2530;border-radius:8px;padding:14px;text-align:center;}
-  #invPrevIcon{margin:6px 0;} #invPrevName{color:#ffe9b0;font-size:0.95em;letter-spacing:0.06em;}
-  #invPrevDesc{color:#8fa3b8;font-size:0.74em;line-height:1.5;margin-top:8px;min-height:64px;text-align:left;}
-  #invPrevCount{color:#5d7088;font-size:0.68em;letter-spacing:0.12em;margin-top:8px;}
-  #invCraftRow{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;
-    padding-top:12px;border-top:1px solid #1c2530;}
-  .invSlot{width:54px;height:54px;border:1px dashed #34404c;border-radius:8px;background:#0a0e13;
-    display:flex;align-items:center;justify-content:center;transition:border-color .12s;}
-  .invSlot.filled{border-style:solid;border-color:#5d7088;}
-  .invSlot:hover{border-color:#ffd76a;}
   .slotHint{color:#34404c;font-size:1.3em;}
-  #invAssemble{margin-top:0;padding:11px 20px;font-size:0.88em;}
-  #invAssemble:disabled{opacity:0.35;cursor:not-allowed;}
-  #invAssemble:disabled:hover{background:#1a2430;color:#ffd76a;}
-  #invDragGhost{position:fixed;z-index:99;pointer-events:none;display:none;filter:drop-shadow(0 3px 8px #000);}
   ::-webkit-scrollbar{width:8px;} ::-webkit-scrollbar-thumb{background:#2c3540;border-radius:4px;}
 .scanlines{display:none}
 #grade{background:radial-gradient(ellipse at 50% 44%,transparent 36%,rgba(2,9,14,.14) 68%,rgba(1,5,9,.68) 110%),linear-gradient(#08191e0b,#13202313);mix-blend-mode:normal}
@@ -400,6 +374,8 @@
 #lcName{font-size:18px}#lcIntro{font-size:13px;line-height:1.4}
 #lcWarn{font-size:10px}
 #hud #crosshair{font-size:15px;color:#fff;filter:drop-shadow(0 0 2px black)}
+@font-face{font-family:Marker;src:url(data:font/woff2;base64,@@BLOB:font_marker.txt@@) format("woff2")}
+@font-face{font-family:Scrawl;src:url(data:font/woff2;base64,@@BLOB:font_scrawl.txt@@) format("woff2")}
 @font-face{font-family:Poster;src:url(data:font/ttf;base64,@@BLOB:b001_L413.txt@@) format("truetype");font-display:swap}
 #menuOverlay,body.mobile #menuOverlay{isolation:isolate;animation:none;background:#051117;align-items:flex-start;justify-content:center;overflow:auto;padding:0;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;--pad:clamp(24px,6.7vw,132px);--edge:clamp(16px,5vh,60px)}
 #menuOverlay::after,#menuOverlay::before{display:none}
@@ -419,6 +395,22 @@
 #settingsOverlay button:focus-visible,#settingsOverlay select:focus-visible,#gear:focus-visible{outline:2px solid #ffd06c;outline-offset:1px}
 #gear{position:fixed;top:14px;right:22px;z-index:60;display:flex;align-items:center;gap:7px;height:40px;padding:0 10px;cursor:pointer;background:#061014c9;border:1px solid #adccd966;border-radius:3px;color:#f2f5f2}#gear svg{width:21px;height:21px}#gear i{font:700 13px Arial;color:#c3d3d6}#gear:hover{border-color:#ffd16a;color:#ffd16a}
 body.mobile #gear,body.loading #gear,body:has(.overlay[style*="flex"]:not(#pauseOverlay)) #gear{display:none}
+/* ===== TABLETOP: basket and workbench ===== */
+#tablePad{position:fixed;inset:0;z-index:21;display:none;touch-action:none;background:radial-gradient(ellipse 75% 80% at 42% 48%,transparent 45%,#0409109e)}
+#tableTags{position:fixed;inset:0;z-index:22;pointer-events:none;overflow:hidden}#tableTags span{position:absolute;left:0;top:0;font:700 13px Arial;color:#fff;background:#0a1318d9;border-radius:3px;padding:2px 6px;white-space:nowrap}#tableTags .name{background:#ffd06c;color:#13202a;padding:4px 9px}
+body:has(.tabletop[style*="flex"]) #hud,body:has(.tabletop[style*="flex"]) #mobileControls,body:has(.tabletop[style*="flex"]) #tutBanner,body:has(.tabletop[style*="flex"]) #levelCard{display:none!important}
+.overlay.tabletop{background:none;backdrop-filter:none;animation:none;z-index:23;pointer-events:none;align-items:flex-end;justify-content:stretch}
+.tableSide{pointer-events:auto;box-sizing:border-box;width:min(330px,36vw);height:100%;padding:22px 24px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(90deg,#0b151be8,#081016f5);border-left:1px solid #374b56;color:#e6eff0;font:15px/1.45 Arial;overflow:auto;text-align:left}
+.tableSide header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.tableSide h2{font:32px/1.05 Poster,Impact,sans-serif;letter-spacing:.01em;color:#ffe6aa;margin:0;text-wrap:balance}.tableSide p{margin:0;color:#b9cace;text-wrap:pretty}
+.tableSide button{font:700 14px Arial;cursor:pointer;color:#e6eff0;background:#142026;border:1px solid #47636a;border-radius:3px;min-height:40px;padding:0 14px}.tableSide button:hover:enabled{border-color:#ffd06c;color:#ffd06c}.tableSide button:disabled{color:#8a9da2;border-color:#2f454d;cursor:default}.tableSide button:focus-visible{outline:2px solid #ffd06c;outline-offset:1px}
+.tableSide .closeBtn{background:none;border-color:#47636a;flex:none}#packActions{display:flex;flex-wrap:wrap;gap:8px}.tableSide .main,#assemble:enabled{background:#ffd06c;color:#13202a;border-color:#ffd06c}.tableSide .main:hover:enabled,#assemble:hover:enabled{background:#ffe2a0;color:#13202a}
+.sideFoot{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding-top:10px}#packNote{min-height:18px;color:#ffd06c;font-size:13px}
+#packRoom span{display:block;font-size:13px;color:#a9bdc2;margin-top:6px}#packBar{height:9px;border-radius:2px;background:linear-gradient(90deg,#7fd1b0 0 0) 0/calc(var(--n)*100%) 100% no-repeat,#1c2c34}#packBar.full{background-image:linear-gradient(90deg,#ff7d5c 0 0)}
+#belt{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#belt button{position:relative;padding:0;min-height:0;aspect-ratio:1;display:grid;place-items:center}#belt img{width:82%;height:82%}#belt small{position:absolute;left:4px;top:2px;font-size:10px;color:#a9bdc2}#belt .on{border-color:#ffd06c;background:#2b2415}
+#needs{display:grid;gap:1px}#needs div{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #243843}#needs b{margin-left:auto;font-variant-numeric:tabular-nums}#needs .enough b{color:#7fd1b0}#needs .short b,#needs .short span{color:#ff9d80}
+#craftTier{font-size:13px;color:#a9bdc2}#assemble{min-height:50px!important;font-size:16px!important}
+@media(max-aspect-ratio:102/100){.overlay.tabletop{align-items:stretch;justify-content:flex-end}.tableSide{width:100%;height:auto;max-height:46vh;padding:14px 16px;gap:9px;border-left:0;border-top:1px solid #374b56;background:#0a141af5}.tableSide h2{font-size:25px}.sideFoot{gap:8px;padding-top:2px}#belt button{aspect-ratio:auto;height:46px}#belt img{width:34px;height:34px}#packNote{min-height:0}#tablePad{background:radial-gradient(ellipse 90% 60% at 50% 30%,transparent 50%,#0409109e)}}
+@media(max-height:430px) and (min-aspect-ratio:102/100){.tableSide{padding:11px 14px;gap:7px;font-size:13px}.tableSide h2{font-size:22px}#belt button{aspect-ratio:auto;height:38px}#belt img{width:30px;height:30px}.sideFoot{gap:7px;padding-top:0}#needs div{padding:4px 0}#assemble{min-height:42px!important}}
 #setGfx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}#setGfx button{cursor:pointer;background:#142026;border:1px solid #47636a;border-radius:2px;padding:9px 6px;color:#d4e4df;font:700 13px Arial}#setGfx button.active,#setGfx button:hover{background:#ffd06c;color:#1a1d1c;border-color:#ffd06c}
 @keyframes tubes{0%,41%,43.2%,71%,72.4%,73.1%,100%{filter:none}41.6%{filter:brightness(.62)}42.4%{filter:brightness(.9)}71.6%{filter:brightness(.5)}72.8%{filter:brightness(.7)}}
 #deathOverlay{background:linear-gradient(90deg,#000c,#0005 55%,#0002),#050607 var(--art-death) 70% 40%/cover}
@@ -480,61 +472,19 @@ summary{cursor:pointer;color:#f3c675}.padinfo{color:#c1d0d6;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.rec b,.sceneBg{animation:none;transition:none}}
 #menuOverlay,body.mobile #menuOverlay{overflow:hidden}
-#bench{font:14px Arial,sans-serif;color:#f0f3ed;display:grid;width:min(920px,94vw);height:min(658px,91vh);grid-template-columns:32% 68%;grid-template-rows:auto minmax(0,1fr);background:#0c171d;border:1px solid #37454c;box-shadow:0 24px 120px #01050aa6;border-radius:6px;overflow:hidden;text-align:left}
-#bench *{box-sizing:border-box}
-#bench header{display:flex;align-items:center;gap:25px;padding:18px 26px;grid-column:1/-1;border-bottom:1px solid #30424c}
-#bench .strap{font-size:9px;gap:6px}#bench .strap span{width:20px;height:7px}#bench h2{font:32px/1 Poster;text-transform:uppercase;margin:8px 0 0;letter-spacing:.02em;color:#f8f3e7}
-#bench button{font-family:inherit;background:transparent;color:inherit;border:none;cursor:pointer;text-align:left}
-#craftTier{font:12px monospace;margin-left:auto;color:#b5c9d4}
-#bench header button{border:1px solid #455157;border-radius:3px;padding:9px 13px;font-size:14px}
-#bench #craftList{overflow-y:auto;max-height:none;background:#081218;border-right:1px solid #303f49;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#364957 transparent}
-#bench .component{border-bottom:1px solid #1a2a32;display:flex;align-items:center;gap:18px;font-size:14px;font-weight:bold;width:100%;padding:14px 20px;color:#d3dee1}#bench svg{flex:none}
-#bench .component small{display:block;font:11px Arial;color:#92a7b3;margin-top:5px}
-#bench .ready small,#bench .enough{color:#8ce2b8}#bench .short{color:#efa68a}
-#bench .component:hover,#bench header button:hover{background:#192831}
-#bench .chosen{background:#242a26;color:#ffd175;box-shadow:inset 3px 0 #ffcd68}
-#bench article{padding:20px 26px;display:flex;flex-direction:column;min-height:0;overflow:auto;gap:14px;scrollbar-width:thin}
-.inspection{position:relative;flex:auto;min-height:150px;max-height:44%;background:repeating-linear-gradient(#90adbd0a 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#90adbd0a 0 1px,transparent 1px 24px),radial-gradient(ellipse,#344b53,#14242b 67%);border:1px solid #354a54}
-#benchCanvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
-#bench .inspection span,#bench .inspection small,.barCap{position:absolute;top:14px;left:14px;font:10px monospace;color:#b0c7d1;letter-spacing:.1em;pointer-events:none}
-#bench .inspection small{top:auto;left:auto;bottom:10px;right:14px}
-#benchDesc h3{font:bold 22px/1.1 Arial;color:#f8f4eb;margin:0 0 6px}
-#benchDesc p{font:14px/1.4 Arial;color:#b5c6cf;margin:0 0 14px}
-#bench .barCap{position:static;color:#d3bc89}
-#needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 13px;margin-top:6px}
-#needs>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #283943;font-size:13px}
-#needs b{margin-left:auto;white-space:nowrap;font:12px monospace}
-#bench #assemble{padding:13px 16px;font:bold 16px Arial;text-align:center;background:#ffcb63;color:#0c161a;border-radius:3px;margin-top:auto}
-#bench #assemble:disabled{background:#25353e;color:#b8c9d3;cursor:default}
-#bench #assemble.assembling{background:linear-gradient(90deg,#ffe2a0 50%,#c8ae75 50%);background-size:200% 100%;animation:weld 1.06s linear;color:#10181c}
 @keyframes weld{from{background-position:100%}to{background-position:0}}
 @media(max-width:650px){
  body.mobile #menuOverlay .front h1{font-size:min(16vw,12vh);margin:18px 0 35px}
  body.mobile #menuOverlay .sceneBg,.sceneBg{background-position:70% 50%}
- #bench{width:98vw;height:94vh;grid-template-columns:34% 66%}
- #bench header{padding:13px;gap:10px}#bench header h2{font-size:23px}#craftTier{font-size:10px;text-align:right}
- #bench .component{padding:12px 9px;gap:6px;font-size:12px;display:block}#bench .component svg{display:block;margin-bottom:6px}
- #bench article{padding:12px;gap:13px}.inspection{max-height:34%;min-height:123px}#bench .inspection span{top:7px;left:7px;font-size:9px}
- #benchDesc p,#bench #assemble{font-size:13px}#benchDesc h3{font-size:18px}
- #needs{grid-template-columns:1fr}#needs>div{font-size:12px}
 }
 @media(max-height:550px){
  body.mobile #menuOverlay .front h1{font-size:min(12vh,10vw);margin:6px 0 13px}
- #bench{height:98vh;width:98vw}#bench header{padding:7px 15px}#bench .strap{display:none}#bench h2{font-size:21px;margin:0}
- #bench article{padding:9px 13px;gap:6px;display:grid;grid-template-columns:40% 58%;grid-template-rows:minmax(0,1fr) auto}
- #benchDesc{overflow:auto;padding:6px}#bench .inspection{max-height:none;min-height:0}#needs{display:block}#needs>div{padding:4px 0}#bench #assemble{grid-column:1/-1;padding:9px}
- #bench .component{padding:9px 12px;gap:10px;display:flex;font-size:12px}#benchDesc h3{font-size:17px}#benchDesc p{font-size:12px}
 }
 .panel,body.mobile .panel{box-sizing:border-box;border-radius:5px;background:linear-gradient(145deg,#12232b,#080f15 78%);border-color:#374b56;border-top:2px solid #e9b453;color:#dbe6e9;font-family:Arial,sans-serif}
 .panel h2{font:30px/1.15 Poster;text-transform:uppercase;letter-spacing:.025em;color:#ffe6aa}
 .panel .btn{border-radius:3px;background:#172932;font:bold 14px Arial;color:#ffe4ac;border:1px solid #44575f;padding:11px 18px;letter-spacing:.02em;cursor:pointer}
 .panel .btn:hover{background:#ffca5e;color:#13242d}
 #pauseOverlay .panel{max-width:min(650px,93vw);text-align:center}
-#invOverlay .panel{width:min(880px,94vw);max-width:none;min-width:0}
-#invGrid .invItem{border-radius:3px;background:#0c171e;border-color:#2c424d}
-#invGrid .invItem:hover{border-color:#ffca60}
-#bench .component>span{display:block}
-#bench #craftList .component>svg{margin-right:3px}
 body.mobile #mHint{display:none}
 body.mobile #mRail,body.mobile #mLower{display:flex;gap:5px;position:absolute;right:12px;top:10px}
 body.mobile #mLower{bottom:10px;top:auto;left:50%;right:auto;transform:translateX(-50%)}
@@ -588,8 +538,6 @@ body.mobile #hud #compass{top:38px}
  body.mobile #hud #objLog{left:10px;top:123px;max-width:42vw}
  body.mobile #levelCard{top:120px;width:42vw}
  body.mobile #levelCard #lcIntro{font-size:11px}
- body.mobile #invLayout{grid-template-columns:1fr}
- body.mobile #invGrid{max-height:29vh}
  body.mobile #elevGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.mobile #mLower{gap:4px}
  body.mobile #mLower .mBtn{padding:0 9px}
@@ -603,7 +551,6 @@ body.mobile #hud #compass{top:38px}
  #menuOverlay .front h1,body.mobile #menuOverlay .front h1{font-size:10.7vh;margin:6px 0 9px}
  #menuOverlay .playNow{height:8.5vh}#menuOverlay .front{top:2vh}
 }
-#invCraftRow{flex-wrap:wrap}body.mobile .invSlot{width:45px;min-height:45px}
 #menuOverlay .front h1{animation:none}
 #levelCard .lc{box-sizing:border-box;padding-right:37px}
 @media(max-width:385px){body.mobile #mobileControls #mUse{right:99px;width:50px;height:50px}body.mobile #mobileControls #mDpad{transform:scale(.65)}}
@@ -612,50 +559,7 @@ body.mobile #hud #compass{top:38px}
 .mark2,#menuOverlay .strap .mark2,#pack header svg{width:32px;height:32px;color:#ffc456;flex:none}
 #menuOverlay .strap,.strap{display:flex;align-items:center;gap:10px}
 #menuOverlay h1 em{position:relative}#menuOverlay h1 em:before{content:'';position:absolute;left:0;right:0;top:17%;bottom:4%;background:repeating-linear-gradient(177deg,#17181822 0 1px,transparent 1px 7px);pointer-events:none}
-#pack,#invOverlay .panel#pack{min-width:0;width:min(1080px,95vw);max-width:none;padding:clamp(13px,2.1vw,28px);color:#f3efe1;background:linear-gradient(125deg,#1e2c2dda,#111d20fa 65%),repeating-linear-gradient(125deg,#36403c 0 1px,#19221f 1px 4px);border:1px solid #465955;border-top:4px solid #d9ac59;border-radius:5px;box-shadow:0 20px 80px #000a;max-height:95dvh;overflow:auto;font-family:Arial,sans-serif}
-#invOverlay{background:radial-gradient(ellipse,#0711138a,#02090deb);backdrop-filter:blur(6px)}
-#pack header,.packBottom,#packTabs,#invCraftRow,#invSlots,.benchLine,.shelfTag,#belt,#packActions{display:flex;align-items:center;gap:10px;justify-content:space-between}
-#pack header{padding-bottom:15px;border-bottom:1px dashed #68776c75}
-#pack .strap{font:400 clamp(25px,3.7vh,43px)/1 Poster,Impact,sans-serif;letter-spacing:.025em;color:#fff6da}
-#packVitals,.benchLine,.packBottom>span,.shelfTag{font:bold 11px/1.25 monospace;color:#acc0b9;letter-spacing:.12em}
-#packVitals b{color:#8ee8b9}
-#pack .btn,#pack button{font:600 13px Arial,sans-serif;letter-spacing:.01em;cursor:pointer;color:#eff2e8;border:1px solid #63746f77;border-radius:3px;background:#273536;box-shadow:none;margin:0;text-transform:none}
-#pack .btn{padding:10px 16px}
-#pack .btn:enabled:hover,#pack button:focus-visible{background:#f7ca68;color:#111b1b}
-#pack button:disabled{opacity:.48;cursor:default}
-#pack #invLayout{grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);gap:20px;margin:17px 0;min-width:0}
-#pack .storage{min-width:0}
-#packTabs{gap:0;margin:0 0 10px;justify-content:flex-start;background:#0f191b98;border-bottom:1px solid #a6afa538}
-#packTabs button{padding:11px 4px;flex:1;font-size:13px;border:none;background:none;color:#a8b7b5}
-#packTabs button.current,#packTabs button:hover{color:#fbd07e;box-shadow:inset 0 -2px #f6c765;background:#eeb74b12}
-#pack #invGrid{padding:0;grid-template-columns:repeat(5,minmax(0,1fr));border:none;border-radius:0;background:transparent;gap:6px;max-height:clamp(210px,34vh,324px);scrollbar-color:#9aa897 #132023;scrollbar-width:thin}
-#pack #invGrid .invItem,.stowEmpty{position:relative;height:clamp(64px,10.6vh,103px);border-radius:2px;padding:0 0 15px;overflow:hidden;box-sizing:border-box;border:1px solid #a2b9b12e;background:radial-gradient(ellipse at 55% 38%,#46545455,#0a1316ba);cursor:grab}
-#pack #invGrid .invItem:before{content:'';position:absolute;left:5px;top:5px;width:11px;height:3px;background:var(--type)}
-#pack #invGrid .invItem.chosen,#pack #invGrid .invItem:hover{border-color:#efbd5d;background:radial-gradient(ellipse,#8c73364d,#5a422348);box-shadow:inset 0 0 0 1px #e7b256}
-#pack .stowEmpty{cursor:default;opacity:.6;background:repeating-linear-gradient(135deg,#0a101452 0 3px,#0a101481 3px 5px)}
-.stowEmpty:before{content:'+';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#869f9566}
 .kitIcon{pointer-events:none;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 3px #0007)}
-#pack .invItem .kitIcon{height:96%;width:90%;margin:0 auto}
-#pack .invItem small{position:absolute;left:5px;right:5px;bottom:5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:600 11px Arial,sans-serif;text-align:left;color:#d9e1de}
-#pack .invCnt{top:5px;right:6px;bottom:auto;color:#ffdda0;font:bold 11px monospace;text-shadow:0 1px 3px black}
-.emptyPack{grid-column:1/-1;display:grid;place-items:center;min-height:200px;color:#819d97}
-.benchLine{margin:17px 0 8px;color:#f5c977}.benchLine span{font:12px Arial;color:#90a29e;letter-spacing:0}
-#pack #invCraftRow{margin:0;padding:8px;background:#09111480;flex-wrap:wrap;gap:6px}
-#pack #invSlots{gap:6px}#pack .invSlot{width:clamp(40px,5vw,60px);height:46px;background:#1b282a;border:1px dashed #526961;font-size:18px;display:grid;place-items:center;padding:0;color:#869791}
-#pack .invSlot.filled{border:1px solid #ac9b71}
-#pack #invPreview{padding:16px 18px 18px;border-radius:2px;background:#0e191c;border:1px solid #5a746d66;display:flex;flex-direction:column;text-align:left;min-width:0}
-#pack .shelfTag{font-size:10px;letter-spacing:.06em;gap:4px}
-#pack #invPrevCount{color:#f5c169;font:inherit;margin:0}
-#invPrevIcon{background:radial-gradient(ellipse at center,#4b646776,#19282912 80%),linear-gradient(#91b4bf0c 1px,transparent 1px),linear-gradient(90deg,#91b4bf0c 1px,transparent 1px);background-size:auto,22px 22px,22px 22px;flex:1;display:grid;place-items:center;min-height:152px;position:relative;border-bottom:1px solid #55736d55}
-#invPrevIcon #benchCanvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
-#pack #invPrevName{font:400 clamp(21px,3.2vh,32px)/1.15 Poster,sans-serif;letter-spacing:.018em;color:#f7f3e6;margin-top:8px}
-#pack #invPrevDesc{font:14px/1.46 Arial,sans-serif;color:#b1c3c5;min-height:58px;overflow:auto;max-height:120px}
-#packActions{justify-content:flex-start;margin-top:14px}
-#pack #packActions button:first-child,#pack #invAssemble:not(:disabled){background:#f6c664;color:#1a221e}
-.packBottom{border-top:1px dashed #59695f;margin-top:13px;padding-top:12px}
-#pack #belt{flex:1;justify-content:center;gap:5px}#pack #belt button{padding:0;width:min(7vw,72px);height:45px;position:relative;background:#0f181ad1}
-#pack #belt button.on{border-color:#e5b761}
-#pack #belt small{position:absolute;left:5px;top:4px;color:#f2cc87;font:11px monospace}
 #noteOverlay .panel,#journalOverlay .recipe{background:repeating-linear-gradient(0deg,#2d201308 0 1px,transparent 1px 4px),linear-gradient(94deg,#b8a580,#e6d5ae 8%,#ece1c6 52%,#d7c49f);color:#212524;border:0;border-radius:1px}
 #noteOverlay .panel{max-width:min(510px,92vw);min-width:0;width:90%;padding:clamp(20px,4vw,45px);box-shadow:0 22px 90px black,0 0 70px #58381136 inset;transform:rotate(-1.3deg)}
 .memoHead{display:flex;gap:9px;align-items:center;border-bottom:3px solid #3a382d;padding-bottom:10px;font:bold 12px monospace;letter-spacing:.06em}
@@ -676,18 +580,7 @@ body.mobile #hud #compass{top:38px}
 #elevGrid .ebtn.locked{opacity:.7}
 #elevGrid .ebName{font:bold 14px Arial,sans-serif}#elevGrid .ebLv{font:23px Poster,sans-serif;color:var(--ebc,#f1c578)}
 @media(max-width:740px){
- #pack #invLayout{grid-template-columns:1fr;gap:12px;margin:10px 0}
- #packVitals,.packBottom>span,.benchLine span{display:none}
- #pack header{padding-bottom:9px}#pack #invGrid{max-height:209px;gap:4px}
- #pack #invGrid .invItem,.stowEmpty{height:65px}
- #pack .invItem small{font-size:9px}
- #pack .btn{font-size:12px;padding:9px}#pack #invPreview{padding:12px}
- #pack #invGrid .invCnt{font-size:10px}
- #pack #invPrevIcon{min-height:127px}#pack #invPrevDesc{min-height:0;max-height:78px;font-size:13px}
- #pack #belt button{width:12vw}#belt .kitIcon{width:30px}
- #pack .packBottom{flex-wrap:wrap}
  #elevGrid,#journalList{grid-template-columns:1fr}
- #pack .benchLine{margin:10px 0}
  .elevActions{flex-wrap:wrap}
 }
 
@@ -768,7 +661,7 @@ body.mobile #hud #compass{top:38px}
       <div><b>T</b> skip tutorial</div>
     <div><b>X</b> wrench / crowbar or rifle / Gatling</div></div>
  <p class="padinfo">On mobile, hold the direction pad to move and drag the right side to look around. Use the tool wheel to equip gear. Hold ATTACK for automatic fire.</p>
- <details><summary>Credits and sources</summary><div class="creditBlock"><p>Physics: cannon-es, MIT licence, copyright 2015 cannon.js authors.</p><p>Light Gatling Gun by thanoidiscominggaming. The original FBX was converted for the web, its textures were remapped and its moving parts were animated for this game. The Metro platform was built using Elbolillo’s design and incorporates their image as a platform poster. Both works are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+ <details><summary>Credits and sources</summary><div class="creditBlock"><p>Physics: cannon-es, MIT licence, copyright 2015 cannon.js authors.</p><p>Handwriting: Permanent Marker (Apache 2.0) and Reenie Beanie (SIL OFL 1.1, Typeco).</p><p>Light Gatling Gun by thanoidiscominggaming. The original FBX was converted for the web, its textures were remapped and its moving parts were animated for this game. The Metro platform was built using Elbolillo’s design and incorporates their image as a platform poster. Both works are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
 <a href="https://sketchfab.com/3d-models/light-gatling-gun-cbc5138a1c464cb5ba8f2ef13aba5127" target="_blank" rel="noopener">Light Gatling Gun · thanoidiscominggaming</a>
 <a href="https://sketchfab.com/3d-models/metro-b2017b6b23844e79a72b473b516a577e" target="_blank" rel="noopener">Metro · Elbolillo</a>
 <div style="display:flex;gap:6px;margin:8px 0"><img width="43%" alt="Light Gatling Gun by thanoidiscominggaming on Sketchfab" src="data:image/jpeg;base64,@@BLOB:b003_L763.txt@@"><img width="48%" alt="Metro, Sketchfab reference and station poster" src="data:image/jpeg;base64,@@BLOB:b004_L763.txt@@"></div><p>People and motion capture: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox Avatar Library</a>, Copyright (c) 2020 Microsoft. Posed, retextured and reworked for this game. First-person hands: generic hand from <a href="https://github.com/immersive-web/webxr-input-profiles" target="_blank" rel="noopener">WebXR Input Profiles</a>, Copyright (c) 2019 Amazon. Both under the MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><p>Scanned surfaces, plants, tools and furniture: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0.</p><p>Stock geometry, material maps and Shanghai Bund / Shanghai Riverside panoramas from <a href="https://polyhaven.com/">Poly Haven</a> (CC0). Shopping cart from Grab3D (CC0). Crowbar from the project owner's uploaded USDZ. Geometry and textures converted for the browser.</p><p>Lee Perry-Smith head scan by Infinite-Realities, via <a href="https://threejs.org/examples/models/gltf/LeePerrySmith/">Three.js</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Mesh and textures resized.</p><p>Freesound · CC0 recordings. Edited and mixed for the game.</p><a href="https://freesound.org/people/T.I.B/sounds/788698/" target="_blank">Lift bell</a> <a href="https://freesound.org/people/Sonicorchestra/sounds/434885/" target="_blank">Trolley</a> <a href="https://freesound.org/people/DeqstersLab/sounds/774238/" target="_blank">Station footsteps</a> <a href="https://freesound.org/people/kkenny101/sounds/851476/" target="_blank">Roof rain</a><a href="https://freesound.org/people/launemax/sounds/250516/" target="_blank" rel="noopener">metro · launemax</a> <a href="https://freesound.org/people/viorelilisoi/sounds/176068/" target="_blank" rel="noopener">brake · viorelilisoi</a> <a href="https://freesound.org/people/rocketchicken/sounds/421858/" target="_blank" rel="noopener">amb · rocketchicken</a> <a href="https://freesound.org/people/Rvgerxini/sounds/474312/" target="_blank" rel="noopener">buzz · Rvgerxini</a> <a href="https://freesound.org/people/cocaine/sounds/611424/" target="_blank" rel="noopener">rain · cocaine</a> <a href="https://freesound.org/people/NickTayloe/sounds/813328/" target="_blank" rel="noopener">fire · NickTayloe</a> <a href="https://freesound.org/people/DiscoverSound/sounds/367176/" target="_blank" rel="noopener">motor · DiscoverSound</a> <a href="https://freesound.org/people/kyles/sounds/453553/" target="_blank" rel="noopener">roll · kyles</a> <a href="https://freesound.org/people/TRP/sounds/574100/" target="_blank" rel="noopener">switch · TRP</a> <a href="https://freesound.org/people/LordFluffeh/sounds/812185/" target="_blank" rel="noopener">thunder · LordFluffeh</a> <a href="https://freesound.org/people/BlondPanda/sounds/778085/" target="_blank" rel="noopener">rustle · BlondPanda</a> <a href="https://freesound.org/people/qubodup/sounds/816018/" target="_blank" rel="noopener">tile · qubodup</a> <a href="https://freesound.org/people/IENBA/sounds/834027/" target="_blank" rel="noopener">sole · IENBA</a> <a href="https://freesound.org/people/launemax/sounds/249911/" target="_blank" rel="noopener">wet · launemax</a> <a href="https://freesound.org/people/qyxs/sounds/273647/" target="_blank" rel="noopener">glass · qyxs</a> <a href="https://freesound.org/people/Lunardrive/sounds/48980/" target="_blank" rel="noopener">door · Lunardrive</a> <a href="https://freesound.org/people/magnuswaker/sounds/614063/" target="_blank" rel="noopener">slam · magnuswaker</a> <a href="https://freesound.org/people/Anthousai/sounds/406556/" target="_blank" rel="noopener">pipe · Anthousai</a> <a href="https://freesound.org/people/tonsil5/sounds/555416/" target="_blank" rel="noopener">growl · tonsil5</a> <a href="https://freesound.org/people/Ezcah/sounds/188026/" target="_blank" rel="noopener">growl2 · Ezcah</a> <a href="https://freesound.org/people/xSylviaMoonx/sounds/377337/" target="_blank" rel="noopener">breathe · xSylviaMoonx</a> <a href="https://freesound.org/people/weaveofkev/sounds/396240/" target="_blank" rel="noopener">arc · weaveofkev</a> <a href="https://freesound.org/people/BlondPanda/sounds/778089/" target="_blank" rel="noopener">bag · BlondPanda</a> <a href="https://freesound.org/people/qubodup/sounds/752063/" target="_blank" rel="noopener">creak · qubodup</a> <a href="https://freesound.org/people/nomerodin1/sounds/723110/" target="_blank" rel="noopener">slide · nomerodin1</a> <a href="https://freesound.org/people/NoonerBear/sounds/589849/" target="_blank" rel="noopener">reload · NoonerBear</a> <a href="https://freesound.org/people/Sadiquecat/sounds/802462/" target="_blank" rel="noopener">swing · Sadiquecat</a> <a href="https://freesound.org/people/Qvantor/sounds/883510/" target="_blank" rel="noopener">scan · Qvantor</a> <a href="https://freesound.org/people/danlucaz/sounds/569847/" target="_blank" rel="noopener">blast · danlucaz</a><p>Poly Haven · CC0 surface maps</p><a href="https://polyhaven.com/a/terrazzo_tiles" target="_blank" rel="noopener">terrazzo_tiles</a><a href="https://polyhaven.com/a/metal_plate_02" target="_blank" rel="noopener">metal_plate_02</a><a href="https://polyhaven.com/a/smooth_concrete_floor" target="_blank" rel="noopener">smooth_concrete_floor</a><details><summary>Anton typeface · SIL Open Font License</summary><p>Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
@@ -903,29 +796,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 <div id="mToolWheel"><div id="mtHub">TOOLS</div></div>
 
-<div class="overlay" id="invOverlay">
- <div class="panel" id="pack">
-  <header><div class="strap"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 9V5q0-3 12-2v6M7 23v-6Q7 8 15 8h10q8 0 8 9v17q0 3-3 3H10q-3 0-3-3ZM9 18h22M14 16v6m12-6v6M11 35V25h18v10M3 19v13m34-13v13M12 29h15"/></svg>FIELD PACK</div><div id="packVitals"></div><button class="btn closeBtn">Close &nbsp; [ I ]</button></header>
-  <div id="invLayout">
-   <div class="storage">
-    <nav id="packTabs"></nav>
-    <div id="invGrid"></div>
-    <div class="benchLine">FIELD ASSEMBLY <span>Drag parts or use Add part</span></div>
-    <div id="invCraftRow"><div id="invSlots"></div><button class="btn" id="invAssemble" disabled>Assemble</button></div>
-   </div>
-   <div id="invPreview">
-    <div class="shelfTag"><b id="invPrevCount"></b><span>DRAG TO ROTATE</span></div>
-    <div id="invPrevIcon"></div>
-    <div id="invPrevName"></div>
-    <div id="invPrevDesc"></div>
-    <div id="packActions"></div>
-   </div>
-  </div>
-  <div class="packBottom"><span>QUICK SLOTS</span><div id="belt"></div><button class="btn" id="toBench">Workbench ↗</button></div>
- </div>
+<div id="tablePad"></div><div id="tableTags"></div>
+<div class="overlay tabletop" id="invOverlay">
+ <aside class="tableSide">
+  <header><h2 id="invPrevName"></h2><button class="closeBtn">Close</button></header>
+  <p id="invPrevDesc"></p>
+  <div id="packActions"></div>
+  <div class="sideFoot"><div id="packNote" role="status"></div>
+   <div id="packRoom"><div id="packBar"></div><span id="packSpace"></span></div>
+   <div id="belt"></div>
+   <button class="btn" id="toBench">Go to the workbench</button></div>
+ </aside>
 </div>
 
-<div id="invDragGhost"></div>
+
 
 <div id="pauseOverlay" class="overlay">
   <div class="panel"><h2>PAUSED</h2>
@@ -936,18 +820,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <button class="btn" id="returnMenu">MAIN MENU</button><button class="btn" id="pauseFind">FIND ELEVATOR</button></div></div>
 </div>
 
-<div id="craftOverlay" class="overlay">
- <section id="bench">
-  <header><div><span class="strap"><span></span> MAINTENANCE</span><h2>Workbench</h2></div>
-  <div id="craftTier"></div><button class="closeBtn" aria-label="Close workbench">Back &nbsp; ×</button></header>
-  <div id="craftList"></div>
-  <article>
-   <div class="inspection"><span id="partTag"></span><canvas id="benchCanvas" aria-label="3D preview. Drag to rotate."></canvas><small>↔ &nbsp; Rotate</small></div>
-   <div id="benchDesc"><h3 id="partName"></h3><p id="partDesc"></p><div class="barCap">COMPONENTS &nbsp; / &nbsp; HAVE · NEED</div>
-   <div id="needs"></div></div>
-   <button id="assemble"></button>
-  </article>
- </section>
+<div id="craftOverlay" class="overlay tabletop">
+ <aside class="tableSide">
+  <header><h2 id="partName"></h2><button class="closeBtn">Close</button></header>
+  <p id="partDesc"></p>
+  <div id="needs"></div>
+  <div class="sideFoot"><div id="craftTier"></div><button id="assemble"></button></div>
+ </aside>
 </div>
 
 <div id="journalOverlay" class="overlay">
@@ -1484,13 +1363,13 @@ function buildMaterials(){
 }
 
 // ================================ SECTION 6: WORLD GENERATION ==============
-function disposeWorld(){Tex.build++;Fallen.length=0;holdReset();Phys.reset(); if(typeof flight!=="undefined")flight=null;Doom.frame.length=0;Doom.rub=null;
+function disposeWorld(){Tex.build++;Alight.length=0;Fallen.length=0;holdReset();Phys.reset(); if(typeof flight!=="undefined")flight=null;Doom.frame.length=0;Doom.rub=null;
   if(world){
     const permanent=new Set([...fixedAssets,...Object.values(MAT),...Object.values(TX),...Object.values(Night.maps),_stripeTex]);
     world.traverse(o=>{if(o.isInstancedMesh)o.dispose?.();if(o.material&&!permanent.has(o.material)&&!o.isSprite){for(let mat of [].concat(o.material)){if(!permanent.has(mat)){if(mat.map&&!permanent.has(mat.map))mat.map.dispose();mat.dispose()}}}});
     scene.remove(world);
   }
-  disposables.forEach(d=>{ try{d.dispose();}catch(e){} }); disposables=[];bench.items={};bench.hub?.clear();
+  disposables.forEach(d=>{ try{d.dispose();}catch(e){} }); disposables=[];
   enemies=[];interactables=[];barricades=[];pickups=[];puddles=[];leaks=[];fires=[];traps=[];carts=[];
   fixtures=[];litFixtures=[];registerSpots=[];
   elevatorInfo=null;generatorInfo=null;vaultInfo=null;armoryInfo=null;rainSys=null;
@@ -1939,10 +1818,12 @@ function spawnPickup(x,z,id,count,rare){
   world.add(m);
   const p={x,z,id,count,rare,mesh:m,taken:false};
   pickups.push(p);
-  interactables.push({x,z,r:1.7,dur:0.9,prompt:'',pickupRef:p,
-    getPrompt:()=>p.taken?'':('Take '+ITEMS[id].name+(count>1?' ×'+count:'')+' [hold E]'),
+  const it=p.it={x,z,r:1.7,dur:0.9,prompt:'',pickupRef:p,
+    getPrompt:()=>p.taken?'':!packFits(id,1)?'Basket is full: '+ITEMS[id].name:('Take '+ITEMS[id].name+(p.count>1?' ×'+p.count:'')+' [hold E]'),
     canUse:()=>!p.taken,
-    onDone:()=>{ p.taken=true; m.visible=false; addItem(id,count); AudioEngine.click(1200,0.12); }});
+    onDone:()=>{ const n=packFits(id,p.count); if(n<1){ subtitle('Basket is full. Drop something first.','#ffaa66',2); return; }
+      addItem(id,n); AudioEngine.click(1200,0.12); p.count-=n; if(p.count>0)return; p.taken=true; m.visible=false; if(p.body)retire(p.body); }};
+  interactables.push(it); return p;
 }
 
 function scatterNotes(rng,n){
@@ -2054,7 +1935,7 @@ function consumeItems(cost){ if(!hasItems(cost))return false;
   Object.entries(cost).forEach(([k,v])=>inv.counts[k]-=v); refreshHotbar(); return true; }
 function grantLoot(rng,rareChance){
   const id=rng()<rareChance?randPick(rng,['battery','shells','medkit','rifleAmmo']):rollLootId(rng);
-  addItem(id,1+Math.floor(rng()*2));
+  giveItem(id,1+Math.floor(rng()*2));
   subtitle('Found: '+ITEMS[id].name,'#9adf6a',2);
 }
 
@@ -2616,6 +2497,8 @@ function spawnNightWave(){
 @@INCLUDE:places.js@@
 @@INCLUDE:physics.js@@
 @@INCLUDE:motion.js@@
+@@INCLUDE:table.js@@
+@@INCLUDE:fire.js@@
 @@INCLUDE:hub.js@@
 // ================================ SECTION 10: PLAYER =======================
 const player={
@@ -2956,7 +2839,7 @@ function throwMolotov(){
   const fx=player.x+dx*Math.min(d-0.4,7), fz=player.z+dz*Math.min(d-0.4,7);
   Mix.play('swing',.34,1.25);
   lob('molotov',V3(fx,.06,fz),.22+Math.hypot(fx-player.x,fz-player.z)*.055,()=>{
-    Mix.play("glass",.5,.95,{x:fx,z:fz});AudioEngine.shot(.15,0);
+    Mix.play("glass",.55,.95,{x:fx,z:fz});
     spawnFire(fx,fz,3.2,9);
     emitNoise(fx,fz,20,0.7,'fire'); });
 }
@@ -2964,15 +2847,6 @@ function throwEMP(){
   const [dx,dz]=aimDir(), d=Math.max(.6,Math.min(5,wallRayDist(player.x,player.z,dx,dz,5)-.4)), x=player.x+dx*d, z=player.z+dz*d;
   Mix.play('swing',.3,1.3);
   lob('emp',V3(x,.05,z),.42,()=>{ sparkBurst(x,z); chips(V3(x,.15,z),'spark',22); detonateEMP(); });
-}
-function spawnFire(x,z,r,life){
-  const g=new THREE.Group();
-  for(let i=0;i<5;i++){ const c=new THREE.Mesh(geo(new THREE.ConeGeometry(0.3,0.9,5)),MAT.fire);
-    c.position.set(x+(Math.random()-0.5)*r,0.45,z+(Math.random()-0.5)*r); g.add(c); }
-  const L=new THREE.PointLight(0xff6622,2.2,r*3.5,2); L.position.set(x,1,z); g.add(L);
-  world.add(g);
-  fires.push({x,z,r,life,g,flick:0});
-  AudioEngine.fire(true);
 }
 function detonateEMP(){
   AudioEngine.zap(); shakeCam(0.8);
@@ -5170,130 +5044,6 @@ const ITEM_DESC={
   goldcrow:'THE GOLDEN CROWBAR. Reforged in gold filament and something that hums. It replaces your steel bar entirely: faster, heavier, and able to shatter reinforced glass and sealed panels. The glow does not come off on your hands.',
 };
 
-// ---- INVENTORY SYSTEM (I) — drag & drop, craft slots, preview -------------
-// Pointer-based drag: mousedown an item tile, a ghost follows the cursor,
-// release over a craft slot to place it. ASSEMBLE matches a recipe whose
-// ingredient TYPES equal the slotted set (quantities validated from stock).
-const invUI={open:false,slots:[null,null,null,null],drag:null,sel:null};
-function inventoryItems(){
-  const ids=new Set();
-  Object.entries(inv.counts).forEach(([id,n])=>{ if(n>0)ids.add(id); });
-  Object.entries(inv.owned).forEach(([id,v])=>{ if(v&&ITEMS[id])ids.add(id); });
-  return [...ids];
-}
-const groups=['All','Gear','Supplies','Parts','Keys'];
-const packGroup=id=>['crowbar','wrench','goldcrow','shotgun','gatling','rifle','nvg','boots','vest','fence','emp','molotov','leaper','portgen'].includes(id)?1:['medkit','coffee','shells','rifleAmmo'].includes(id)?2:['proto','keycard','wrongcard','realitykey','mapfrag'].includes(id)?4:3;
-const itemName=id=>ITEMS[id]?.name||id;
-function openInventory(){
- clearInput();Mix.play('bag',.34,.88);document.exitPointerLock?.();invUI.open=true;game.paused=true;invUI.filter=0;
- el('invOverlay').style.display='flex';el('toBench').onclick=()=>{closeInventory();openCraft()};renderInventory()
-}
-function closeInventory(){
- Mix.play('bag',.23,1.26);endDrag();benchStop();invUI.open=false;el('invOverlay').style.display='none';game.paused=false
-}
-function equipGear(id){
- const gun=['rifle','gatling','shotgun'].includes(id);
- player.slot=gun?1:['crowbar','wrench','goldcrow'].includes(id)?0:SLOTS.indexOf(id);
- if(gun){game.rotary=id==='gatling';player.gunKind=game.rotary?'rifle':id}
- if(player.slot===0)setTool(id!=='wrench');
- Mix.play('reload',.25,1.38);refreshHotbar();closeInventory();lockView()
-}
-function renderInventory(){
- const grid=el('invGrid');grid.innerHTML='';
- const all=[...new Set([inv.owned.goldcrow?'goldcrow':'wrench',...inventoryItems(),...(inv.owned.rifle?['gatling']:[])])].filter(id=>!(inv.owned.goldcrow&&id==='crowbar'));
- el('packVitals').innerHTML='<b>+ '+Math.ceil(player.hp)+'</b> HP &nbsp; / &nbsp; '+Math.round(player.stamina)+' STM &nbsp; / &nbsp; '+all.length+' STACKS';
- el('packTabs').replaceChildren(...groups.map((name,i)=>{
-  const b=document.createElement('button');b.textContent=name;b.className=invUI.filter===i?'current':'';
-  b.onclick=()=>{invUI.filter=i;renderInventory();Mix.play('switch',.15,1.25)};return b
- }));
- const visible=all.filter(id=>!invUI.filter||packGroup(id)===invUI.filter).sort((a,b)=>packGroup(a)-packGroup(b));
- const label={wires:'Wire',battery:'Battery',goldbat:'Gold cell',pressure:'Press',cloth:'Rags',pipe:'Pipe',gatling:'Gatling',leaper:'Leaper',rifle:'MK / IV',shotgun:'Shotgun',nvg:'Goggles',rifleAmmo:'Rounds',shells:'Shells',coggear:'Cogwheel',fence:'Fence',vest:'Body armor',medkit:'First aid',boots:'Boots',bolts:'Bolts',handle:'Handle',goldcrow:'Gold bar',wrench:'Wrench'};
- for(const id of visible){
-  let d=document.createElement('button');d.className='invItem';d.dataset.id=id;d.title=itemName(id);
-  d.style.setProperty('--type',['','#d1b071','#75bda3','#8297a2','#ebba4d'][packGroup(id)]);
-  const n=inv.counts[id]||0;
-  d.innerHTML=svgIcon(id,54)+'<span class="invCnt">'+(n>1?'×'+n:'')+'</span><small>'+(label[id]||itemName(id))+'</small>';
-  d.onclick=()=>selectInvItem(id);
-  d.onmousedown=e=>{selectInvItem(id);if(e.button===0)startDrag(id,e)};
-  d.ontouchstart=e=>{e.preventDefault();selectInvItem(id);startDrag(id,e.touches[0])};
-  grid.appendChild(d)
- }
- for(let i=visible.length;i<15;i++){let a=document.createElement('div');a.className='stowEmpty';grid.append(a)}
- if(!visible.length)grid.innerHTML='<p class="emptyPack">No '+groups[invUI.filter].toLowerCase()+' collected yet.</p>';
- const slots=el('invSlots');slots.innerHTML='';
- invUI.slots.forEach((id,i)=>{
-  const b=document.createElement('button');b.className='invSlot'+(id?' filled':'');b.dataset.slot=i;
-  b.innerHTML=id?svgIcon(id,38):'+';
-  b.onmouseup=()=>dropOnSlot(i);b.onclick=()=>{if(id){invUI.slots[i]=null;renderInventory()}};slots.append(b)
- });
- const match=matchSlotRecipe(),assemble=el('invAssemble');
- assemble.disabled=!match;assemble.textContent=match?'Make '+itemName(match.out):'Assemble';
- el('belt').replaceChildren(...SLOTS.map((slot,k)=>{
-  let id=k===1?(activeGun()==='rifle'&&game.rotary?'gatling':activeGun()):k===0?(inv.owned.goldcrow?'goldcrow':Night.bar?'crowbar':'wrench'):slot;
-  let b=document.createElement('button');b.disabled=!id||!all.includes(id);b.title=id?itemName(id):'Empty';b.innerHTML='<small>'+(k+1)+'</small>'+(id?svgIcon(id,38):'–');b.className=k===player.slot?'on':'';
-  b.onclick=()=>equipGear(id);return b
- }));
- selectInvItem(visible.includes(invUI.sel)?invUI.sel:visible[0]||all[0],true)
-}
-function selectInvItem(id,force=false){
- if(!force&&invUI.sel===id)return;
- invUI.sel=id;if(!force)Mix.play('switch',.16,1.14);
- el('invGrid').querySelectorAll('.invItem').forEach(d=>d.classList.toggle('chosen',d.dataset.id===id));
- el('invPrevName').textContent=itemName(id);
- const special={wrench:'A heavy shop wrench for close combat. Swap to the pry bar with X.',gatling:'Rotary conversion for the vault rifle. Shares the rifle magazine. Switch modes with X.',crowbar:'Break shutters and pry open doors. Right-click for a quick strike.'};
- el('invPrevDesc').textContent=special[id]||ITEM_DESC[id]||RECIPES.find(r=>r.out===id)?.desc||'Recovered equipment.';
- el('invPrevCount').textContent=groups[packGroup(id)].toUpperCase()+'   /   × '+(inv.counts[id]||1);
- const actions=el('packActions');actions.innerHTML='';
- const act=(name,fn,disabled=false)=>{let a=document.createElement('button');a.className='btn';a.textContent=name;a.disabled=disabled;a.onclick=fn;actions.append(a)};
- if(SLOTS.includes(id)||['goldcrow','wrench','gatling','rifle','shotgun'].includes(id))act('Equip',()=>equipGear(id),player.reload>0);
- if(id==='coffee'||id==='medkit')act(id==='coffee'?'Drink':'Use kit',()=>{
-  inv.counts[id]--;
-  if(id==='coffee'){player.stamina=Math.min(CFG.staminaMax,player.stamina+60);player.exhausted=false;addFear(-8)}
-  else player.hp=Math.min(CFG.hpMax,player.hp+40);
-  Mix.play('rustle',.32,1.13);refreshHotbar();renderInventory()
- },id==='medkit'&&player.hp>=CFG.hpMax);
- if(RECIPES.some(r=>id in r.cost))act('Add part',()=>{
-   let i=invUI.slots.indexOf(null);if(i!==-1){invUI.slots[i]=id;Mix.play('pipe',.19,1.51);renderInventory()}
- },invUI.slots.includes(id)||!invUI.slots.includes(null));
- if(['nvg','boots','vest'].includes(id))act('Equipped',null,true);
- if(!actions.children.length)act('Recipes',el('toBench').onclick);
- benchDraw(id)
-}
-
-function startDrag(id,e){
-  invUI.drag=id;
-  const g=el('invDragGhost');
-  g.innerHTML=svgIcon(id,34); g.style.display='block';
-  moveGhost(e);
-}
-function moveGhost(e){
-  const g=el('invDragGhost');
-  g.style.left=(e.clientX-17)+'px'; g.style.top=(e.clientY-17)+'px';
-}
-function endDrag(){
-  invUI.drag=null; el('invDragGhost').style.display='none';
-}
-function dropOnSlot(i){
-  if(!invUI.drag)return;
-  invUI.slots[i]=invUI.drag; endDrag(); renderInventory();
-}
-function matchSlotRecipe(){
-  const set=new Set(invUI.slots.filter(Boolean));
-  if(!set.size)return null;
-  for(const r of RECIPES){
-    if(r.tier>game.craftTier)continue;
-    const keys=Object.keys(r.cost);
-    if(keys.length===set.size&&keys.every(k=>set.has(k))&&hasItems(r.cost))return r;
-  }
-  return null;
-}
-function assembleFromSlots(){
-  const r=matchSlotRecipe(); if(!r)return;
-  Mix.play("arc",.22,1.28);craft(r);
-  invUI.slots=[null,null,null,null];
-  renderInventory();
-}
-
 // ============================================================================
 //  SAVE / CONTINUE  +  CHEATS
 //  Persists a compact snapshot of run state to localStorage. Continue rebuilds
@@ -5328,7 +5078,7 @@ function captureShift(){
  }
 }
 function resumeShift(snap){
- let c=snap.scene;game.rotary=false;invUI.slots.fill(null);invUI.sel=null;setTool(!!c?.bar);inv.counts={...snap.inv.counts};
+ let c=snap.scene;game.rotary=false;invUI.sel=null;setTool(!!c?.bar);inv.counts={...snap.inv.counts};
  player.reload=0;player.fireCd=0;player.dmgFlash=0;player.yaw=Math.PI;player.pitch=0;cancelInteract();
  if(!c)return;
  Object.assign(game,c.state);Object.assign(player,c.pose);
@@ -5714,7 +5464,7 @@ function microTick(){
     if(m.prog)m.acc=Math.max(m.acc,m.prog());
     if(m.acc>=m.max){
       m.done=true;
-      addItem(m.reward.id,m.reward.n);
+      giveItem(m.reward.id,m.reward.n);
       AudioEngine.confirm&&AudioEngine.confirm();
       objToast('TASK COMPLETE — ISSUED: '+m.reward.name.toUpperCase());
     }
@@ -6142,14 +5892,6 @@ const MobileUI={
       left.addEventListener('touchend',endLeft); left.addEventListener('touchcancel',endLeft);
     }
     // ---- inventory touch drag-and-drop (mirror the mouse ghost) ----
-    addEventListener('touchmove',e=>{ if(typeof invUI!=='undefined'&&invUI.drag){ e.preventDefault(); moveGhost(e.touches[0]); } },{passive:false});
-    addEventListener('touchend',e=>{ if(typeof invUI==='undefined'||!invUI.drag)return;
-      const t=e.changedTouches[0]; const over=document.elementFromPoint(t.clientX,t.clientY);
-      const slot=over&&over.closest&&over.closest('.invSlot');
-      if(slot&&slot.dataset.slot!=null)dropOnSlot(+slot.dataset.slot); else endDrag();
-    });
-    // tool wheel background dismiss
-    const tw=el('mToolWheel'); if(tw)tw.addEventListener('touchstart',e=>{ if(e.target===tw)this.hideToolWheel(); },{passive:false});
   },
 
   // ---- radial tool wheel ----
@@ -6538,13 +6280,7 @@ function priceCheckSiren(){Mix.play('scan',.29,.93);
 
 // ================================ SECTION 17: FIRE / TRAPS TICK =============
 function updateHazards(dt){
-  for(let i=fires.length-1;i>=0;i--){
-    const F=fires[i]; F.life-=dt; F.flick+=dt;
-    F.g.children.forEach((c,j)=>{ if(c.isMesh)c.scale.y=0.7+Math.sin(F.flick*11+j)*0.35; });
-    for(const e of enemies)if(!e.dead&&dist2d(e.x,e.z,F.x,F.z)<F.r+0.4)e.hurt(28*dt,true);
-    if(dist2d(player.x,player.z,F.x,F.z)<F.r*0.7)damagePlayer(12*dt,'fire');
-    if(F.life<=0){ world.remove(F.g); fires.splice(i,1); if(!fires.length)AudioEngine.fire(false); }
-  }
+  fireFrame(dt);
   const wading=(game.floodDepth||0)>0.1;
   for(const T of traps){
     T.cd-=dt;
@@ -6965,35 +6701,6 @@ function specimen(id){
  }else return artLootModel(id);
  return p
 }
-let bench={selected:0,angle:0,epoch:0,drawer:null,items:{}};
-function benchDraw(inspect=null){
- const dock=inspect?el('invPrevIcon'):document.querySelector('#craftOverlay .inspection');
- if(!dock.contains(el('benchCanvas')))dock.append(el('benchCanvas'));
- let b=bench;
- if(!b.drawer){
-  const cv=el('benchCanvas');b.drawer=cv.getContext('2d');b.eye=new THREE.PerspectiveCamera(32,1,.01,20);b.hub=joint(null);
-  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);b.drag=e.clientX};
-  cv.onpointermove=e=>{if(b.drag!=null){b.angle+=(e.clientX-b.drag)*.017;b.drag=e.clientX}};
-  cv.onpointerup=cv.onpointercancel=()=>b.drag=null
- }
- b.hub.clear();let id=inspect||RECIPES[b.selected].out;
- const model=b.items[id]??=specimen(id);b.hub.add(model);
- model.position.set(0,0,0);model.scale.setScalar(1);b.hub.rotation.set(0,0,0);
- let box=new THREE.Box3().setFromObject(model),size=box.getSize(V3()),mid=box.getCenter(V3());
- let k=1.87/Math.max(size.x,size.y*1.76,size.z);model.position.copy(mid).multiplyScalar(-k);model.scale.setScalar(k);
- b.angle=-.41;b.drag=null;const epoch=++b.epoch;let last=0;
- function draw(t){
-  if(epoch!==b.epoch||(inspect?!invUI.open:el('craftOverlay').style.display!=='flex'))return;
-  if(!last||t-last>=32){
-   const c=el('benchCanvas'),w=c.clientWidth||400,h=c.clientHeight||200,W=Math.min(560,Math.round(w*1.2)),H2=Math.round(W*h/w);if(c.width!==W||c.height!==H2){c.width=W;c.height=H2}
-   b.eye.aspect=w/h;b.eye.position.z=Math.max(2.75,4.22*h/w);b.eye.updateProjectionMatrix();
-   if(b.drag==null&&last)b.angle+=Math.min(64,t-last)*.00043;
-   b.hub.rotation.set(.235,b.angle,-.055);b.drawer.putImageData(new ImageData(new Uint8ClampedArray(studioShot(b.hub,b.eye,W,H2,{pixels:true})),W,H2),0,0);last=t
-  }
-  requestAnimationFrame(draw)
- }
- draw(performance.now())
-}
 function benchState(r){
  if(!cheats.instaCraft&&r.tier>game.craftTier)return 'Requires converter';
  if(r.out==='plate'&&!nearestWeldedBarricade(10))return 'Move near a welded barricade';
@@ -7001,46 +6708,6 @@ function benchState(r){
  if(!cheats.instaCraft&&!hasItems(r.cost))return 'Missing parts';
  return ''
 }
-function benchStop(){
- clearTimeout(bench.timer);clearTimeout(bench.tap);bench.epoch++;bench.busy=false;bench.drag=null;
- el('assemble').classList.remove('assembling')
-}
-function openCraft(){
- game.paused=true;clearInput();el('craftOverlay').style.display='flex';Mix.play('bag',.27,.8);
- benchRefresh();benchDraw()
-}
-function benchRefresh(){
- const current=RECIPES[bench.selected],tier=game.craftTier>=2;
- el('craftTier').textContent=tier?'02   /   Industrial forge':'01   /   Field repairs';
- const list=el('craftList'),top=list.scrollTop;list.replaceChildren();
- RECIPES.forEach((r,i)=>{
-  let off=benchState(r),btn=document.createElement('button');
-  btn.className='component'+(i===bench.selected?' chosen':'')+(off?'':' ready');
-  btn.innerHTML=svgIcon(r.out,23)+'<span>'+ITEMS[r.out].name+'<small>'+(off||'Ready')+'</small></span>';
-  btn.onclick=()=>{if(!bench.busy){bench.selected=i;benchRefresh();benchDraw();Mix.play('switch',.126,.91)}};
-  list.append(btn)
- });list.scrollTop=top;
- el('partTag').textContent='FIG. '+String(1+bench.selected).padStart(2,'0')+'   /   '+(current.tier===1?'BASIC':'INDUSTRIAL');
- el('partName').textContent=ITEMS[current.out].name+(current.n>1?' × '+current.n:'');
- el('partDesc').textContent=current.desc;
- el('needs').innerHTML=Object.entries(current.cost).map(([id,n])=>{
-  let have=inv.counts[id]||0;
-  return '<div>'+svgIcon(id,18)+'<span>'+ITEMS[id].name+'</span><b class="'+(have>=n?'enough':'short')+'">'+have+' / '+n+'</b></div>'
- }).join('');
- const a=el('assemble'),off=benchState(current);
- a.textContent=off||'Assemble   →';a.disabled=!!off;
- a.onclick=()=>{
-  if(bench.busy||benchState(current))return;
-  bench.busy=true;a.disabled=true;a.textContent='Assembling…';a.classList.add('assembling');
-  Mix.play('reload',.25,.91);if(!cheats.instaCraft)bench.tap=setTimeout(()=>{Mix.play('arc',.27,1.56);Mix.play('pipe',.32,1.36)},350);
-  bench.timer=setTimeout(()=>{
-   bench.busy=false;a.classList.remove('assembling');
-   if(!benchState(current)){craft(current);Mix.play('scan',.31,1.22)}
-   benchRefresh();el('assemble').textContent='✓  Assembled  ·  '+ITEMS[current.out].name
-  },cheats.instaCraft?0:1050)
- }
-}
-
 function nearestWeldedBarricade(range){
   let best=null,bd=range;
   for(const b of barricades)if(b.welded){ const d=dist2d(b.x,b.z,player.x,player.z); if(d<bd){bd=d;best=b;} }
@@ -7088,7 +6755,7 @@ function craft(r){
     subtitle('ROOM LEAPER assembled. Bring it to the elevator panel and interact to install.','#a04ae8',4.5);
     AudioEngine.chime();
   } else {
-    addItem(r.out,r.n);
+    giveItem(r.out,r.n);
     if(r.out==='shotgun')subtitle('Pipe Shotgun assembled. Point away from face.','#ffd76a',3);
     AudioEngine.click(900,0.2);
   }
@@ -7106,7 +6773,7 @@ function openJournal(){Mix.play('rustle',.21,1.1);document.exitPointerLock?.();
 }
 function closeOverlays(){benchStop();
   ['keyPanel','craftOverlay','journalOverlay','noteOverlay','pauseOverlay','helpOverlay','elevMenu','invOverlay','settingsOverlay','recordOverlay'].forEach(id=>el(id).style.display='none');
-  if(typeof invUI!=='undefined'){ invUI.open=false; invUI.drag=null; const g=el('invDragGhost'); if(g)g.style.display='none'; }
+  invUI.open=false;
   game.paused=false;
 }
 function setPaused(p){
@@ -7204,7 +6871,7 @@ function winGame(){Mix.play('slide',.31,.68);
   intercom('Attention team member. Your shift has ended. You may clock out. You may finally clock out.','opening');
 }
 
-function restart(){if(typeof Hold!=='undefined')Hold.combo=0;invUI.slots.fill(null);invUI.sel=null;invUI.filter=0;game.rotary=false;game.forcedBiome=null;Mix.trainAt=0;Mix.cartAt=0;Gallery.speed=0;Input.clearKeys();cancelInteract();player.exhausted=false;player.meleeCd=0;player.dmgFlash=0;player.weldRequest=false;setTool(true);game.rotary=false;player.fireCd=0;player.reload=0;player.yaw=Math.PI;player.pitch=0;game.discovered={};game.time=0;Mix.ambientAt=0;game.forcedBiome=null;
+function restart(){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;game.rotary=false;game.forcedBiome=null;Mix.trainAt=0;Mix.cartAt=0;Gallery.speed=0;Input.clearKeys();cancelInteract();player.exhausted=false;player.meleeCd=0;player.dmgFlash=0;player.weldRequest=false;setTool(true);game.rotary=false;player.fireCd=0;player.reload=0;player.yaw=Math.PI;player.pitch=0;game.discovered={};game.time=0;Mix.ambientAt=0;game.forcedBiome=null;
   el('deathOverlay').style.display='none';
   el('winOverlay').style.display='none';
   Object.assign(game,{state:'play',floor:1,day:1,shift:'MORNING',shiftClock:0,announced:false,
@@ -7244,7 +6911,7 @@ function tick(now){
   if(game.paused||game.state!=='play')Mix.update(dt);
   if(game.state==='menu')return;
   if(game.state==='dead'||game.state==='won'){return;}
-  if(game.paused){return;}
+  if(game.paused){if(Table.on)Table.frame(dt);return;}
   game.time+=dt;
 
   if(game.state==='transit'){
@@ -7278,7 +6945,7 @@ function tick(now){
   if(typeof artDustUpdate==='function')artDustUpdate(dt);
   // pickup bob
   const bob=Math.sin(game.time*3)*0.06;
-  for(const p of pickups)if(!p.taken)p.mesh.position.y=Math.max(.06,game.floodDepth+.036)+bob*.5; // grounded props, gentle float
+  for(const p of pickups)if(!p.taken&&!p.phys)p.mesh.position.y=Math.max(.06,game.floodDepth+.036)+bob*.5; // grounded props, gentle float
   picture();
 }
 
@@ -8447,7 +8114,7 @@ function flightKit(){
    const a=c.createRadialGradient(64,64,0,64,64,64);['#fffffa','#ffebb6df','#ff9f364b','#ff590000'].forEach((v,i)=>a.addColorStop([0,.118,.338,1][i],v));c.fillStyle=a;c.fillRect(0,0,w,h)
   });
   const bloom=new THREE.Sprite(geo(new THREE.SpriteMaterial({map:flash,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));bloom.material.depthTest=true;bloom.renderOrder=12;root.add(bloom);
-  flight={root,items:[],idx:0,bloom,ball,beam,tube,brass:coat(0xebad49,.32,.48),flare:flat(0xffddb1,{fog:false}),ember:flat(0xff7929),blood:coat(0x2c0405,.22),dust:coat(0x8f897c,.95),hull:coat(0x5e0f0c,.55),last:-1}
+  flight={root,items:[],idx:0,bloom,ball,beam,tube,brass:coat(0xebad49,.32,.48),flare:flat(0xffddb1,{fog:false}),ember:flat(0xff7929),blood:coat(0x2c0405,.22),dust:coat(0x8f897c,.95),glass:coat(0x4f7a3c,.08),hull:coat(0x5e0f0c,.55),last:-1}
  }
  return flight
 }
@@ -8951,9 +8618,6 @@ function boot(){
   el('menuOverlay').addEventListener('pointerdown',()=>{ AudioEngine.init(); AudioEngine.resume(); AudioEngine.humLevel&&AudioEngine.humLevel(0.03); },{once:true});
   el('lcClose').onclick=()=>closeLevelCard();
   el('elevClose').onclick=()=>{ closeOverlays(); lockView(); };
-  el('invAssemble')&&(el('invAssemble').onclick=()=>{ if(typeof assembleFromSlots==='function')assembleFromSlots(); });
-  addEventListener('mousemove',e=>{ if(typeof invUI!=='undefined'&&invUI.drag)moveGhost(e); });
-  addEventListener('mouseup',()=>{ if(typeof invUI!=='undefined'&&invUI.drag)endDrag(); });
   el('elevFind').onclick=()=>{ findElevator(); lockView(); };
   el('genFind')&&(el('genFind').onclick=()=>{ findGenerator(); lockView(); });
   el('pauseFind') && (el('pauseFind').onclick=()=>{ findElevator(); lockView(); });
@@ -8961,7 +8625,7 @@ function boot(){
   requestAnimationFrame(tick);document.body.classList.remove('loading');
 }
 async function launch(){
- try{await stockroom();castInit();boot()}catch(err){
+ document.fonts?.load('30px Marker');document.fonts?.load('30px Scrawl');try{await stockroom();castInit();boot()}catch(err){
  console.error(err);el('stock').textContent='The game could not start.';
  const hint=document.createElement('div');hint.style='position:fixed;bottom:10%;left:5%;right:5%;background:#101920;color:#ffe9ab;padding:20px;border:1px solid #fbc458;z-index:500';
  hint.textContent='Unable to load the 3D scene. Check that WebGL and hardware acceleration are enabled, then reload in a browser such as Chrome or Edge. '+err.message;

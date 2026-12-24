@@ -140,7 +140,7 @@ const Grab={p:null,rag:null,i:0,dist:1.3,yaw:0,q:null,key:false,t:0,lost:0,
     if(p.mass>16&&!p.cart)player.stamina=Math.max(0,player.stamina-dt*3)}
 };
 function grabLook(){                        // cached: one pick per frame is plenty
-  if(Phys.lookT===game.time)return Phys.look;Phys.lookT=game.time;return Phys.look=Grab.on||!Phys.w?null:pick(2.7)}
+  if(Phys.lookT===game.time)return Phys.look;Phys.lookT=game.time;const h=Grab.on||!Phys.w?null:pick(2.7);return Phys.look=h?.p?.item?null:h}     // loot is taken, not carried (G still grabs it)
 const grabName=h=>h.p?.name||(h.g?(GOODS[h.g.t][5]+' '+GOODS[h.g.t][6]).toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase()):h.b?'crate':h.m?'mannequin':'body');
 // hits from bars and bullets. returns true if something loose took it
 function strikeLoose(range,power,o={}){

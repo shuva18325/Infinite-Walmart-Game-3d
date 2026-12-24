@@ -56,7 +56,7 @@ const Load={busy:false,first:true,
     if(this.busy)return;const first=this.first;this.busy=true;this.show(id);const t0=performance.now();await breathe();if(first)await breathe(60);
     try{
       fn();texSweep();lampsPrune();updateLights(0);this.at(.08,'Unpacking stock');await breathe();
-      if(this.first){specimenAll();if(!Hold.hand)holdInit()}
+      if(this.first){specimenAll();if(!Hold.hand)holdInit();Mats.tile;Mats.bench;Mats.wall;Mats.red;bench.shell();Basket.model()}
       // pictures
       let wait=[...Tex.all].filter(t=>!t.image&&!t.gone),n=wait.length||1,left=wait.length,t1=performance.now();wait.forEach(t=>t.ready.then(()=>left--));
       while(left&&performance.now()-t1<45000){this.at(.08+.37*(1-left/n),'Unpacking stock');await breathe(50)}
@@ -80,6 +80,7 @@ const Load={busy:false,first:true,
 function warmers(on){
   if(!on){world.remove(warmers.g);return}const g=warmers.g=new THREE.Group(),pg=new THREE.PlaneGeometry(.01,.01),tx=MAT.crate.map,put=(m,o)=>{const q=o||new THREE.Mesh(pg,m);q.position.y=-40;g.add(q)};
   for(const side of [0,2])for(const map of [null,tx])for(const transparent of [false,true]){put(new THREE.MeshBasicMaterial({side,map,transparent}));put(new THREE.MeshBasicMaterial({side,map,transparent,fog:false}));put(new THREE.MeshStandardMaterial({side,map,transparent}))}
+  {const b=blaze(.5);b.position.y=-40;g.add(b)}
   put(new THREE.MeshStandardMaterial({emissive:1}));put(new THREE.MeshStandardMaterial({vertexColors:true}));put(new THREE.MeshBasicMaterial({vertexColors:true}));
   for(const map of [null,tx]){put(0,new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true})));put(0,new THREE.Points(pg,new THREE.PointsMaterial({map,transparent:true})))}
   put(0,new THREE.Line(pg,new THREE.LineBasicMaterial()));put(0,new THREE.LineSegments(pg,new THREE.LineBasicMaterial({transparent:true})));
@@ -118,10 +119,10 @@ function studioScene(){
   s.add(d,p,p.target,new THREE.HemisphereLight(0xfff4de,0x929696,1.5),new THREE.AmbientLight(0,0));for(let i=0;i<Lamps.n;i++){const l=new PoolLight(0x94dfff,i?0:9,40,1);l.position.set(4,2,-3);s.add(l)}
   const room=new THREE.Scene(),b=(c,m,x,y,z,w,h,e)=>{const q=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});q.onBeforeCompile=()=>{};q.color.multiplyScalar(m);const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,e),q);o.position.set(x,y,z);room.add(o)};
   b(0x2a3138,1,0,0,0,12,8,12);b(0xfff1da,9,0,3.7,1,5,.1,3);b(0x9fd0ff,6,-5.6,1,0,.1,4,5);b(0xffd9a8,5,5.6,.5,2,.1,3,3);b(0xffffff,3.4,0,1,5.6,6,2.4,.1);
-  envBlack();const cube=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cc=new THREE.CubeCamera(.1,30,cube),tm=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;cc.update(renderer,room);renderer.toneMapping=tm;s.environment=Night.pmrem.fromCubemap(cube.texture).texture;cube.dispose();
+  envBlack();const cube=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cc=new THREE.CubeCamera(.1,30,cube),tm=renderer.toneMapping;renderer.toneMapping=THREE.NoToneMapping;cc.update(renderer,room);renderer.toneMapping=tm;const lit=s.environment=Night.pmrem.fromCubemap(cube.texture).texture;room.children.forEach((o,i)=>o.material.color.multiplyScalar(i===1?.5:i?.22:.35));renderer.toneMapping=THREE.NoToneMapping;cc.update(renderer,room);renderer.toneMapping=tm;const dim=Night.pmrem.fromCubemap(cube.texture).texture;cube.dispose();
   const m=new THREE.ShaderMaterial({uniforms:{t:{value:null},flip:{value:0},bg:{value:new THREE.Vector4(0,0,0,0)}},vertexShader:'varying vec2 st;uniform float flip;void main(){st=vec2(uv.x,mix(uv.y,1.-uv.y,flip));gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`varying vec2 st;uniform sampler2D t;uniform vec4 bg;void main(){vec4 q=texture2D(t,st);vec3 c=q.rgb*.95;c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);c=pow(c,vec3(1./2.2));gl_FragColor=bg.a>.5?vec4(mix(bg.rgb,c,q.a),1.):vec4(c,q.a);}`,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending});m.onBeforeCompile=()=>{};
-  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);quad.frustumCulled=false;const post=new THREE.Scene();post.add(quad);studio={scene:s,m,post,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),rt:{}};return s}
+  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);quad.frustumCulled=false;const post=new THREE.Scene();post.add(quad);studio={d,h:s.children.find(o=>o.isHemisphereLight),lit,dim,scene:s,m,post,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),rt:{}};return s}
 function studioShot(obj,cam,w,h,{pixels=false,bg=null}={}){      // -> Uint8Array top row first, or straight to the screen
   const s=studioScene(),r=renderer,S=studio,k=w+'x'+h,T=S.rt[k]||(S.rt[k]={a:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4}),b:new THREE.WebGLRenderTarget(w,h)}),col=r.getClearColor(new THREE.Color()),al=r.getClearAlpha(),tm=r.toneMapping,vm=U.volM.value.clone(),fl=U.fogLit.value;
   s.add(obj);U.volM.value.set(0,0,1,0);r.toneMapping=THREE.NoToneMapping;r.setClearColor(0,0);r.setRenderTarget(T.a);r.clear();r.render(s,cam);S.m.uniforms.t.value=T.a.texture;S.m.uniforms.flip.value=pixels?1:0;S.m.uniforms.bg.value.set(...(bg||[0,0,0]),bg?1:0);r.setRenderTarget(pixels?T.b:null);r.render(S.post,S.cam);
