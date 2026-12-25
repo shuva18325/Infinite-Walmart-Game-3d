@@ -2,7 +2,7 @@
   :root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
 <title>Infinite Walmart — Night Shift</title>
 <style>:root{--art-death:url(data:image/jpeg;base64,@@BLOB:art_death.txt@@)}</style>
-<meta name="claude:search" content="A first-person 3D survival horror game in the browser. You work a night shift in an endless superstore, scavenge parts, craft tools and ride a freight elevator through 32 floors while the staff hunt you. Realistic scanned look: dark aisles, a rusted metro, flooded pumps and a burning rooftop finale. Also called a Backrooms or SCP style game.">
+<meta name="claude:search" content="A first-person 3D survival horror game in the browser. You work a night shift in an endless superstore, scavenge parts, craft tools and ride a freight elevator through 33 floors while the staff hunt you. Realistic scanned look: dark aisles, a rusted metro, flooded pumps and a burning rooftop finale. Also called a Backrooms or SCP style game.">
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;}
   body{font-family:'Segoe UI',system-ui,sans-serif;color:#ddd;user-select:none;}
@@ -1318,6 +1318,7 @@ Object.assign(LEVEL_META,{
   LV12245:{lv:'12245',  name:'INFINITE WAREHOUSE',clazz:'ARCHON-SAFE',minFloor:2,w:3,intro:'Pallets to the horizon. The operators only work. They will only ever work — unless you interrupt them.',loot:['wires','pressure','battery']},
   LV2000: {lv:'2000',   name:'WATER OFFICES',clazz:'EUCLID',minFloor:3,w:2,intro:'The cubicles flooded long ago. The workers adapted. You have not.',loot:['battery','medkit']},
   LV404:  {lv:'404',    name:'MISSING DEPARTMENT',clazz:'EUCLID',minFloor:5,w:2,intro:'This floor was never found. Its employee was never hired. It already knows your pockets.',loot:['wires','powder']},
+  NEZER:  {lv:'N',      name:'CONTAINMENT WING',clazz:'KETER',minFloor:4,intro:'Site 14. One resident. Keep the doors shut, do not stare, and learn where the gas button is before you need it.',loot:['bolts','plate','medkit','wires']},
   LV011:  {lv:'011',    name:'FROZEN PRODUCE',clazz:'SAFE',minFloor:2,w:2,intro:'The freezers won. Frost fog rolls between the aisles. The workers here do not feel the cold, and no longer feel you.',loot:['medkit','coffee','cloth']},
   LV045:  {lv:'045',    name:'BACKROOM BOILER',clazz:'EUCLID',minFloor:3,w:2,intro:'Industrial pipes sweat and hiss. Steam scalds. Something crawls between the boilers where the light cannot reach.',loot:['pipe','bolts','wires']},
   LV090:  {lv:'090',    name:'NEON ISLES',clazz:'SAFE',minFloor:2,w:2,intro:'The products glow. The shelves hum in colors that do not exist in daylight. It is beautiful. It is wrong. It will not hurt you.',loot:['battery','wires','proto']},
@@ -1333,6 +1334,7 @@ const NAMED_LEVELS=Object.keys(LEVEL_META).filter(k=>k.startsWith('LV'));
 
 function biomeFor(floorIdx,rng){
 
+ if(game.forceNezerFloor)return 'NEZER';                     // emergency descent: nearest containment
  if(game.forcedBiome&&LEVEL_META[game.forcedBiome])return game.forcedBiome;
  if(floorIdx===1)return 'RETAIL';
  const route=FREIGHT;
@@ -1440,7 +1442,7 @@ function buildFloor(floorIdx){
   if(biome==='FLOODED')turbines(rng);
   if(biome==='LV100'){ceilMesh.visible=false;canopy(rng)}
   if(biome==='LVAPO'){ceilMesh.visible=false;roofline(rng);artEverscorchDress(rng);lastRooftop(mulberry32(seed+9))}
-  if(!FREIGHT.includes(biome))branchDress(biome,rng,ceilMesh);
+  if(biome==='NEZER')siteWing(rng);else if(!FREIGHT.includes(biome))branchDress(biome,rng,ceilMesh);
   if(biome==='SCORCH'){artEverscorchDress(rng);stormSky('SCORCH');sorrowOrb(sorrowSun.g);ashfall(700,.25);colossi('SCORCH',[[-1.2,104,46,.0018,'manager'],[1.9,120,55,-.0014,'manager']])}
   camera.far=['LVAPO','SCORCH','LVAPO0'].includes(biome)?330:120;camera.updateProjectionMatrix();extraDetails(biome);dressFloor(biome,mulberry32(seed^0x51ed));
 
@@ -1450,7 +1452,7 @@ function buildFloor(floorIdx){
 
   // ---- clutter crates (weldable), loot, lore notes, leaks/puddle sites ----
   if(!['LVAPO','LV777','SCORCH'].includes(biome)){
-    scatterCrates(rng, biome==='RETAIL'?22:biome==='LV100'?0:9);
+    scatterCrates(rng, biome==='RETAIL'?22:['LV100','NEZER'].includes(biome)?0:9);
     scatterLoot(rng,26+Math.min(14,floorIdx*2));
     scatterNotes(rng, 3);
     planLeaks(rng, 10);
@@ -1479,12 +1481,7 @@ function buildFloor(floorIdx){
   // ---- Reality Key pillar: only in the Hyperstructure (the Glasshouse) ----
   if(biome==='LV100'&&typeof buildRealityPillar==='function')buildRealityPillar(rng);
 
-  // ---- Nezer Room: appears without authorization. Chaos Level feeds it ----
-  // A forced emergency descent (broken elevator panel) GUARANTEES one.
-  const nezerBiomeOk=biome==='RETAIL'&&!safeFloor()&&!['LVAPO','LVAPO0','LV777','LV999'].includes(biome);
-  if(typeof buildNezerRoom==='function'&&nezerBiomeOk&&
-     (game.forceNezerFloor || (floorIdx>=2&&rng()<0.12+(game.chaosLevel||0)*0.06)))
-    buildNezerRoom(rng);
+  if(biome==='NEZER')buildNezerRoom(rng);
   game.forceNezerFloor=false; finishWalls();                          // consumed on build
 
   updateLightingMood(true);
@@ -1525,7 +1522,7 @@ function buildElevatorRoom(rng){
     grid[gi(ax,az)]=G_PROPS
    }
   }
-  Gate.build(built.cab,cx,cz,angle);
+  Gate.build(built.cab,cx,cz,angle);Lobby.build();
   interactables.push({x:cx-Math.cos(angle)-1.48*Math.sin(angle),z:cz+Math.sin(angle)-1.48*Math.cos(angle),r:1.1,dur:.48,prompt:'Read safety card',canUse:()=>true,onDone:showScpCard});
 
   // interacting opens the elevator MENU (manual floor selection) instead of
@@ -1672,7 +1669,7 @@ function buildRegisters(rng){
 function buildFixtures(rng,dark){
   const fixGeo=geo(new THREE.BoxGeometry(3.08,.054,.51));
   const positions=[];
-  for(let x=8;x<GRID_W-8;x+=8)for(let z=6;z<GRID_D-6;z+=8)positions.push(cellToWorld(x,z));
+  if(game.biome==='NEZER')positions.push(...Site.lights);else for(let x=8;x<GRID_W-8;x+=8)for(let z=6;z<GRID_D-6;z+=8)positions.push(cellToWorld(x,z));
   const litFrac=dark?0.16:0.30;
   const houseGeo=geo(new THREE.BoxGeometry(3.14,.076,.55));
   positions.forEach(([wx,wz])=>{
@@ -1854,6 +1851,7 @@ function grantLoot(rng,rareChance){
 const noiseEvents=[]; // {x,z,radius,loud,tag,t}
 function emitNoise(x,z,radius,loud,tag){
   if(game.weather==='STORM')radius*=0.7;           // rain masks sound
+  if(tag!=='barricadeHit'&&tag!=='clank'&&Lobby.zone(x,z)){if(loud<.9)radius*=.3;if(loud>=.5)Lobby.heard=game.time}   // two steel doors
   noiseEvents.push({x,z,radius,loud,tag,t:game.time});
   if(noiseEvents.length>40)noiseEvents.shift();
   lastLoudNoise = loud>=0.5?{x,z,t:game.time}:lastLoudNoise;
@@ -2002,6 +2000,7 @@ class Enemy{
     this.vx=dx/l*speed; this.vz=dz/l*speed;
   }
   followFlow(speed){
+    if(this.type!=='manager'&&Lobby.quiet()){ this.state='WANDER'; this.wanderTick(0,speed*.4); return; }   // you are behind steel and silent: it has nothing to go on
     const [cx,cz]=worldToCell(this.x,this.z);
     let best=flowField[gi(cx,cz)], bx=cx,bz=cz;
     [[cx+1,cz],[cx-1,cz],[cx,cz+1],[cx,cz-1]].forEach(([nx,nz])=>{
@@ -2009,7 +2008,7 @@ class Enemy{
       const v=flowField[gi(nx,nz)]; if(v<best){best=v;bx=nx;bz=nz;} });
     if(bx===cx&&bz===cz){ this.seek(player.x,player.z,speed*0.6,0); return; } // fallback: direct
     // barricade in the way? attack it
-    if(grid[gi(bx,bz)]===G_BARR){ if(this.bored>game.time&&safetyDoor?.key.has(gi(bx,bz))){ this.state='WANDER'; return; } this.state='SIEGE'; this.siegeCell=[bx,bz]; this.siegeAt=game.time; this.vx=0; this.vz=0; return; }
+    if(grid[gi(bx,bz)]===G_BARR){ if(this.bored>game.time&&doorAt(gi(bx,bz))){ this.state='WANDER'; return; } this.state='SIEGE'; this.siegeCell=[bx,bz]; this.siegeAt=game.time; this.vx=0; this.vz=0; return; }
     const [wx,wz]=cellToWorld(bx,bz); this.seek(wx,wz,speed,0);
   }
   applyMove(dt){
@@ -2017,8 +2016,8 @@ class Enemy{
     // grid collision: axis-separated slide
     if(this.hitT>0&&this.type!=='manager'){ this.vx*=0.12; this.vz*=0.12; }   // reeling
     // it heard you go in: when the lift gate is in the way, it goes through the gate
-    if((this.state==='SEEKNOISE'||this.state==='HUNT')&&Gate.shut()&&!(this.bored>game.time)&&dist2d(this.x,this.z,safetyDoor.cx,safetyDoor.cz)<2.6){ const l=Math.hypot(this.vx,this.vz)||1, c=worldToCell(this.x+this.vx/l*.8,this.z+this.vz/l*.8);
-      if(safetyDoor.key.has(gi(...c))){ this.state='SIEGE'; this.siegeCell=c; this.siegeAt=game.time; this.vx=this.vz=0; } }
+    if((this.state==='SEEKNOISE'||this.state==='HUNT')&&!(this.bored>game.time)&&Doors.some(d=>doorShut(d)&&dist2d(this.x,this.z,d.cx,d.cz)<2.8)){ const l=Math.hypot(this.vx,this.vz)||1, c=worldToCell(this.x+this.vx/l*.8,this.z+this.vz/l*.8);
+      if(doorAt(gi(...c))&&grid[gi(...c)]===G_BARR){ this.state='SIEGE'; this.siegeCell=c; this.siegeAt=game.time; this.vx=this.vz=0; } }
     let nx=this.x+this.vx*dt, nz=this.z+this.vz*dt;
     const r=0.4, gap=this.type==='manager'?1.02:0.82;      // stops at arm's length instead of walking through your face
     if(dist2d(nx,nz,player.x,player.z)<gap&&dist2d(nx,nz,player.x,player.z)<dist2d(this.x,this.z,player.x,player.z)){ nx=this.x; nz=this.z; this.face(player.x-this.x,player.z-this.z,dt); this.mesh.position.set(this.x,0,this.z); return; }
@@ -2061,8 +2060,8 @@ class Enemy{
     if(!this.siegeCell){ this.state='HUNT'; return; }
     const [bx,bz]=this.siegeCell;
     if(grid[gi(bx,bz)]!==G_BARR){ this.state='HUNT'; this.siegeCell=null; return; }
-    if(safetyDoor?.key.has(gi(bx,bz))&&this.type!=='manager'){          // stay quiet and it loses interest
-      if(player.noiseLevel>.15&&dist2d(this.x,this.z,player.x,player.z)<8)this.siegeAt=game.time;
+    if(doorAt(gi(bx,bz))&&this.type!=='manager'){          // stay quiet and it loses interest
+      if(Lobby.hears()>.15&&dist2d(this.x,this.z,player.x,player.z)<9)this.siegeAt=game.time;
       if(game.time-(this.siegeAt||game.time)>13){ this.bored=game.time+18; this.noiseMemT=-99; this.wanderT=0; this.state='WANDER'; this.siegeCell=null; return; } }
     const [wx,wz]=cellToWorld(bx,bz); this.face(wx-this.x,wz-this.z,dt);
     if(this.siegeW>0){ this.siegeW-=dt; if(this.siegeW<=0)damageBarricadeAt(bx,bz,dmg); }
@@ -2115,7 +2114,7 @@ class Enemy{
     if(this.hostile()&&fresh){ this.state='SEEKNOISE';
       if(dist2d(this.x,this.z,this.noiseX,this.noiseZ)<1.4){ this.noiseMemT=-99; }
       // hunt the SOUND. if close to player and player noisy, flow-chase
-      if(dist2d(this.x,this.z,player.x,player.z)<9&&player.noiseLevel>0.15){ this.followFlow(d.speed*1.15); }
+      if(dist2d(this.x,this.z,player.x,player.z)<9&&Lobby.hears()>0.15){ this.followFlow(d.speed*1.15); }
       else this.seek(this.noiseX,this.noiseZ,d.speed,dt);
     } else { this.state='WANDER'; this.wanderTick(dt,d.speed*0.4); }
   }
@@ -2142,7 +2141,7 @@ class Enemy{
     if(this.stepT>1.6){ this.stepT=0; emitNoise(this.x,this.z,40,0.4,'managerStep'); AudioEngine.shot(0.09,dist2d(this.x,this.z,player.x,player.z)); }
     if(this.state==='SIEGE'){ this.siegeTick(dt,999); return; } // one-hit barricades
     const fresh=game.time-this.noiseMemT<10;
-    if(this.canSeePlayer()||fresh||dist2d(this.x,this.z,player.x,player.z)<14){ this.state='HUNT'; this.followFlow(d.speed); }
+    if(this.canSeePlayer()||fresh||dist2d(this.x,this.z,player.x,player.z)<14&&(!Lobby.safe()||game.time>Lobby.calm)){ this.state='HUNT'; this.followFlow(d.speed); }
     else this.wanderTick(dt,d.speed*0.6);
     if(dist2d(this.x,this.z,player.x,player.z)<10)addFear(dt*7);
   }
@@ -2163,7 +2162,7 @@ class Enemy{
       return; }
     if(this.state==='SIEGE'){ this.siegeTick(dt,d.barrDmg); return; }
     const fresh=game.time-this.noiseMemT<9;
-    if(this.canSeePlayer()||fresh||dist2d(this.x,this.z,player.x,player.z)<16){
+    if(this.canSeePlayer()||fresh||dist2d(this.x,this.z,player.x,player.z)<16&&!Lobby.safe()){
       this.state='HUNT'; this.followFlow(d.speed*(this.repaired?1.35:1));
       this.clankT=(this.clankT||0)-dt;
       if(this.clankT<=0){ this.clankT=1.3+Math.random()*0.8; emitNoise(this.x,this.z,18,0.35,'clank');
@@ -2366,6 +2365,7 @@ function spawnPopulation(rng,floorIdx,biome){
   };
   // ---- named SCP levels have bespoke populations ----
   switch(biome){
+    case 'NEZER':  siteLoot(rng); spawnAt('worker',4,e=>{e.passive=true;}); spawnAt('stocker',2); return;
     case 'LV000':  spawnAt('worker',8,e=>{e.passive=true;}); return;
     case 'FLOODED': spawnAt('assembler',4); spawnAt('stocker',3); return;
     case 'LV020':  spawnAt('crawler',4); spawnAt('stocker',2,variant); return;
@@ -2417,7 +2417,9 @@ function spawnNightWave(){
 @@INCLUDE:table.js@@
 @@INCLUDE:fire.js@@
 @@INCLUDE:gate.js@@
+@@INCLUDE:lobby.js@@
 @@INCLUDE:nezer.js@@
+@@INCLUDE:site.js@@
 @@INCLUDE:hub.js@@
 // ================================ SECTION 10: PLAYER =======================
 const player={
@@ -4252,7 +4254,7 @@ function nezerReset(){ nezer=null; }
 // black-site materials, built per room (disposed with the floor)
 function _nezerMats(){
   const M={
-    tile:new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:0.35,metalness:0.2,envMapIntensity:0.5}),
+    tile:surf('vct',{m:1.83,tint:0xe9f0f4,refl:1,rough:.6,grime:.7}),
     frame:new THREE.MeshStandardMaterial({map:TX.metal,color:0x141418,roughness:0.5,metalness:0.8}),
     glass:new THREE.MeshStandardMaterial({color:0x05070a,roughness:0.05,metalness:0.3,
       transparent:true,opacity:0.17,envMapIntensity:.7}),
@@ -4272,48 +4274,15 @@ function _nezerMats(){
 function buildNezerRoom(rng){
   // against a side wall, out of the aisles, with the floor in front of its door kept clear
   const w=14,d=14;
-  const x0=rng()<.5?0:GRID_W-w, z0=32;for(let x=Math.max(1,x0);x<Math.min(GRID_W-1,x0+w);x++)for(let z=z0-5;z<z0+d+2;z++)grid[gi(x,z)]=G_WALK;
+  const x0=37,z0=13,win=[];for(const x of[37,50])for(let z=17;z<=22;z++)win.push(gi(x,z));
   for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++){
+    if(win.includes(gi(x,z)))continue;
     if(x===x0||x===x0+w-1||z===z0||z===z0+d-1)grid[gi(x,z)]=G_WALL;
     else grid[gi(x,z)]=G_WALK;   // clear any shelving that generated inside
   }
   grid[gi(x0+(w>>1),z0)]=G_WALK; grid[gi(x0+(w>>1)+1,z0)]=G_WALK;   // doorway
-  // evict what the store already built inside the footprint — shelving,
-  // crates, loot, fixtures. The room replaces them wholesale. Architecture
-  // (floor/ceiling/water, all origin-centered and huge) is size-guarded.
-  const [wxa,wza]=cellToWorld(x0,z0), [wxb,wzb]=cellToWorld(x0+w-1,z0+d-1);
-  const rx0=Math.min(wxa,wxb)-0.5,rx1=Math.max(wxa,wxb)+0.5,rz0=Math.min(wza,wzb)-5.5,rz1=Math.max(wza,wzb)+2.5;   // the footprint, plus the approach
-  const inR=(x,z)=>x>=rx0&&x<=rx1&&z>=rz0&&z<=rz1;
-  const keep=new Set();
-  enemies.forEach(e=>['mesh','g','group','detail','root'].forEach(k=>e[k]&&keep.add(e[k])));
-  const tp=new THREE.Vector3(),tq=new THREE.Quaternion(),ts=new THREE.Vector3(),tm=new THREE.Matrix4();
-  [...world.children].forEach(o=>{
-    if(o.isInstancedMesh){
-      let dirty=false;
-      for(let i=0;i<o.count;i++){ o.getMatrixAt(i,tm); tm.decompose(tp,tq,ts);
-        if(inR(tp.x,tp.z)){ ts.set(0,0,0); tm.compose(tp,tq,ts); o.setMatrixAt(i,tm); dirty=true; } }
-      if(dirty)o.instanceMatrix.needsUpdate=true;
-    } else if(!keep.has(o)&&inR(o.position.x,o.position.z)&&o.position.y<CFG.wallH+0.5){
-      if(o.isMesh&&o.geometry){
-        if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
-        if(o.geometry.boundingSphere.radius>9)return;   // architecture stays
-        world.remove(o);
-      } else if(o.isGroup){
-        const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new THREE.Vector3());
-        if(Math.max(sz.x,sz.z)>9)return;
-        world.remove(o);
-      }
-    }
-  });
-  for(let i=pickups.length-1;i>=0;i--){ const p=pickups[i];
-    if(inR(p.x,p.z)){ p.taken=true; p.mesh&&world.remove(p.mesh); pickups.splice(i,1); } }
-  for(let i=barricades.length-1;i>=0;i--){ const bb=barricades[i];
-    if(!bb.isSafetyDoor&&inR(bb.x,bb.z)){ bb.mesh&&world.remove(bb.mesh); barricades.splice(i,1); } }
-  for(let i=interactables.length-1;i>=0;i--){ const it=interactables[i];
-    if(typeof it.x==='number'&&inR(it.x,it.z))interactables.splice(i,1); }
   const [cx,cz]=cellToWorld(x0+(w>>1),z0+(d>>1));
-  for(const e of enemies)if(inR(e.x,e.z))relocate(e,cx,cz,14);nezerDress(cx,cz,w,d);
-  Phys.loose=Phys.loose.filter(p=>{const m=p.m.elements,hit=inR(m[12],m[14]);if(hit&&p.cl)p.cl.items=p.cl.items.filter(q=>q!==p);return !hit});
+  for(const e of enemies)if(Math.abs(e.x-cx)<8&&Math.abs(e.z-cz)<8)relocate(e,cx,cz,14);nezerDress(cx,cz,w,d);
   const M=_nezerMats();
   // black tile floor + ceiling sheet
   const fl=new THREE.Mesh(geo(new THREE.PlaneGeometry(w-1.6,d-1.6)),M.tile);
@@ -4321,9 +4290,6 @@ function buildNezerRoom(rng){
   // black ceiling vents
   for(const [ox,oz] of [[-3,-3],[3,-3],[-3,3],[3,3]]){
     const v=_box(1.2,0.1,1.2,M.vent,cx+ox,4.07,cz+oz); world.add(v); }
-  // hanging black fog volume
-  const fog=new THREE.Mesh(geo(new THREE.BoxGeometry(w-2,CFG.wallH-0.6,d-2)),M.fog);
-  fog.position.set(cx,CFG.wallH/2,cz); world.add(fog);
   // containment frame: four corner columns + top rails
   for(const [ox,oz] of [[-2.2,-2.2],[2.2,-2.2],[-2.2,2.2],[2.2,2.2]])
     world.add(_box(0.3,3.4,0.3,M.frame,cx+ox,1.7,cz+oz));
@@ -4376,7 +4342,6 @@ function buildNezerRoom(rng){
     glass:{hp:100,taps:0,tapT:0,cracks,panes,lid,cells,broken:false},
     agitation:0,watchT:0,sparkT:0,door:nezerDoor([[x0+(w>>1),z0],[x0+(w>>1)+1,z0]],cx+.5,cz-7),
   };nezerDoorFrame(0);
-  subtitle('This room does not appear on the floor plan.','#a04ae8',4);
 }
 
 // crowbar tap on the glass — called from the melee hook
@@ -4434,7 +4399,7 @@ function nezerUpdate(dt){
         subtitle('The safety door releases itself. Nothing authorized that.','#ff9a5a',3); }
     }
   }
-  const nearRoom=dist2d(player.x,player.z,r.cx,r.cz)<9;
+  const nearRoom=dist2d(player.x,player.z,r.cx,r.cz)<9;siteFrame(dt);
   // chaotic environment: discharge sparks, disorientation wobble, drift
   if(r.state==='CHAOTIC'){
     nezer.sparkT-=dt;
@@ -4446,7 +4411,7 @@ function nezerUpdate(dt){
   }
   if(!e.freed){
     // provocations
-    if(nearRoom&&playerCanSee(e.x,e.z)){ nezer.watchT+=dt;      // extended observation
+    if(e.a&&e.a.near&&e.a.seen&&!(e.sleep>0)){ nezer.watchT+=dt*(e.a.gallery?.6:1);      // extended observation
       if(nezer.watchT>10){ nezer.watchT=0; nezer.agitation+=25;
         subtitle('It is aware of the observation schedule.','#a04ae8',3); } }
     else nezer.watchT=Math.max(0,nezer.watchT-dt*0.5);
@@ -4464,9 +4429,7 @@ function nezerUpdate(dt){
       if(g.hp<=0)nezerBreach();
     }
   } else {
-    // BREACHED: fatal aggression. It does not path. It closes.
-    const dx=player.x-e.x,dz=player.z-e.z,l=Math.hypot(dx,dz)||1;
-    e.x+=dx/l*6.2*dt; e.z+=dz/l*6.2*dt;
+    nezerHunt(dt);const l=dist2d(e.x,e.z,player.x,player.z);
     addFear(dt*12);
     if(l<1.3&&!cheats.unseen)die('nezer');                                              // instant death
   }
@@ -5777,7 +5740,7 @@ function tryGrabCrate(){                              // G: pick up or let go of
 function damageBarricadeAt(cx,cz,dmg){
   const b=barricades.find(b=>b.welded&&b.cx===cx&&b.cz===cz);
   if(!b)return;
-  if(b.isSafetyDoor){emitNoise(b.x,b.z,20,.6,'barricadeHit');Gate.hit(dmg);return}
+  if(b.isSafetyDoor){emitNoise(b.x,b.z,20,.6,'barricadeHit');(b.door||Gate).hit(dmg);return}
   b.hp-=dmg; emitNoise(b.x,b.z,20,0.6,'barricadeHit'); AudioEngine.click(150,0.25);
   b.mesh.scale.setScalar(0.9+0.1*(b.hp/b.max));
   if(b.hp<=0){ grid[gi(cx,cz)]=G_WALK; world.remove(b.mesh);
@@ -6205,7 +6168,7 @@ const ELEV_MENU_GROUPS=[
  {label:'RETAIL WING',items:['ARMORY','COLD','WRONG','CHECKOUTS','SEASONAL','LV011','LV090','LV222','LV234']},
  {label:'STAFF CORRIDORS',items:['YELLOW_HALL','EMPLOYEE_MAZE','LV000','HYPER','LV2000','LV333','LV777','LV999']},
  {label:'SERVICE TUNNELS',items:['BACKROOMS','BACKWATER','LV515','LV045','LV12245','LV808']},
- {label:'RESTRICTED',items:['LV404','LV666','LVAPO0','SCORCH']}
+ {label:'RESTRICTED',items:['NEZER','LV404','LV666','LVAPO0','SCORCH']}
 ];
 function apoUnlocked(){ return cheats.allFloors||cheats.pass||(inv.counts.realitykey||0)>0||(inv.counts.wrongcard||0)>0; }
 function openElevatorMenu(){
@@ -6713,7 +6676,7 @@ function tick(now){
     if(typeof apoUpdate==='function')apoUpdate(dt);
     if(typeof generatorFxUpdate==='function')generatorFxUpdate(dt);
     if(typeof nezerUpdate==='function')nezerUpdate(dt);
-    if(typeof safetyDoorUpdate==='function')safetyDoorUpdate(dt);
+    if(typeof safetyDoorUpdate==='function')safetyDoorUpdate(dt);Slide.update(dt);
     if(typeof leaperPanelUpdate==='function')leaperPanelUpdate(dt);
     if(typeof realityPillarUpdate==='function')realityPillarUpdate(dt);
   }
@@ -8171,7 +8134,7 @@ function branchDress(k,rng,ceil){
  if(!outside&&k!=='LV404'){
   let title=LEVEL_META[k],w=5.84;
   for(let dx of [-2.52,2.52])pipe('wires',black,dx,4.56,17,.024,.88);
-  plaque(title.name,'LEVEL '+title.lv+'    /    '+title.clazz,0,17,3.62,w)
+  plaque(title.name,'LEVEL '+title.lv+'    /    '+title.clazz,0,Lobby.out?9.4:17,3.62,w)
  }
  switch(k){
  case 'ARMORY':

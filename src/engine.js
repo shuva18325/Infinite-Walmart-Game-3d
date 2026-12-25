@@ -143,6 +143,7 @@ function volSample(x,z){if(!Vol.EA)return 1;const i=Math.max(0,Math.min(VOL_W-1,
 // ---- mood: colour and strength of light per floor -----------------------------
 // lamp colour, bounce colour, fog colour, fog density, lamp strength, ambient strength, grade [lift, gain, saturation]
 const MOOD={
+  NEZER:[0xe4efff,0xa9b6c6,0x161b22,.016,.78,.62],
   RETAIL:[0xf2f7ff,0xdfe3df,0x8d9a9e,.010,1,1],ARMORY:[0xffe2b0,0xc99c66,0x4a3521,.016,.75,.7],BACKROOMS:[0xe4ffd8,0x9fae95,0x222b24,.022,.65,.75],
   COLD:[0xdff2ff,0xb5cfdf,0x9fb9c6,.020,1,.9],YELLOW_HALL:[0xfff3cf,0xe3cf9a,0x8d7f52,.018,.95,1.0],EMPLOYEE_MAZE:[0xe9f2ff,0xaebccb,0x39434e,.017,.8,.95],
   SEASONAL:[0xffd8c0,0xb58676,0x2c1713,.022,.7,.8],WRONG:[0xffe6dc,0xe0b9ab,0xb08d84,.021,1.05,1.05],CHECKOUTS:[0xe6fff4,0xc2d6cd,0x71877f,.018,.95,.95],
@@ -320,6 +321,7 @@ const BUILD={
   LV999:{f:['marble',3.2,{refl:1,tint:0xf0cf8e}],w:['plaster',3,{tint:0xf0cb82,grime:.25,band:[[0,1.15,0x6f4a1f,.4]]}],c:['dropceil',1.22,{tint:0xffe3a8,grime:.2}],trim:0x7a5420},
   LVAPO0:{f:['marble',3.4,{refl:1,tint:0xf3d9a4}],w:['marble',3.4,{}],c:['deck',2.6,{}]},
   LVAPO:{f:['asphalt',4,{refl:1,wet:.5,grime:.7,free:1}],w:['redbrick',2.6,{grime:1.2}],c:['deck',2.6,{}]},
+  NEZER:{f:['polished',3.2,{tint:0x8f959b,refl:1,rough:.85}],w:['concwall',3.4,{tint:0xbfc5ca,grime:.8,band:[[0,1.16,0x262a33,.5],[1.16,1.22,0x7a55d8,.4]]}],c:['dropceil',1.22,{tint:0xc9d0d6,grime:.7}],trim:0x15181c},
   SCORCH:{f:['sand',4.5,{free:1,tint:0xd6a071}],w:['stone',3.2,{}],c:['deck',2.6,{}]}};
 function shellMat(k){const [id,m,o]=(BUILD[game.biome]||BUILD.RETAIL)[k];return surf(id,{m,...o})}
 function finishWalls(){

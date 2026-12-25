@@ -9,21 +9,26 @@ function artNezerEntity(){
   g.updateMatrixWorld(true);const m=new THREE.SkinnedMesh(q,coat(0x0c0909,.24,.42,{side:THREE.DoubleSide,envMapIntensity:1.5}));g.add(m);m.bind(new THREE.Skeleton(bones),new THREE.Matrix4());m.frustumCulled=false;m.castShadow=true;
   const b=n=>bones[F.bones.indexOf(n)],[chest,head,hl,hr,la,lf,ra,rf,lc,rc,pl,pr]=['n8','n17','n20','n23','n10','n11','n14','n15','n9','n13','n19','n22'].map(b);
   // t seconds, ph stride, go 0-1 walking, reach 0-1 hands up on the glass, slam 0-1, hy/hp/tilt head, w 0-1 frenzy
-  g.userData.pose=({t=0,ph=0,go=0,reach=0,slam=0,hy=0,hp=0,tilt=0,w=0})=>{const S=Math.sin,j=(a,k)=>w*a*(S(t*(23+k*7))*.6+S(t*(41+k*5)+k)*.4),st=S(ph)*go,slide=S(t*.62)*.20*reach;
+  g.userData.pose=({t=0,ph=0,go=0,reach=0,slam=0,hy=0,hp=0,tilt=0,w=0,low=0})=>{const S=Math.sin,j=(a,k)=>w*a*(S(t*(23+k*7))*.6+S(t*(41+k*5)+k)*.4),st=S(ph)*go,slide=S(t*.62)*.20*reach;
     chest.rotation.set(.05*S(t*1.3)+.15*reach+.30*slam+.12*go+j(.10,1),.12*st,.045*S(t*.8)+.05*st+j(.08,2));head.rotation.set(hp-.10*reach-.12*go+j(.2,3),hy+j(.25,4),tilt+j(.3,5));
-    for(const [h,p,k] of[[hl,pl,1],[hr,pr,-1]]){h.rotation.set(k*st*.48+j(.10,k),0,k*.02*S(t*.7));p.rotation.set(k*st*.12,0,0);h.scale.y=1-.13*Math.max(0,k*Math.cos(ph))*go}
+    for(const [h,p,k] of[[hl,pl,1],[hr,pr,-1]]){h.rotation.set(k*st*.48+j(.10,k)-low*1.25,0,k*(.02*S(t*.7)+low*.30));p.rotation.set(k*st*.12,0,0);h.scale.y=1-.13*Math.max(0,k*Math.cos(ph))*go}
     for(const [u,f,c,k] of[[la,lf,lc,1],[ra,rf,rc,-1]]){const free=1-reach;c.rotation.z=k*(.05*S(t*1.3)+.10*reach);
       u.rotation.set(-.76*reach+k*st*-.5*free+.10*S(t*.9+k)*free+.75*slam+k*slide+j(.22,k+6),0,k*(.06*S(t*.75+k)*free+.10*reach));f.rotation.set(-(.16+.10*S(t*1.4+k*1.7))*free-1.72*reach-.35*go*free+.35*slam-k*slide*.6+j(.35,k+8),0,-k*.12*reach)}};
   g.userData.head=head;g.userData.pose({});return g;
 }
+// out of the glass: down the corridors after you, and through any door in the way
+function nezerHunt(dt){const e=nezer.ent,A=e.a||{};e.hitT=(e.hitT||0)-dt;const [cx,cz]=worldToCell(e.x,e.z);let tx=player.x,tz=player.z;
+  if(!losClear(e.x,e.z,player.x,player.z)){let v=flowField[gi(cx,cz)],b=null;for(const [i,j] of[[1,0],[-1,0],[0,1],[0,-1]]){const q=flowField[gi(cx+i,cz+j)];if(q<v){v=q;b=[cx+i,cz+j]}}
+    if(b){const i=gi(...b),d=doorAt(i);if(grid[i]===G_BARR){[tx,tz]=cellToWorld(...b);A.yaw=Math.atan2(tx-e.x,tz-e.z);if(e.hitT<=0){e.hitT=.85;A.slam=1;if(d)d.hit(110);else damageBarricadeAt(...b,110)}return}[tx,tz]=cellToWorld(...b)}}
+  const dx=tx-e.x,dz=tz-e.z,l=Math.hypot(dx,dz)||1,v=Math.min(l,5.1*dt);e.x+=dx/l*v;e.z+=dz/l*v}
 // what it does behind the glass. Called every frame while you are anywhere near.
 function nezerAlive(dt){
   const n=nezer,e=n.ent,r=n.room,A=e.a||(e.a={t:Math.random()*9,ph:0,x:0,z:0,go:0,reach:0,yaw:Math.PI,hy:0,hp:0,tilt:0,tq:0,tT:1,slam:0,sT:2,wx:0,wz:0,wT:0,shake:0});
-  const dx=player.x-e.x-A.x,dz=player.z-e.z-A.z,l=Math.hypot(dx,dz)||1,ry=[Math.sin(player.yaw),Math.cos(player.yaw)],seen=-(dx*ry[0]+dz*ry[1])/l>.5,near=Math.abs(player.x-r.cx+.5)<6.6&&Math.abs(player.z-r.cz+.5)<6.6,rage=e.active&&!e.freed,ease=k=>1-Math.exp(-dt*k),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
-  if(l>32&&!e.freed)return;A.t+=dt;let want=A.yaw,go=0;
+  const dx=player.x-e.x-A.x,dz=player.z-e.z-A.z,l=Math.hypot(dx,dz)||1,ry=[Math.sin(player.yaw),Math.cos(player.yaw)],seen=-(dx*ry[0]+dz*ry[1])/l>.5,inside=Math.abs(player.x-r.cx+.5)<6.6&&Math.abs(player.z-r.cz+.5)<6.6,gallery=!inside&&Math.abs(player.x-r.cx+.5)<11.6&&Math.abs(player.z-r.cz+.5)<4.6,asleep=(e.sleep=Math.max(0,(e.sleep||0)-dt))>0&&!e.freed,near=(inside||gallery)&&!asleep,rage=e.active&&!e.freed&&!asleep,ease=k=>1-Math.exp(-dt*k),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  A.near=near;A.seen=seen;A.gallery=gallery;if(l>32&&!e.freed)return;A.t+=dt*(asleep?.35:1);let want=A.yaw,go=0;
   if(e.freed){want=Math.atan2(dx,dz);go=1;A.ph+=dt*11;e.x+=A.x;e.z+=A.z;A.x=A.z=0}
   else{
-    let tx,tz;if(near){const k=.78/Math.max(Math.abs(dx),Math.abs(dz),.01);const q=(Math.sin(A.t*.83)*.30+Math.sin(A.t*.31+2)*.22)/l;tx=clamp(dx*k-dz*q,-.86,.86);tz=clamp(dz*k+dx*q,-.86,.86)}else{A.wT-=dt;if(A.wT<=0){A.wT=1.6+Math.random()*3;A.wx=(Math.random()-.5)*1.5;A.wz=(Math.random()-.5)*1.5}tx=A.wx;tz=A.wz}
+    let tx,tz;if(near){const k=.78/Math.max(Math.abs(dx),Math.abs(dz),.01);const q=(Math.sin(A.t*.83)*.30+Math.sin(A.t*.31+2)*.22)/l;const wide=Math.abs(dx)>Math.abs(dz);tx=clamp((wide?dx*k:dx*.40)-dz*q,-.92,.92);tz=clamp((wide?dz*.40:dz*k)+dx*q,-.92,.92)}else if(asleep){tx=A.x;tz=A.z}else{A.wT-=dt;if(A.wT<=0){A.wT=1.6+Math.random()*3;A.wx=(Math.random()-.5)*1.5;A.wz=(Math.random()-.5)*1.5}tx=A.wx;tz=A.wz}
     // it is quicker when you are not watching
     const mx=tx-A.x,mz=tz-A.z,m=Math.hypot(mx,mz),v=Math.min(m*3.2,(rage?3.4:near?1.25:.6)*(seen?1:3.4));if(m>.004){A.x+=mx/m*Math.min(m,v*dt);A.z+=mz/m*Math.min(m,v*dt)}go=clamp(v/1.0,0,1)*(m>.05?1:0);A.ph+=dt*(3.2+v*3.4)*(go>.05?1:0);
     want=near?Math.atan2(dx,dz):go>.1?Math.atan2(mx,mz):A.yaw;A.home=m<.24;
@@ -36,8 +41,8 @@ function nezerAlive(dt){
   A.sT-=dt;if(!e.freed&&near&&A.reach>.8&&A.sT<=0){A.sT=rage?.34+Math.random()*.3:2.4+Math.random()*4;A.slam=1;A.shake=1;Mix.play('slam',rage?.5:.34,1.25+Math.random()*.2,{x:e.x+A.x,z:e.z+A.z});if(Math.random()<.4)Mix.play('glass',.10,.55,e);shakeCam(rage?.4:.2);if(!rage)n.agitation+=1.5}
   A.slam*=Math.exp(-dt*7);A.shake*=Math.exp(-dt*5);
   n.glass.panes.forEach((p,i)=>{const h=p.userData.home||(p.userData.home=p.position.clone()),q=Math.sin(A.t*88+i)*A.shake*.022;p.position.set(h.x+(i>1?q:0),h.y,h.z+(i<2?q:0))});
-  const w=e.freed?.35:rage?.5:0,bob=Math.abs(Math.sin(A.ph))*.05*A.go;e.g.position.set(e.x+A.x+(w?Math.sin(A.t*57)*.02:0),bob,e.z+A.z);e.g.rotation.y=A.yaw;
-  e.g.userData.pose({t:A.t,ph:A.ph,go:A.go,reach:A.reach,slam:A.slam,hy:A.hy,hp:A.hp,tilt:A.tilt,w});
+  const w=e.freed?.35:rage?.5:0,bob=Math.abs(Math.sin(A.ph))*.05*A.go;A.low=(A.low||0)+((asleep?1:0)-(A.low||0))*ease(1.6);e.g.position.set(e.x+A.x+(w?Math.sin(A.t*57)*.02:0),bob-A.low*.95,e.z+A.z);e.g.rotation.y=A.yaw;
+  e.g.userData.pose({t:A.t,ph:A.ph,go:A.go,reach:A.reach,slam:A.slam,hy:A.hy,hp:A.hp+A.low*.5,tilt:A.tilt*(1-A.low),w,low:A.low});
 }
 // the way in: one sealed steel door, nowhere near the groceries
 function nezerDoor(cells,x,z){
@@ -57,17 +62,18 @@ function nezerDoorFrame(dt){const d=nezer.door;if(!d)return;if(nezer.glass.broke
 }
 // black cladding, a low black ceiling, cold light at the foot of the glass and a lit screen behind, so you see the shape first
 function nezerDress(cx,cz,w,d){
-  const wall=surf('steelblue',{m:2.1,tint:0x23262b,grime:1.1,metal:.35,rough:.62}),rib=coat(0x101215,.5,.5),cold=flat(0xdff2ff),W=w/2-1.03,D=d/2-1.03,H=4.15,L=w-2,g=joint(world,cx-.5,0,cz-.5),c=joint(world,cx,0,cz);
+  const wall=surf('plaster',{m:2.2,tint:0xe6edf0,grime:.9,rough:.7}),rib=coat(0x2a2f35,.5,.5),cold=flat(0xdff2ff),W=w/2-1.03,D=d/2-1.03,H=4.15,L=w-2,g=joint(world,cx-.5,0,cz-.5),c=joint(world,cx,0,cz);
   // the room is even-sized, so its middle sits half a tile off the glass; the doorway is one tile right of that
-  for(const [x,z,ry,door] of[[0,-D,0,1],[0,D,Math.PI,0],[-W,0,Math.PI/2,0],[W,0,-Math.PI/2,0]]){const s=joint(g,x,0,z);s.rotation.y=ry;
-    if(door)for(const [a,b] of[[-L/2,0],[2,L/2]])part(s,geo(new THREE.BoxGeometry(b-a,H,.06)),wall,(a+b)/2,H/2,0);else part(s,geo(new THREE.BoxGeometry(L,H,.06)),wall,0,H/2,0);
-    if(door)block(s,rib,1,3.4,0,2.1,1.5,.12);
-    for(let i=0;i<=8;i++){const u=-L/2+i*L/8;if(door&&u>-.1&&u<2.1)continue;block(s,rib,u,H/2,.07,.10,H,.10)}if(!door)for(const y of[.09,1.35,H-.1])block(s,rib,0,y,.06,L,.09,.09);union(s,.5,.4)}
-  part(g,geo(new THREE.BoxGeometry(L+.1,.08,L+.1)),coat(0x0a0b0c,.9),0,H,0);
+  for(const [x,z,ry,kind] of[[0,-D,0,'door'],[0,D,Math.PI,''],[-W,0,Math.PI/2,'win'],[W,0,-Math.PI/2,'win']]){const s=joint(g,x,0,z),skin=(u,y,w,h)=>part(s,geo(new THREE.BoxGeometry(w,h,.06)),wall,u,y,0);s.rotation.y=ry;
+    // window runs from z -3 to 3 in room space
+    if(kind==='door'){skin(-L/4,H/2,L/2,H);skin(1+L/4,H/2,L/2-2,H);block(s,rib,1,3.4,0,2.1,1.5,.12)}else if(kind==='win'){skin(-4.5,H/2,3,H);skin(4.5,H/2,3,H);skin(0,.43,6,.86);skin(0,3.63,6,1.06)}else skin(0,H/2,L,H);
+    for(let i=0;i<=8;i++){const u=-L/2+i*L/8;if(kind==='door'&&u>-.1&&u<2.1||kind==='win'&&Math.abs(u)<2.9)continue;block(s,rib,u,H/2,.07,.10,H,.10)}if(!kind)for(const y of[.09,1.35,H-.1])block(s,rib,0,y,.06,L,.09,.09);union(s,.5,.4)}
+  part(g,geo(new THREE.BoxGeometry(L+.1,.08,L+.1)),coat(0xc9d1d6,.9),0,H,0);
+  for(const x of[-3.9,3.9])for(const z of[-3.4,0,3.4])part(c,geo(new THREE.BoxGeometry(1.1,.05,2.4)),cold,x-.5,H-.06,z-.5);
   for(const [x,z,a,b] of[[0,-2.32,4.2,.05],[0,2.32,4.2,.05],[-2.32,0,.05,4.2],[2.32,0,.05,4.2]]){part(c,geo(new THREE.BoxGeometry(a,.035,b)),cold,x,.05,z);part(c,geo(new THREE.BoxGeometry(a,.035,b)),cold,x*.86,3.18,z*.86)}
-  for(const [y,z,i] of[[2.7,-1.6,2.6],[1.3,1.2,1.0]]){const l=new THREE.PointLight(0xd6ecff,i,8.5,1.5);l.position.set(0,y,z);c.add(l)}
+  for(const [y,z,i] of[[3.0,-3.6,5.5],[3.0,2.6,5.0]]){const l=new THREE.PointLight(0xe6f3ff,i,12,1.25);l.position.set(0,y,z);c.add(l)}
   const pane=graphic(512,320,(x,w,h)=>{const q=x.createRadialGradient(w*.5,h*.45,10,w*.5,h*.5,300);q.addColorStop(0,'#c9d8dc');q.addColorStop(.55,'#8b9ba0');q.addColorStop(1,'#39444a');x.fillStyle=q;x.fillRect(0,0,w,h);const r=mulberry32(8);for(let i=0;i<220;i++){x.fillStyle=`rgba(18,22,22,${r()*.13})`;x.beginPath();x.ellipse(r()*w,r()*h,8+r()*60,3+r()*26,r()*3,0,7);x.fill()}for(let i=0;i<26;i++){x.fillStyle=`rgba(12,14,14,${.1+r()*.25})`;const u=r()*w;x.fillRect(u,r()*h*.4,1+r()*3,40+r()*200)}x.fillStyle='#0c0f10';for(const u of[.25,.5,.75])x.fillRect(u*w-3,0,6,h);x.fillRect(0,h*.5-3,w,6)});
-  const lit=sign(c,flat(0xffffff,{map:pane}),0,2.06,D-.62,7.6,3.9,Math.PI);lit.material.color.setScalar(2.7);for(const [x,y,a,b] of[[0,4.03,7.8,.12],[0,.10,7.8,.12],[-3.85,2.06,.14,4],[3.85,2.06,.14,4]])block(c,rib,x,y,D-.64,a,b,.12);
+  const lit=sign(c,flat(0xffffff,{map:pane}),0,2.06,D-.62,7.6,3.9,Math.PI);lit.material.color.setScalar(2.1);for(const [x,y,a,b] of[[0,4.03,7.8,.12],[0,.10,7.8,.12],[-3.85,2.06,.14,4],[3.85,2.06,.14,4]])block(c,rib,x,y,D-.64,a,b,.12);
   {const l=new THREE.PointLight(0xc4dce6,3.2,11,1.4);l.position.set(0,2.1,D-1.3);c.add(l)}
   sign(c,stenciled('NEZER','ROOM CLASS   /   DO NOT SCHEDULE','#d8c6ff','#0d0a14',4,false),0,3.72,-2.36,2.0,.5,Math.PI);
 }

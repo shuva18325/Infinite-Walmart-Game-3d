@@ -2,7 +2,7 @@
 // Two steel jaws in front of every freight lift, on every floor. Modelled and baked in Blender
 // (tools/gate_blender.py). The lever works from both sides; the slit is there to look through first.
 let safetyDoor=null;
-function safetyDoorReset(){safetyDoor=null}
+function safetyDoorReset(){safetyDoor=null;Lobby.reset()}
 const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
   stock(){
     if(!this.geo){this.tex=[];this.geo={};
@@ -26,7 +26,7 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
     const beacons=[-1,1].map(k=>{const b=joint(g,k*1.7,3.8,.40),dome=egg(b,flat(0x5a1206),0,0,0,.078,.078,.085,14),beam=joint(b);for(const q of[0,Math.PI]){const m=part(beam,Gate.fan||(Gate.fan=this.cone()),Gate.glow||(Gate.glow=this.beamMat()));m.rotation.y=q;m.castShadow=false}beam.visible=false;return{dome,beam}});
     const light=new THREE.PointLight(0xff5a1e,0,7.5,1.7);light.position.set(0,3.35,1.0);g.add(light);
     const keys=[-1,0,1].map(x=>worldToCell(...at(x,2))),d=safetyDoor={cx:wx,cz:wz,g,up,low,wheels,levers,beacons,light,cells:keys,key:new Set(keys.map(k=>gi(...k))),at,angle,p:1,lock:0,target:1,vel:0,hp:this.max,broken:false,jolt:0,say:0};
-    for(const [x,z] of keys){const [ax,az]=cellToWorld(x,z);barricades.push({mesh:g,cx:x,cz:z,x:ax,z:az,hp:1e9,max:1e9,welded:false,grabbable:false,isSafetyDoor:true})}
+    for(const [x,z] of keys){const [ax,az]=cellToWorld(x,z);barricades.push({mesh:g,cx:x,cz:z,x:ax,z:az,hp:1e9,max:1e9,welded:false,grabbable:false,isSafetyDoor:true})}Doors.push(d);d.hit=v=>this.hit(v);
     volStamp(wx,wz,4.2,.5,2.7,4.1,angle);
     // look at the gate and hold E, from either side
     const use=(x,z,r)=>{const [ix,iz]=at(x,z);interactables.push({x:ix,z:iz,r,dur:.45,prompt:'',aim:[wx,wz],getPrompt:()=>d.broken?(this.parts()?'Fix the gate [hold E]  2 bolts, 1 pipe':'Gate is broken. Needs 2 bolts and 1 pipe'):(d.target?'Close the gate [hold E]':'Open the gate [hold E]'),canUse:()=>!d.broken||this.parts(),onDone:()=>this.lever()})};
@@ -35,10 +35,11 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
   cone(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.05,-.62,.5,2.3,.62,.5,2.3,.62,-.5,2.3,-.62,-.5,2.3],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([.5,0,0,1,1,1,1,1,0,1],2));g.setIndex([0,1,2,0,3,4,0,2,3,0,4,1]);return g},
   beamMat(){const [c,x]=_cvWH(64,64),q=x.createLinearGradient(0,64,0,0);q.addColorStop(0,'#ff7a35');q.addColorStop(.25,'#8a2c0c');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,64,64);const k=x.createLinearGradient(0,0,64,0);k.addColorStop(0,'#000');k.addColorStop(.5,'#0000');k.addColorStop(1,'#000');x.fillStyle=k;x.fillRect(0,0,64,64);const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});fixedAssets.add(m);return m},
   set(open){const d=safetyDoor;if(!d||d.broken)return;d.target=d.p=open?1:0;d.lock=open?0:1;d.vel=0;this.cells();this.pose()},
-  lever(){const d=safetyDoor;if(!d)return;
+  lever(quiet){const d=safetyDoor;if(!d)return;
+    if(!d.broken&&!d.target&&!quiet){const o=Lobby.out;if(o&&!o.broken&&(o.open||o.p>0)){if(o.open)Slide.shut(o);d.want=5;Mix.play('switch',.4,.55);subtitle('One door at a time. Cycling.','#ffd98a',2.2);return}}
     if(d.broken){inv.counts.bolts-=2;inv.counts.pipe-=1;refreshHotbar();d.broken=false;d.hp=this.max*.7;d.target=0;Mix.play('reload',.5,.6);emitNoise(d.cx,d.cz,16,.7,'weld');subtitle('The gate holds again. For now.','#8fe0b0',3);return}
     d.target=d.target?0:1;d.vel=0;Mix.play('switch',.4,.55);Mix.play('slide',.3,.7,{x:d.cx,z:d.cz});emitNoise(d.cx,d.cz,14,.6,'gate');Guide.gateUsed=1},
-  sealed(x,z){const e=elevatorInfo;return !!e&&this.shut()&&Math.abs(x-e.x)<2.1&&Math.abs(z-e.z)<2.1},
+  sealed(x,z){return Lobby.zone(x,z)},
   shut(){return safetyDoor&&safetyDoor.p<.7},
   cells(){const d=safetyDoor,on=d.p<.7;for(const [x,z] of d.cells){const i=gi(x,z);if(on&&grid[i]===G_WALK)grid[i]=G_BARR;if(!on&&grid[i]===G_BARR)grid[i]=G_WALK}for(const b of barricades)if(b.isSafetyDoor)b.welded=on},
   inside(o,m=.28){const d=safetyDoor,dx=o.x-d.cx,dz=o.z-d.cz,c=Math.cos(d.angle),s=Math.sin(d.angle);return Math.abs(dx*c-dz*s)<1.3&&Math.abs(dx*s+dz*c)<.3+m},
@@ -53,7 +54,8 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
       if(['ghost','specter'].includes(e.type))continue;if(d.p<.55){chips(V3(e.x,1.1,e.z),e.rig?.o.plastic?'dust':'blood',14);Mix.play('slam',.7,.7,e);e.provoked=true;e.hurt(999)}}}
 };
 function safetyDoorUpdate(dt){
-  const d=safetyDoor;if(!d)return;const was=d.p,near=dist2d(player.x,player.z,d.cx,d.cz);d.jolt=Math.max(0,d.jolt-dt*2.6);
+  const d=safetyDoor;if(!d)return;if(d.want>0){d.want-=dt;const o=Lobby.out;if(o.p===0&&!o.open||o.broken){d.want=0;Gate.lever(true)}else if(d.want<=0){d.want=0;subtitle('The outer door will not close. Something is in it.','#ff9a80',3)}}
+  const was=d.p,near=dist2d(player.x,player.z,d.cx,d.cz);d.jolt=Math.max(0,d.jolt-dt*2.6);
   if(!d.broken&&d.target){if(d.lock>0){d.lock=Math.max(0,d.lock-dt*2.6);if(!d.lock)Mix.play('slam',.22,1.5,{x:d.cx,z:d.cz})}else if(d.p<1){d.vel=Math.min(1,d.vel+dt*2.4);d.p=Math.min(1,d.p+dt*d.vel*.95);if(d.p===1)Mix.play('slam',.3,1.1,{x:d.cx,z:d.cz})}}
   else if(!d.broken){if(d.p>0){d.vel=Math.min(2.6,d.vel+dt*3.4);d.p=Math.max(0,d.p-dt*d.vel*.8);if(d.p<.85)Gate.crush();if(d.p===0){Mix.play('slam',.62,.6,{x:d.cx,z:d.cz});if(near<7)shakeCam(.45);const c=Math.cos(d.angle),s=Math.sin(d.angle);for(const k of[-.8,0,.8])chips(V3(d.cx+k*c,.12,d.cz-k*s),'dust',4)}}
     else if(d.lock<1){d.lock=Math.min(1,d.lock+dt*2.6);if(d.lock===1)Mix.play('switch',.4,.5,{x:d.cx,z:d.cz})}}
@@ -64,4 +66,4 @@ function safetyDoorUpdate(dt){
   d.beacons.forEach((b,i)=>{b.beam.visible=d.glow>.03;b.beam.rotation.y=d.spin*(i?-1:1)+i;b.dome.material.color.setRGB(.36+1.1*d.glow,.06+.34*d.glow,.02+.08*d.glow)});if(Gate.glow)Gate.glow.opacity=.26*d.glow;d.light.intensity=d.glow*(1.5+1.1*Math.sin(d.spin*2));
 }
 // the lift arrives sealed anywhere that something might be waiting
-function gateArrive(){if(!safetyDoor)return;const quiet=safeFloor();Gate.set(quiet);if(!quiet&&!Guide.gateUsed)setTimeout(()=>{if(safetyDoor&&!safetyDoor.target)subtitle('Look through the slit first. Hold '+(Input.mobile?'USE':'E')+' to open the gate.','#ffd98a',5)},2600)}
+function gateArrive(){if(!safetyDoor)return;const quiet=safeFloor();Gate.set(quiet);Lobby.arrive();if(!quiet&&!Guide.gateUsed)setTimeout(()=>{if(safetyDoor&&!safetyDoor.target)subtitle('Hold '+(Input.mobile?'USE':'E')+' to open the gate. Check the screen in the lobby before the second door.','#ffd98a',6)},2600)}

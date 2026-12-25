@@ -61,6 +61,7 @@ function planter(x,z,w,r,kind,s=1){
 }
 // kit: columns, clusters (name:weight), litter count, ceiling kind, wall hangings
 const KIT={
+  NEZER:{n:0,c:'',lit:55,wall:'',ceil:'drop'},
   RETAIL:{n:16,c:'boxes3 pallet3 dollyboxes2 wet1',lit:70,wall:'racks doors posters boxes',col:0},ARMORY:{n:20,c:'crates3 pallet2 barrels1 cart2',lit:60,wall:'racks doors',col:1},
   BACKROOMS:{n:26,c:'pallet4 boxes3 trash2 rack2 bags1 dollyboxes1',lit:150,wall:'racks doors pipes',col:1},COLD:{n:24,c:'pallet4 crates3 cart2 rack2',lit:40,wall:'racks doors',col:1},
   YELLOW_HALL:{n:13,c:'chairs3 wheelchair1 table2 trash1',lit:46,wall:'',ceil:'drop'},EMPLOYEE_MAZE:{n:16,c:'chairs2 boxes2 rack2 cart1 trash1',lit:110,wall:'doors posters',ceil:'drop'},

@@ -46,7 +46,7 @@ function write(p){                          // body -> whatever draws it
   if(p.item){p.item.x=p.item.it.x=c.x;p.item.z=p.item.it.z=c.z}
 }
 // ---- the walls, only where something is moving ------------------------------------
-function cellTop(i){const g=grid[i];if(g===G_WALL)return 5.2;if(g===G_BARR)return safetyDoor?.key.has(i)?5:1.45;const t=Vol.top[i];return g===G_SHELF?(t>.15?Math.min(t,3.2):2.5):t>.15?Math.min(t,2.2):1}
+function cellTop(i){const g=grid[i];if(g===G_WALL)return 5.2;if(g===G_BARR)return doorAt(i)?5:1.45;const t=Vol.top[i];return g===G_SHELF?(t>.15?Math.min(t,3.2):2.5):t>.15?Math.min(t,2.2):1}
 function walls(){
   for(const p of Phys.list){const b=p.body;if(b.sleepState===2)continue;const r=Math.ceil(Math.max(p.half.x,p.half.z)+.3+b.velocity.length()*.05),[cx,cz]=worldToCell(b.position.x,b.position.z);
     for(let i=cx-r;i<=cx+r;i++)for(let j=cz-r;j<=cz+r;j++){if(i<0||j<0||i>=GRID_W||j>=GRID_D)continue;const k=gi(i,j),g=grid[k],own=Phys.owner.get(k),want=g!==G_WALK&&!own?.open,s=Phys.cells.get(k);
