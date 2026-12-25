@@ -2194,7 +2194,7 @@ function buildElevatorRoom(rng){
    const a=joint(world,31.96,0,-25);a.rotation.y=-Math.PI/2;entranceArch(a,'FREIGHT LIFT','L  /  STAFF ACCESS',true,true);
   }
   const built=artElevatorCabin(cx,cz),angle=metro||annex?Math.PI:-Math.PI/2;built.cab.rotation.y=angle;
-  elevatorInfo={x:cx,z:cz,busy:false,...built,angle,aperture:1};
+  elevatorInfo={x:cx,z:cz,busy:false,...built,angle};
   for(let ix=-2;ix<=2;ix++)for(let iz=-2;iz<=2;iz++){
    if(Math.abs(ix)===2||iz===-2){
     const [ax,az]=worldToCell(cx+ix*Math.cos(angle)+iz*Math.sin(angle),cz+iz*Math.cos(angle)-ix*Math.sin(angle));
@@ -4449,7 +4449,7 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
     const beacons=[-1,1].map(k=>{const b=joint(g,k*1.7,3.8,.40),dome=egg(b,flat(0x5a1206),0,0,0,.078,.078,.085,14),beam=joint(b);for(const q of[0,Math.PI]){const m=part(beam,Gate.fan||(Gate.fan=this.cone()),Gate.glow||(Gate.glow=this.beamMat()));m.rotation.y=q;m.castShadow=false}beam.visible=false;return{dome,beam}});
     const light=new THREE.PointLight(0xff5a1e,0,7.5,1.7);light.position.set(0,3.35,1.0);g.add(light);
     const keys=[-1,0,1].map(x=>worldToCell(...at(x,2))),d=safetyDoor={cx:wx,cz:wz,g,up,low,wheels,levers,beacons,light,cells:keys,key:new Set(keys.map(k=>gi(...k))),at,angle,p:1,lock:0,target:1,vel:0,hp:this.max,broken:false,jolt:0,say:0};
-    for(const [x,z] of keys){const [ax,az]=cellToWorld(x,z);barricades.push({mesh:g,cx:x,cz:z,x:ax,z:az,hp:1e9,max:1e9,welded:false,grabbable:false,isSafetyDoor:true})}Doors.push(d);d.hit=v=>this.hit(v);
+    for(const [x,z] of keys){const [ax,az]=cellToWorld(x,z);barricades.push({mesh:g,cx:x,cz:z,x:ax,z:az,hp:1e9,max:1e9,welded:false,grabbable:false,isSafetyDoor:true})}Doors.push(d);d.hit=v=>this.hit(v);this.shaft(d);
     volStamp(wx,wz,4.2,.5,2.7,4.1,angle);
     // look at the gate and hold E, from either side
     const use=(x,z,r)=>{const [ix,iz]=at(x,z);interactables.push({x:ix,z:iz,r,dur:.45,prompt:'',aim:[wx,wz],getPrompt:()=>d.broken?(this.parts()?'Fix the gate [hold E]  2 bolts, 1 pipe':'Gate is broken. Needs 2 bolts and 1 pipe'):(d.target?'Close the gate [hold E]':'Open the gate [hold E]'),canUse:()=>!d.broken||this.parts(),onDone:()=>this.lever()})};
@@ -4457,6 +4457,19 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
   parts(){return(inv.counts.bolts||0)>=2&&(inv.counts.pipe||0)>=1},
   cone(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.05,-.62,.5,2.3,.62,.5,2.3,.62,-.5,2.3,-.62,-.5,2.3],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([.5,0,0,1,1,1,1,1,0,1],2));g.setIndex([0,1,2,0,3,4,0,2,3,0,4,1]);return g},
   beamMat(){const [c,x]=_cvWH(64,64),q=x.createLinearGradient(0,64,0,0);q.addColorStop(0,'#ff7a35');q.addColorStop(.25,'#8a2c0c');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(0,0,64,64);const k=x.createLinearGradient(0,0,64,0);k.addColorStop(0,'#000');k.addColorStop(.5,'#0000');k.addColorStop(1,'#000');x.fillStyle=k;x.fillRect(0,0,64,64);const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});fixedAssets.add(m);return m},
+  // ---- riding: the gate is the lift's only door, and the shaft goes by behind the slit ----
+  shaft(d){
+    const T=this.shaftTex||(this.shaftTex=(()=>{const [c,x]=_cvWH(512,1024),r=mulberry32(21);x.fillStyle='#4a4840';x.fillRect(0,0,512,1024);for(let i=0;i<2600;i++){const v=r();x.fillStyle=v<.5?'rgba(18,16,12,'+r()*.22+')':'rgba(150,144,126,'+r()*.10+')';x.fillRect(r()*512,r()*1024,2+r()*40,1+r()*9)}
+        for(let i=0;i<30;i++){const X=r()*512,Y=r()*1024,h=60+r()*260,q=x.createLinearGradient(0,Y,0,Y+h);q.addColorStop(0,'rgba(70,34,12,.55)');q.addColorStop(1,'rgba(70,34,12,0)');x.fillStyle=q;x.fillRect(X,Y,3+r()*16,h)}
+        for(let y=0;y<1024;y+=256){x.fillStyle='#14130f';x.fillRect(0,y,512,7);x.fillStyle='#8a8470';x.fillRect(0,y+7,512,3)}for(const X of[70,430]){x.fillStyle='#1b1c1b';x.fillRect(X-13,0,26,1024);x.fillStyle='#7d8079';x.fillRect(X-4,0,5,1024);for(let y=60;y<1024;y+=128){x.fillStyle='#3a3b37';x.fillRect(X-26,y,52,20)}}x.strokeStyle='#0c0c0b';x.lineWidth=9;for(const X of[238,262,284]){x.beginPath();x.moveTo(X,0);x.bezierCurveTo(X+14,340,X-14,680,X,1024);x.stroke()}
+        const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,.5);t.dispose=()=>{};return t})()),g=joint(d.g,0,0,.62),wall=flat(0xffffff,{map:T});wall.color.setScalar(.5);part(g,geo(new THREE.PlaneGeometry(3.4,3.2)),wall,0,1.6,0).rotation.y=Math.PI;
+    const bar=block(g,flat(0xffe2b0),0,0,-.05,2.1,.09,.03);bar.material.color.multiplyScalar(5);bar.castShadow=false;const glow=new THREE.PointLight(0xffd9a0,0,4.5,1.4);glow.position.set(0,1.6,-1.05);d.g.add(glow);g.visible=false;d.shaft={g,wall,bar,glow,at:Math.random()*6.4,v:0}},
+  // v metres a second, the wall runs upward because you are going down
+  slip(d,dt,v){const s=d.shaft;s.g.visible=true;s.at+=v*dt;this.shaftTex.offset.y=-s.at/6.4;const y=(s.at%6.4)-1.6;s.bar.position.y=y;s.bar.visible=y>.05&&y<3.15;const k=Math.exp(-((y-1.62)**2)*2.2);s.glow.intensity=5*k;s.wall.color.setScalar(.75+1.9*k)},
+  still(d){if(d.shaft){d.shaft.g.visible=false;d.shaft.glow.intensity=0}d.land=0},
+  // returns how long it takes to be shut and locked
+  depart(){const d=safetyDoor;if(!d)return 0;d.ride=0;d.v0=d.p;if(d.broken){d.broken=false;d.hp=this.max*.2;d.p=Math.min(d.p,.8)}d.target=0;d.vel=0;const o=Lobby.out;if(o&&!o.broken&&o.open)Slide.shut(o);if(d.p>0){Mix.play('slide',.4,.7,{x:d.cx,z:d.cz});return .72}return d.lock<1?.3:0},
+  travel(dt){const d=safetyDoor;if(!d)return;for(let n=Math.ceil(dt/.04),i=0;i<n;i++)if(d.p>0||d.lock<1)safetyDoorUpdate(dt/n*1.9);if(d.p>0||d.lock<1)return;d.ride+=dt;this.slip(d,dt,Math.min(9.5,d.ride*22));if(d.glow){d.glow=0;d.beacons.forEach(b=>b.beam.visible=false);d.light.intensity=0}},
   set(open){const d=safetyDoor;if(!d||d.broken)return;d.target=d.p=open?1:0;d.lock=open?0:1;d.vel=0;this.cells();this.pose()},
   lever(quiet){const d=safetyDoor;if(!d)return;
     if(!d.broken&&!d.target&&!quiet){const o=Lobby.out;if(o&&!o.broken&&(o.open||o.p>0)){if(o.open)Slide.shut(o);d.want=5;Mix.play('switch',.4,.55);subtitle('One door at a time. Cycling.','#ffd98a',2.2);return}}
@@ -4477,7 +4490,9 @@ const Gate={z:2.28,W:.78,seam:1.31,up:1.32,down:1.375,max:600,
       if(['ghost','specter'].includes(e.type))continue;if(d.p<.55){chips(V3(e.x,1.1,e.z),e.rig?.o.plastic?'dust':'blood',14);Mix.play('slam',.7,.7,e);e.provoked=true;e.hurt(999)}}}
 };
 function safetyDoorUpdate(dt){
-  const d=safetyDoor;if(!d)return;if(d.want>0){d.want-=dt;const o=Lobby.out;if(o.p===0&&!o.open||o.broken){d.want=0;Gate.lever(true)}else if(d.want<=0){d.want=0;subtitle('The outer door will not close. Something is in it.','#ff9a80',3)}}
+  const d=safetyDoor;if(!d)return;
+  if(d.land>0){d.land-=dt;if(d.land<=0||d.p>.02||d.target&&d.lock<.98){Gate.still(d);Mix.play('ding',.45,.96);Mix.play('slam',.22,.7,{x:d.cx,z:d.cz});shakeCam(.3);if(d.welcome){d.welcome=0;d.target=1;d.vel=0;Mix.play('slide',.3,.7,{x:d.cx,z:d.cz})}}else Gate.slip(d,dt,9.5*Math.min(1,d.land/.6))}
+  if(d.want>0){d.want-=dt;const o=Lobby.out;if(o.p===0&&!o.open||o.broken){d.want=0;Gate.lever(true)}else if(d.want<=0){d.want=0;subtitle('The outer door will not close. Something is in it.','#ff9a80',3)}}
   const was=d.p,near=dist2d(player.x,player.z,d.cx,d.cz);d.jolt=Math.max(0,d.jolt-dt*2.6);
   if(!d.broken&&d.target){if(d.lock>0){d.lock=Math.max(0,d.lock-dt*2.6);if(!d.lock)Mix.play('slam',.22,1.5,{x:d.cx,z:d.cz})}else if(d.p<1){d.vel=Math.min(1,d.vel+dt*2.4);d.p=Math.min(1,d.p+dt*d.vel*.95);if(d.p===1)Mix.play('slam',.3,1.1,{x:d.cx,z:d.cz})}}
   else if(!d.broken){if(d.p>0){d.vel=Math.min(2.6,d.vel+dt*3.4);d.p=Math.max(0,d.p-dt*d.vel*.8);if(d.p<.85)Gate.crush();if(d.p===0){Mix.play('slam',.62,.6,{x:d.cx,z:d.cz});if(near<7)shakeCam(.45);const c=Math.cos(d.angle),s=Math.sin(d.angle);for(const k of[-.8,0,.8])chips(V3(d.cx+k*c,.12,d.cz-k*s),'dust',4)}}
@@ -4489,7 +4504,8 @@ function safetyDoorUpdate(dt){
   d.beacons.forEach((b,i)=>{b.beam.visible=d.glow>.03;b.beam.rotation.y=d.spin*(i?-1:1)+i;b.dome.material.color.setRGB(.36+1.1*d.glow,.06+.34*d.glow,.02+.08*d.glow)});if(Gate.glow)Gate.glow.opacity=.26*d.glow;d.light.intensity=d.glow*(1.5+1.1*Math.sin(d.spin*2));
 }
 // the lift arrives sealed anywhere that something might be waiting
-function gateArrive(){if(!safetyDoor)return;const quiet=safeFloor();Gate.set(quiet);Lobby.arrive();if(!quiet&&!Guide.gateUsed)setTimeout(()=>{if(safetyDoor&&!safetyDoor.target)subtitle('Hold '+(Input.mobile?'USE':'E')+' to open the gate. Check the screen in the lobby before the second door.','#ffd98a',6)},2600)}
+// ridden: you came by lift, so it still has to stop; on a safe floor the gate then opens by itself
+function gateArrive(ridden){if(!safetyDoor)return;const quiet=safeFloor();Gate.set(quiet&&!ridden);if(ridden){safetyDoor.land=.7;safetyDoor.welcome=quiet?1:0;Gate.slip(safetyDoor,0,0)}Lobby.arrive();if(!quiet&&!Guide.gateUsed)setTimeout(()=>{if(safetyDoor&&!safetyDoor.target)subtitle('Hold '+(Input.mobile?'USE':'E')+' to open the gate. Check the screen in the lobby before the second door.','#ffd98a',6)},2600)}
 
 // ================================ SAFETY LOBBIES ================================
 // Every dangerous floor puts a small sealed room between the lift gate and the floor. Two doors, and
@@ -5146,14 +5162,6 @@ function updatePlayer(dt){
 }
 function resolvePlayerCollision(){
   if(cheats.noclip)return;                               // NOCLIP: walk through walls
-  const lift=elevatorInfo;
-  if(lift&&lift.aperture<.45){
-   const dx=player.x-lift.x,dz=player.z-lift.z;
-   const local=dx*Math.sin(lift.angle)+dz*Math.cos(lift.angle);
-   if(local>1.44&&local<2.14&&Math.abs(dx*Math.cos(lift.angle)-dz*Math.sin(lift.angle))<1.9){
-    player.x-=(local-1.44)*Math.sin(lift.angle);player.z-=(local-1.44)*Math.cos(lift.angle)
-   }
-  }
   const r=0.35;
   for(const [ox,oz] of [[r,0],[-r,0],[0,r],[0,-r]]){
     const [cx,cz]=worldToCell(player.x+ox,player.z+oz);
@@ -6304,7 +6312,7 @@ function artElevatorCabin(cx,cz){
  const mat=coat(0x2d4149);block(p,mat,0,3.01,1.936,4.206,.84,.265);
  for(let s of [-1,1]){
   block(p,m,s*1.757,1.411,1.929,.64,2.84,.276);block(p,brass,s*1.451,1.367,1.767,.078,2.644,.063);
-  block(p,mint,s*1.512,1.721,1.768,.027,1.612,.042);block(p,edge,s*1.227,1.33,1.95,.142,2.665,.331);
+  block(p,mint,s*1.512,1.721,1.768,.027,1.612,.042);block(p,m,s*1.227,1.33,1.95,.142,2.665,.331);
   for(let j=0;j<7;j++)block(p,edge,s*.197+(s*1.025),.09,1.7+.05*j,.125,.048,.019);
   block(p,m,s*.994,3.317,0,.66,.135,3.43);
   for(let j=0;j<5;j++)block(p,lit,s*.996,3.232,-1.29+.643*j,.4,.032,.572)
@@ -6318,18 +6326,6 @@ function artElevatorCabin(cx,cz){
  const cardTex=artScpCardTexture();sign(cab,flat(0xffffff,{map:cardTex}),-1.09,1.536,-1.788,.566,.742);
  sign(cab,tape,0,2.605,1.77,2.682,.093,Math.PI);
  for(let j=0;j<8;j++)block(p,j%2?edge:rubber,0,.088,1.64+.066*j,2.4,.031,.053);
- const doors=[];
- for(let s of [-1,1]){
-  const h=joint(cab,1.91*s,0,1.953);h.visible=false;doors.push(h);h.userData.closedX=s*.608;h.userData.openX=s*1.867;
-  block(h,alu,0,1.348,0,1.215,2.676,.138);block(h,m,-s*.548,1.35,-.075,.093,2.62,.066);
-  block(h,brass,s*.432,1.336,-.077,.029,2.614,.031);
-  rounds(h,rubber,0,1.795,-.086,.64,.84,.051,.08);rounds(h,mat,0,1.795,-.118,.527,.729,.035,.061);
-  for(let j=0;j<10;j++)block(h,rubber,0,1.477+.069*j,-.145,.57,.019,.03);
-  sign(h,tape,0,1.078,-.085,1.191,.146,Math.PI);
-  sign(h,stenciled(s===1?'KEEP':'CLEAR','', '#ffe2ae','#141d20',3),0,.858,-.099,.838,.225,Math.PI);
-  for(let j=0;j<5;j++)block(h,edge,0,.209+.103*j,-.09,.813,.048,.049);
-  union(h)
- }
  elevPanelTex=drawElevPanel();
  block(p,rubber,1.796,1.531,.921,.146,1.912,.884);
  const panel=sign(cab,flat(0xffffff,{map:elevPanelTex}),1.716,1.535,.921,.78,1.785,-Math.PI/2);
@@ -6338,7 +6334,7 @@ function artElevatorCabin(cx,cz){
  rounds(call,edge,0,0,0,.327,.716,.083,.05);
  for(let y of [-.134,.134]){hoop(call,mint,0,y,.047,.084,.009);rod(call,m,[0,y,.031],[0,y,.058],.073,.073,24)}
  union(p);
- return {cab,doorL:doors[0],doorR:doors[1],lamp,ceilLight,screen,indicator,panelLights:[indicator],panelMesh:panel}
+ return {cab,lamp,ceilLight,screen,indicator,panelLights:[indicator],panelMesh:panel}
 }
 
 let elevPanelTex=null;
@@ -6438,16 +6434,6 @@ function setElevScreen(txt){
  g.fillStyle='#d8e9e9';g.font='bold 42px Arial';g.fillText(dir?'IN TRANSIT':game.biome==='LV020'?'METRO / 020':'FREIGHT  •  '+LEVEL_META[game.biome].lv,405,84,333);
  g.fillStyle='#7cbeb9';g.font='bold 26px monospace';g.fillText(dir?'STAND CLEAR':'MAX LOAD   3600 KG',406,131);
  g.fillStyle='#03111355';for(let i=0;i<176;i+=4)g.fillRect(0,i,768,1);elevScreenTex.needsUpdate=true
-}
-
-// slide doors: p=0 closed, p=1 open
-function setElevatorDoors(p){
-  const e=elevatorInfo; if(!e||!e.doorL)return;
-  e.aperture=p;e.doorL.visible=e.doorR.visible=(p<.997);
-  if(e.doorL.userData.closedX!==undefined){
-    e.doorL.position.x=lerp(e.doorL.userData.closedX,e.doorL.userData.openX,p);
-    e.doorR.position.x=lerp(e.doorR.userData.closedX,e.doorR.userData.openX,p);
-  }
 }
 
 // ============================================================================
@@ -8672,18 +8658,10 @@ function startElevatorTransit(destBiome,warp,forced){
   ]),'creepy');
   nextUp(dest);
   const dangerDest=/KETER|APOLLYON/.test((LEVEL_META[dest]||{}).clazz||'');
-  let t=0,clock=performance.now(); const closeDur=.62,dur=.85,openStart=dur;   // the loading screen is the ride
+  let t=0,clock=performance.now(),roll=0; const closeDur=Gate.depart(),dur=closeDur+.95;   // the gate shuts, the shaft goes by, then the loading screen takes over
   const startFloor=game.floor;const boarded=elevatorInfo;
-  if(typeof setElevatorDoors==='function')setElevatorDoors(1); // fully open at boarding
-  AudioEngine.slide&&AudioEngine.slide();                       // doors begin to glide shut
-  let thunked=false;
   const iv=setInterval(()=>{
-    if(boarded!==elevatorInfo||game.state!=='transit'){clearInterval(iv);return}const now=performance.now();if(game.paused){clock=now;return} t+=Math.min(.45,(now-clock)/1000);clock=now;
-    // 1) doors slide fully CLOSED over closeDur (p:1 open -> 0 closed)
-    if(t<=closeDur&&typeof setElevatorDoors==='function')setElevatorDoors(Math.max(0,1-t/closeDur));
-    if(!thunked&&t>=closeDur){ thunked=true;
-      if(typeof setElevatorDoors==='function')setElevatorDoors(0);  // guarantee flush, no gap
-      AudioEngine.clank&&AudioEngine.clank(); }                     // seat thunk
+    if(boarded!==elevatorInfo||game.state!=='transit'){clearInterval(iv);return}const now=performance.now();if(game.paused){clock=now;return} const step=Math.min(.45,(now-clock)/1000);t+=step;clock=now;Gate.travel(step);
     // 2) travel: shake, light flicker, rolling floor counter on the screen
     if(Math.random()<.2){if(elevatorInfo.lamp)elevatorInfo.lamp.material=Math.random()<0.86?MAT.fixtureOn:MAT.fixtureOff;
     if(elevatorInfo.ceilLight)elevatorInfo.ceilLight.intensity=Math.random()<0.86?1.1:0.2;}
@@ -8695,14 +8673,13 @@ function startElevatorTransit(destBiome,warp,forced){
       if(Math.random()<0.03)AudioEngine.zap&&AudioEngine.zap();
     }
     shakeCam(dangerDest?0.3:(warp?0.26:0.18));
-    if(typeof setElevScreen==='function'&&t>closeDur){
+    if(typeof setElevScreen==='function'&&t>closeDur&&(roll-=step)<=0){roll=.07;
       if(warp&&Math.random()<0.3)setElevScreen('OVERRIDE');
       else{
-        const shown='B'+LEVEL_META[dest].lv;
+        const all=Object.values(LEVEL_META),shown='B'+(t<dur-.3?randPick(Math.random,all):LEVEL_META[dest]).lv;
         setElevScreen(shown);
       }
     }
-    if(safetyDoor){safetyDoor.target=0;safetyDoorUpdate(.05)}
     // free movement inside the cabin: updatePlayer runs during transit (see
     // tick); here we only keep the player inside the moving car's bounds
     player.x=clamp(player.x,px-1.55,px+1.55);
@@ -8716,13 +8693,11 @@ function startElevatorTransit(destBiome,warp,forced){
       // a fresh cabin builds a fresh panel — clear any damage from the last one
       game.panelDamage=0; game.panelBroken=false; game.panelEmergency=false; game.panelRepair=0;
       buildFloor(game.floor);
-      const e=elevatorInfo; player.x=e.x;player.z=e.z;player.yaw=e.angle;player.pitch=-.049;setElevatorDoors(0);gateArrive();  // arrive inside new cabin
+      const e=elevatorInfo; player.x=e.x;player.z=e.z;player.yaw=e.angle;player.pitch=-.049;gateArrive(true);  // arrive inside new cabin
       if(typeof setElevScreen==='function')setElevScreen('B'+LEVEL_META[game.biome].lv);
       }).then(()=>{const e=elevatorInfo;
-      // arrival: chime, then doors slide open (jam on dangerous floors)
-      AudioEngine.elevator(false); if(Mix.ready)Mix.play('ding',.45,.96);else AudioEngine.chime();
-      const jam=false;
-      animateArrivalDoors(jam);
+      // arrival: the shaft slows down outside the slit, then the chime (Gate.land)
+      AudioEngine.elevator(false);
       game.state='play';e.busy=false;Input.clearKeys();syncCamera(.1);
       // LEVEL EXIT FIX: the panel stays dead until the player has actually
       // stepped OUT of the cabin once — no instant round-trips, ever
@@ -8732,19 +8707,6 @@ function startElevatorTransit(destBiome,warp,forced){
     }
   },16);
 }
-// doors slide open on arrival; KETER/APOLLYON floors JAM partway with a screech
-function animateArrivalDoors(jam){const arrival=elevatorInfo;
-  AudioEngine.slide&&AudioEngine.slide();
-  let p=0; const iv=setInterval(()=>{
-    if(elevatorInfo!==arrival||game.state==="transit"){clearInterval(iv);return}p+=0.045;
-    let target=p;
-    if(jam&&p>0.45){ target=0.45+Math.sin(game.time*40)*0.03; // stutter/jam
-      if(p>0.7){ AudioEngine.clank&&AudioEngine.clank(); target=Math.min(1,0.45+(p-0.7)*1.2); } }
-    if(typeof setElevatorDoors==='function')setElevatorDoors(Math.min(1,target));
-    if(p>=1.3)clearInterval(iv);
-  },20);
-}
-
 // ---- ELEVATOR MENU (manual floor selection) ----
 // Grouped for readability: store floors -> liminal zones -> SCP levels -> the threshold.
 const ELEV_MENU_GROUPS=[
@@ -9214,7 +9176,7 @@ function restart(at){if(typeof Hold!=='undefined')Hold.combo=0;invUI.sel=null;ga
   if(typeof guideReset==='function')guideReset(!!game.startGuided);  // objectives + optional tutorial
   if(at)game.floor=LEVEL_META[at].minFloor||Math.max(2,FREIGHT.indexOf(at)+1);
   buildFloor(game.floor);
-  placePlayerAtSpawn();if(at){const e=elevatorInfo;player.x=e.x;player.z=e.z;player.yaw=e.angle;e.rearm=true;setElevatorDoors(0);gateArrive()}
+  placePlayerAtSpawn();if(at){const e=elevatorInfo;player.x=e.x;player.z=e.z;player.yaw=e.angle;e.rearm=true;gateArrive(true)}
   for(const e of enemies)if(dist2d(e.x,e.z,player.x,player.z)<16)relocate(e,player.x,player.z,18);   // nobody waits right on top of a new arrival
   if(typeof refreshCheatHUD==='function')refreshCheatHUD();
   el('grade')&&(el('grade').style.display='block');   // cinematic color grade on
@@ -9780,7 +9742,7 @@ function rotorFrame(dt){
 function clearInput(){Input.clearKeys();document.exitPointerLock?.()}
 function lockView(){if(!Input.mobile&&!game.paused&&game.state==='play'&&!Input.locked){try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}}
 function grabView(){if(!Input.mobile)try{el('cv').requestPointerLock?.()?.catch?.(()=>{})}catch{}}
-function clockIn(guided,floor){game.startFloor=floor;AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display=el('deathOverlay').style.display=el('winOverlay').style.display='none';game.startGuided=guided;grabView();return Load.run(floor||'RETAIL',()=>restart(floor)).then(()=>{if(floor&&floor!=='RETAIL')animateArrivalDoors();lockView()})}
+function clockIn(guided,floor){game.startFloor=floor;AudioEngine.init();AudioEngine.resume();el('menuOverlay').style.display=el('deathOverlay').style.display=el('winOverlay').style.display='none';game.startGuided=guided;grabView();return Load.run(floor||'RETAIL',()=>restart(floor)).then(()=>{if(floor&&floor!=='RETAIL')lockView()})}
 function armorySetup(){
  const v=Gallery;v.camera=new THREE.PerspectiveCamera(33,1,.02,18);
  const hub=v.hub=joint(null);let g=v.model=rotary();hub.add(g.g);g.g.position.z=.106;g.g.position.y=-.064;
