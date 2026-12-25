@@ -86,22 +86,4 @@ function lastRooftop(rng){
   kneelers(rng,[[23.5,-4.5],[24.4,4.2],[20.6,-3.4],[19.8,3.6],[16.5,-4.8],[17.2,5.2],[12.8,-3.6]].filter(([x,z])=>{const c=worldToCell(x,z);return grid[gi(...c)]===G_WALK}));
   const say=(t,x,z,w,h,ry,c)=>{const o=part(world,geo(new THREE.PlaneGeometry(w,h)),spray(t,c||'#d8cdbd',1024,384,170,x|0),x,.02,z);o.rotation.set(-Math.PI/2,0,ry)};say('THEY LANDED.\nTHEY SHOPPED.',-.2,0,9,3.4,-Math.PI/2);say('DO NOT LOOK EAST',9,-11,9,2.4,-Math.PI/2,'#a8201a');
 }
-// ---- the station ---------------------------------------------------------------
-function rotStation(rng){
-  const at=(m,x,y,z,w,h,ry)=>{const o=part(world,geo(new THREE.PlaneGeometry(w,h)),m,x,y,z);o.rotation.y=ry;return o};
-  const red='#a5201a',wht='#cfc7b4',grn='#4d8a52';
-  at(spray('IT RIDES TOO',red,900,260,150,2),-14.4,2.0,-12.015,4.6,1.35,0);at(spray('LAST STOP\nIS NOT A STOP',wht,900,420,150,5),5.9,1.75,-12.015,3.4,1.5,0);at(spray('AISLE 9 ↓',grn,900,300,170,7),-2.2,1.35,-12.01,2.4,.8,0);
-  at(spray('they announce\nyour name',wht,900,420,130,9),-14.97,1.7,3.2,3.4,1.6,Math.PI/2);at(spray('DON\'T BOARD',red,900,300,160,11),14.95,2.9,-4.4,3.8,1.25,-Math.PI/2);
-  const tally=geo(new THREE.MeshStandardMaterial({transparent:true,depthWrite:false,roughness:.8,map:graphic(512,512,(c,w,h)=>{const r=mulberry32(3);c.strokeStyle='#d6cfbd';c.lineWidth=5;c.lineCap='round';for(let j=0;j<7;j++)for(let i=0;i<7;i++){const x=24+i*68,y=30+j*66;for(let k=0;k<4;k++){c.beginPath();c.moveTo(x+k*11+r()*3,y+r()*4);c.lineTo(x+k*11+r()*3,y+38+r()*4);c.stroke()}c.beginPath();c.moveTo(x-5,y+34);c.lineTo(x+42,y+6);c.stroke()}})}));
-  at(tally,-14.97,1.6,-3.4,1.7,1.7,Math.PI/2);at(tally,14.95,1.5,4.2,1.7,1.7,-Math.PI/2);
-  const seat=k=>geo(new THREE.MeshBasicMaterial({map:graphic(512,344,(c,w,h)=>{const r=mulberry32(k),g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6b6a45');g.addColorStop(.5,'#3c3c28');g.addColorStop(1,'#0e0f0b');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#8d8c60';c.fillRect(40,18,w-80,7);for(const x of [90,250,410]){if(r()<.25)continue;const y=150+r()*26,q=r()*18-9;c.filter='blur(5px)';c.fillStyle='#070705';c.beginPath();c.ellipse(x+q,y,34,45,0,0,7);c.fill();c.beginPath();c.ellipse(x,y+175,88,140,0,0,7);c.fill();c.filter='none'}
-    for(let i=0;i<2600;i++){c.fillStyle=`rgba(${r()<.5?'8,8,6':'70,64,44'},${r()*.24})`;c.fillRect(r()*w,r()*h,1+r()*4,1+r()*12)}c.strokeStyle='#9a9a7c';for(let i=0;i<3;i++){c.lineWidth=1.3;const X=r()*w,Y=r()*h;for(let j=0;j<7;j++){c.beginPath();c.moveTo(X,Y);const a=r()*6.3,l=30+r()*90;c.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);c.stroke()}}})}));
-  const mats=[seat(3),seat(8)];for(const [x,z,ry,k] of [[-12.1-1.905,-13.5+1.525,0,0],[-12.1+1.905,-13.5+1.525,0,1],[2.1+3.81,-13.5+1.525,0,0]]){at(mats[k],x,2.097,z,1.5,1,ry)}
-  Doom.frame.push(()=>{const t=game.time;mats[0].color.setScalar((Math.sin(t*1.3)+Math.sin(t*3.1)>1.1?.08:.55)*(game.power==='OFF'?.05:1));mats[1].color.setScalar(.42+.05*Math.sin(t*17))});
-  world.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.map&&!mats.includes(o.material))o.material.color.setScalar(.34)});
-  for(const [x,z] of [[-22,-9.6],[24,9],[-9.4,9.8]]){const L=new THREE.PointLight(0xff4a1c,1.6,9,2);L.position.set(x,3.7,z);world.add(L);const b=egg(world,flat(0xff5a22),x,3.95,z,.09,.11,.09);b.material.color.multiplyScalar(4);rod(world,G.iron,[x,4.05,z],[x,4.95,z],.05,.05,10);Doom.frame.push(()=>{L.intensity=1.3+.5*Math.sin(game.time*2.4+x)})}
-  const cable=G.black;for(let i=0;i<26;i++){const x=rng()*70-35,z=(rng()<.5?-13.5:12.5)+(rng()-.5)*4,l=.8+rng()*2.2,q=rng()*6;line3(world,cable,[[x,4.9,z],[x+.05,4.9-l*.6,z+.05],[x+Math.cos(q)*.25,4.9-l,z+Math.sin(q)*.25]],.012,10,5)}
-  for(let i=0;i<7;i++){const s=rng()<.5?-1:1,z0=s<0?-13.5:12.5,z=z0+(rng()<.5?-1.9:1.9),rat=stockNeed('street_rat').clone();rat.scale.setScalar(1.75);let x=rng()*60-30,v=0,t=0,dir=1;world.add(rat);
-    Doom.frame.push(dt=>{t-=dt;const near=dist2d(player.x,player.z,x,z)<5;if(near&&v<1){v=3.4;dir=Math.sign(x-player.x)||1;t=2}else if(t<=0){t=.5+Math.random()*2.6;v=Math.random()<.5?0:1.1+Math.random();if(Math.random()<.35)dir=-dir}x+=dir*v*dt;if(Math.abs(x)>36){dir=-Math.sign(x)}rat.position.set(x,v?Math.abs(Math.sin(game.time*19))*.012:0,z);rat.rotation.y=dir>0?Math.PI/2:-Math.PI/2;rat.visible=dist2d(player.x,player.z,x,z)<24})}
-}
 function doomFrame(dt){for(const f of Doom.frame)f(dt)}

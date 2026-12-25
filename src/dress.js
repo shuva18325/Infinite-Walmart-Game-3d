@@ -28,7 +28,7 @@ function placeFlush(){
     for(const [,,q] of list)if(q)looseAdd(q.k,q.m,q.s,q.parts,q.cl)}
   Set3.items.clear();
 }
-const isFree=(x,z,r=1)=>{const [cx,cz]=worldToCell(x,z);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const i=cx+a,j=cz+b;if(i<1||j<1||i>86||j>62||grid[gi(i,j)]!==G_WALK||nearRooms(i,j))return false}return true};
+const isFree=(x,z,r=1)=>{const [cx,cz]=worldToCell(x,z);for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const i=cx+a,j=cz+b;if(i<1||j<1||i>86||j>62||grid[gi(i,j)]!==G_WALK||nearRooms(i,j)||Pit.at(...cellToWorld(i,j)))return false}return true};
 // ---- clusters: (x,z,rng,a) place things and claim the floor they stand on ------
 const CLUSTER={
   boxes(x,z,r,a){const n=3+(r()*5|0);for(let i=0;i<n;i++){const s=1+r()*.75,u=x+(r()-.5)*1.25,v=z+(r()-.5)*1.1;place('cardboard_box_01',u,0,v,{s,ry:r()*6.3});if(r()<.55)place('cardboard_box_01',u+(r()-.5)*.12,.34*s,v+(r()-.5)*.1,{s:s*.84,ry:r()*6.3})}obstacle(x,z,1.5,1.3)},

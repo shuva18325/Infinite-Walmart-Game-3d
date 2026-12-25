@@ -12,7 +12,7 @@ const Phys={w:null,list:[],loose:[],cells:new Map(),owner:new Map(),carts:[],goo
   reset(){this.list.length=this.loose.length=this.carts.length=0;this.cells.clear();this.owner.clear();this.goods=null;this.quiet=0;Grab.p=Grab.rag=null;player.carrying=null;
     const W=this.w=new CANNON.World({gravity:new CANNON.Vec3(0,-12,0),allowSleep:true});W.broadphase=new CANNON.SAPBroadphase(W);W.solver.iterations=9;W.defaultContactMaterial.friction=.42;W.defaultContactMaterial.restitution=.12;W.defaultContactMaterial.contactEquationStiffness=2e7;W.defaultContactMaterial.contactEquationRelaxation=4;
     this.wheel=new CANNON.Material('wheel');this.solid=new CANNON.Material('solid');W.addContactMaterial(new CANNON.ContactMaterial(this.wheel,this.solid,{friction:0,restitution:.18}));
-    const f=new CANNON.Body({mass:0,material:this.solid});f.addShape(new CANNON.Plane());f.quaternion.setFromEuler(-Math.PI/2,0,0);W.addBody(f)}};
+    const f=new CANNON.Body({mass:0,material:this.solid});f.addShape(new CANNON.Plane());f.quaternion.setFromEuler(-Math.PI/2,0,0);W.addBody(f);this.floor=f}};
 const _pm=new THREE.Matrix4(),_pi=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_pw=new THREE.Vector3(),_ps=new THREE.Vector3();
 // ---- registry ------------------------------------------------------------------
 function clusterOf(name,x,z,a){return {name,x,z,a:a||0,cells:[],items:[],open:false,free:!NAILED[name]}}

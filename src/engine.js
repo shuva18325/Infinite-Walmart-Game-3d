@@ -57,16 +57,23 @@ function surfMap(id,k){const key=id+k;if(surfTex[key])return texNeed(surfTex[key
 // o: m metres per repeat, tint, rough, bump, wet 0-1, grime 0-1, free (hide repeats), band [[y0,y1,colour,roughness]], refl (floors)
 function surf(id,o={}){
   const m=geo(new THREE.MeshStandardMaterial({color:o.tint??0xffffff,roughness:1,metalness:o.metal??0,map:surfMap(id,'c'),normalMap:surfMap(id,'n'),side:o.side??THREE.FrontSide}));
-  const bands=o.band||[];m.receiveShadow=true;m.defines={...m.defines,SCANNED:1};
+  const bands=o.band||[];m.receiveShadow=true;m.defines={...m.defines,SCANNED:1};if(o.arc)m.defines.ARCUV=1;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{sA:{value:new THREE.Vector4(1/(o.m||2),o.rough??1,o.bump??1,o.wet||0)},sB:{value:new THREE.Vector4(o.grime??.5,o.free?1:0,o.macro??.5,o.refl?1:0)},
       bandC:{value:bands.map(b=>new THREE.Color(b[2]))},bandY:{value:bands.map(b=>new THREE.Vector4(b[0],b[1],b[3]??-1,b[4]??.9))}});
-    s.vertexShader='varying vec3 sP,sN;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    s.vertexShader='varying vec3 sP,sN;\n#ifdef ARCUV\nattribute float arcV;varying float vArc;\n#endif\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec4 sw=vec4(transformed,1.);vec3 sn=objectNormal;
       #ifdef USE_INSTANCING
       sw=instanceMatrix*sw;sn=mat3(instanceMatrix)*(sn/vec3(dot(instanceMatrix[0],instanceMatrix[0]),dot(instanceMatrix[1],instanceMatrix[1]),dot(instanceMatrix[2],instanceMatrix[2])));
       #endif
-      sP=(modelMatrix*sw).xyz;sN=mat3(modelMatrix)*sn;`);
-    s.fragmentShader=`varying vec3 sP,sN;uniform sampler2D noiseT;uniform vec4 sA,sB;uniform float clock;
+      sP=(modelMatrix*sw).xyz;sN=mat3(modelMatrix)*sn;
+      #ifdef ARCUV
+      vArc=arcV;
+      #endif`);
+    s.fragmentShader=`varying vec3 sP,sN;
+      #ifdef ARCUV
+      varying float vArc;
+      #endif
+      uniform sampler2D noiseT;uniform vec4 sA,sB;uniform float clock;
       ${bands.length?`uniform vec3 bandC[${bands.length}];uniform vec4 bandY[${bands.length}];`:''}
       vec3 sT,sBt;vec2 sUV;vec4 sNrm;float sRough,sWet;
       `+s.fragmentShader.replace('#include <map_fragment>',`
@@ -74,6 +81,9 @@ function surf(id,o={}){
       if(an.y>.7){sUV=vec2(sP.x,-sP.z);sT=vec3(1.,0.,0.);sBt=vec3(0.,0.,-1.);if(gn.y<0.){sUV.y=-sUV.y;sBt=-sBt;}}
       else if(an.x>an.z){float q=sign(gn.x);sUV=vec2(-q*sP.z,sP.y);sT=vec3(0.,0.,-q);sBt=vec3(0.,1.,0.);}
       else {float q=sign(gn.z);sUV=vec2(q*sP.x,sP.y);sT=vec3(q,0.,0.);sBt=vec3(0.,1.,0.);}
+      #ifdef ARCUV
+      {float q=gn.z>0.?1.:-1.;sUV=vec2(q*sP.x,vArc);sT=vec3(q,0.,0.);sBt=cross(gn,sT);}
+      #endif
       vec4 nz=texture2D(noiseT,sUV*.043),nf=texture2D(noiseT,sUV*.31);
       vec2 uv0=sUV*sA.x;vec4 cc=texture2D(map,uv0);sNrm=texture2D(normalMap,uv0);
       if(sB.y>.5){float k=smoothstep(.42,.58,nz.b+(nf.g-.5)*.22);vec2 u1=vec2(-uv0.y,uv0.x)*.87+.37;vec4 c1=texture2D(map,u1),n1=texture2D(normalMap,u1);n1.xy=vec2(n1.y,1.-n1.x);cc=mix(cc,c1,k);sNrm=mix(sNrm,n1,k);}
@@ -148,7 +158,7 @@ const MOOD={
   COLD:[0xdff2ff,0xb5cfdf,0x9fb9c6,.020,1,.9],YELLOW_HALL:[0xfff3cf,0xe3cf9a,0x8d7f52,.018,.95,1.0],EMPLOYEE_MAZE:[0xe9f2ff,0xaebccb,0x39434e,.017,.8,.95],
   SEASONAL:[0xffd8c0,0xb58676,0x2c1713,.022,.7,.8],WRONG:[0xffe6dc,0xe0b9ab,0xb08d84,.021,1.05,1.05],CHECKOUTS:[0xe6fff4,0xc2d6cd,0x71877f,.018,.95,.95],
   FLOODED:[0xcfffe6,0x6f9282,0x172a24,.030,.68,.8],BACKWATER:[0xe8fffb,0xb9e2df,0x9fc9c6,.021,1.1,1.25],LV000:[0xfff0d4,0xcdbf9f,0x5e543f,.013,1,1.15],
-  LV020:[0xdfe6b4,0x9a9a72,0x1c2016,.024,1,1.35],LV100:[0xffeccb,0xb9c79c,0xa9b190,.020,1,1],HYPER:[0xfff4e6,0xd9dde2,0xaab4bd,.012,1.05,1.05],
+  LV020:[0xeef6de,0xaab39a,0x1d231c,.014,2.1,1.85],LV100:[0xffeccb,0xb9c79c,0xa9b190,.020,1,1],HYPER:[0xfff4e6,0xd9dde2,0xaab4bd,.012,1.05,1.05],
   LV234:[0xdcf4ff,0x7f98ab,0x18262f,.026,.7,.55],LV666:[0xff9a78,0xb0604c,0x2c0e0a,.030,.8,.95],LV12245:[0xffd59a,0xb8935f,0x3d2e1f,.016,.95,1],
   LV2000:[0xd5f1ff,0x7fa8ba,0x20323a,.025,.7,.65],LV404:[0xe6e0ff,0x77718f,0x131119,.034,.8,1.0],LV011:[0xd6f0ff,0xaacbdc,0xa7c3d0,.050,.95,1.05],
   LV045:[0xffa660,0xb86d42,0x3a1c0e,.024,.85,1],LV090:[0xd8b6ff,0x6c3f86,0x100818,.026,.42,.6],LV222:[0xffc6ad,0xa86a58,0x3b1b14,.026,.7,.65],
@@ -302,7 +312,7 @@ const BUILD={
   FLOODED:{f:['concrete',4,{free:1,refl:1,tint:0x8a9488}],w:['peelgreen',3.6,{grime:1}],c:['corrugated',2.4,{tint:0x6a746c,grime:1}]},
   BACKWATER:{f:['pool',2.4,{refl:1}],w:['pool',2.4,{grime:.45}],c:['pool',2.4,{grime:.2}],trim:0xbfd6d4},
   LV000:{f:['carpet',2,{grime:.6}],w:['plaster',3,{tint:0xe5d9bf,grime:.5}],c:['dropceil',1.22,{}],trim:0x4a4238},
-  LV020:{f:['concrete',3.6,{free:1,wet:.62,refl:1,tint:0x8d8c80,grime:1}],w:['subway',2.7,{grime:1.5}],c:['mould',5,{tint:0x84887a,grime:1}],trim:0x2c2a26},
+  LV020:{f:['slab',2.4,{wet:.68,refl:1,tint:0xb8b4a8,grime:1}],w:['subway',2.7,{grime:1.5}],c:['mould',5,{tint:0x84887a,grime:1}],trim:0x23302b},
   LV100:{f:['stone',3.2,{wet:.45,refl:1,grime:.9}],w:['redbrick',2.6,{grime:.8}],c:['deck',2.6,{}]},
   HYPER:{f:['marble',3.2,{refl:1,rough:.6,tint:0xe9ebef,grime:.1}],w:['plaster',3,{grime:.1}],c:['dropceil',1.22,{grime:.1}]},
   LV234:{f:['checker',2.8,{refl:1,rough:.7}],w:['steelblue',3,{tint:0x9fb0ba}],c:['deck',2.6,{tint:0x3a444b}]},

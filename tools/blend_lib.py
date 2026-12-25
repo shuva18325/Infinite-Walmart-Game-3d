@@ -35,7 +35,13 @@ class P:
             w=((pts[min(i+1,k-1)]-p).normalized()+(p-pts[max(i-1,0)]).normalized()).normalized(); u=(w.orthogonal() if up is None else up-w*up.dot(w)).normalized(); up=u; v=w.cross(u); vs+=[p+r*(math.cos(j*2*math.pi/n)*u+math.sin(j*2*math.pi/n)*v) for j in range(n)]
         s.add(vs,[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(k-1) for j in range(n)]+[tuple(range(n-1,-1,-1)),tuple(range((k-1)*n,k*n))],m)
     def bolt(s,p,d,r,m): p=Vector(p); d=Vector(d); s.cyl(p-d*.002,p+d*r*.9,r,m,6,r*.86)
-    def rivet(s,p,d,r,m): p=Vector(p); d=Vector(d); s.lathe(p,d,[(-.002,r),(r*.35,r*.9),(r*.7,r*.5)],m,8)
+    def rivet(s,p,d,r,m): p=Vector(p); d=Vector(d); s.dome(p,d,r,m)
+    def dome(s,p,d,r,m,n=6):                       # cheap rivet, open underneath
+        ax=Vector(d).normalized(); u=ax.orthogonal().normalized(); v=ax.cross(u); p=Vector(p); vs=[p+ax*h+q*(math.cos(i*2*math.pi/n)*u+math.sin(i*2*math.pi/n)*v) for h,q in((-.001,r),(r*.55,r*.62)) for i in range(n)]
+        s.add(vs,[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))],m)
+    def nut(s,a,b,r,m,n=6):                         # one-ended bolt head
+        a,b=Vector(a),Vector(b); w=(b-a).normalized(); u=w.orthogonal().normalized(); v=w.cross(u); vs=[c+r*(math.cos(i*2*math.pi/n)*u+math.sin(i*2*math.pi/n)*v) for c in(a,b) for i in range(n)]
+        s.add(vs,[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))],m)
     def sweep(s,prof,x0,x1,m):                     # profile (y,z) carried along x
         k=len(prof); s.add([(x,y,z) for x in(x0,x1) for y,z in prof],[(i,i+1,k+i+1,k+i) for i in range(k-1)],m)
     def sheet(s,x0,x1,z0,z1,y,m,hole=None):
@@ -171,3 +177,23 @@ def render(path,cam,look,fov=60,res=(1100,620),spp=24,sun=None):
     cy=cycles(); cy.samples=spp; cy.use_denoising=True; w=bpy.data.worlds.get('w') or bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.10,.11,.12,1); w.node_tree.nodes['Background'].inputs[1].default_value=.6
     c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); o.location=cam; o.rotation_euler=(Vector(look)-Vector(cam)).to_track_quat('-Z','Y').to_euler(); c.angle=math.radians(fov); c.clip_start=.02; sc.camera=o
     sc.render.resolution_x,sc.render.resolution_y=res; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.render.filepath=path; bpy.ops.render.render(write_still=True)
+
+def orient(o,C,away,special=None):
+    """open sheets have no inside: turn each connected piece to face the point C (or away from it).  UVs stay put"""
+    b=bmesh.new(); b.from_mesh(o.data); b.faces.ensure_lookup_table(); seen=set(); n=0; C=Vector(C)
+    for f in b.faces:
+        if f.index in seen: continue
+        st=[f]; comp=[]; seen.add(f.index)
+        while st:
+            q=st.pop(); comp.append(q)
+            for e in q.edges:
+                for g in e.link_faces:
+                    if g.index not in seen: seen.add(g.index); st.append(g)
+        if not any(len(e.link_faces)==1 for q in comp for e in q.edges): continue
+        # make the piece agree with itself first
+        bmesh.ops.recalc_face_normals(b,faces=comp)
+        c=(special and special(comp)) or C; t=sum(q.calc_area()*q.normal.dot(c-q.calc_center_median()) for q in comp)
+        if (t<0)!=bool(away):
+            for q in comp: q.normal_flip()
+            n+=1
+    b.to_mesh(o.data); b.free(); print(o.name,'turned',n,flush=True)
