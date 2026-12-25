@@ -6059,7 +6059,7 @@ function startElevatorTransit(destBiome,warp,forced){
   ]),'creepy');
   nextUp(dest);
   const dangerDest=/KETER|APOLLYON/.test((LEVEL_META[dest]||{}).clazz||'');
-  let t=0,clock=performance.now(),roll=0; const closeDur=Gate.depart(),dur=closeDur+.95;   // the gate shuts, the shaft goes by, then the loading screen takes over
+  let t=0,clock=performance.now(),roll=0; const closeDur=Gate.depart(),dur=closeDur+.8;   // the gate shuts, the shaft goes by, then the loading screen takes over
   const startFloor=game.floor;const boarded=elevatorInfo;
   const iv=setInterval(()=>{
     if(boarded!==elevatorInfo||game.state!=='transit'){clearInterval(iv);return}const now=performance.now();if(game.paused){clock=now;return} const step=Math.min(.45,(now-clock)/1000);t+=step;clock=now;Gate.travel(step);
