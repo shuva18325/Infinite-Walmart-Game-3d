@@ -4270,9 +4270,9 @@ function _nezerMats(){
 // Square black-tile chamber, black fog, ceiling vents, containment frame,
 // central reinforced black glass enclosure holding Nezer-01-A.
 function buildNezerRoom(rng){
-  // placement: mid-floor quadrant away from the service rooms
+  // against a side wall, out of the aisles, with the floor in front of its door kept clear
   const w=14,d=14;
-  const x0=18+((rng()*(GRID_W-40))|0), z0=16+((rng()*(GRID_D-34))|0);
+  const x0=rng()<.5?0:GRID_W-w, z0=32;for(let x=Math.max(1,x0);x<Math.min(GRID_W-1,x0+w);x++)for(let z=z0-5;z<z0+d+2;z++)grid[gi(x,z)]=G_WALK;
   for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++){
     if(x===x0||x===x0+w-1||z===z0||z===z0+d-1)grid[gi(x,z)]=G_WALL;
     else grid[gi(x,z)]=G_WALK;   // clear any shelving that generated inside
@@ -4282,7 +4282,7 @@ function buildNezerRoom(rng){
   // crates, loot, fixtures. The room replaces them wholesale. Architecture
   // (floor/ceiling/water, all origin-centered and huge) is size-guarded.
   const [wxa,wza]=cellToWorld(x0,z0), [wxb,wzb]=cellToWorld(x0+w-1,z0+d-1);
-  const rx0=Math.min(wxa,wxb)-0.5,rx1=Math.max(wxa,wxb)+0.5,rz0=Math.min(wza,wzb)-0.5,rz1=Math.max(wza,wzb)+0.5;
+  const rx0=Math.min(wxa,wxb)-0.5,rx1=Math.max(wxa,wxb)+0.5,rz0=Math.min(wza,wzb)-5.5,rz1=Math.max(wza,wzb)+2.5;   // the footprint, plus the approach
   const inR=(x,z)=>x>=rx0&&x<=rx1&&z>=rz0&&z<=rz1;
   const keep=new Set();
   enemies.forEach(e=>['mesh','g','group','detail','root'].forEach(k=>e[k]&&keep.add(e[k])));
@@ -4313,16 +4313,8 @@ function buildNezerRoom(rng){
     if(typeof it.x==='number'&&inR(it.x,it.z))interactables.splice(i,1); }
   const [cx,cz]=cellToWorld(x0+(w>>1),z0+(d>>1));
   for(const e of enemies)if(inR(e.x,e.z))relocate(e,cx,cz,14);nezerDress(cx,cz,w,d);
+  Phys.loose=Phys.loose.filter(p=>{const m=p.m.elements,hit=inR(m[12],m[14]);if(hit&&p.cl)p.cl.items=p.cl.items.filter(q=>q!==p);return !hit});
   const M=_nezerMats();
-  // own wall meshes (this room forms AFTER the floor's instanced wall pass —
-  // consistent with a structure that appears without authorization)
-  const wallGeoN=geo(new THREE.BoxGeometry(1,CFG.wallH,1));
-  for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++){
-    if(grid[gi(x,z)]!==G_WALL)continue;
-    if(x!==x0&&x!==x0+w-1&&z!==z0&&z!==z0+d-1)continue;
-    const [wx,wz]=cellToWorld(x,z);
-    const m=new THREE.Mesh(wallGeoN,M.frame); m.position.set(wx,CFG.wallH/2,wz); world.add(m);
-  }
   // black tile floor + ceiling sheet
   const fl=new THREE.Mesh(geo(new THREE.PlaneGeometry(w-1.6,d-1.6)),M.tile);
   fl.rotation.x=-Math.PI/2; fl.position.set(cx,0.03,cz); world.add(fl);
@@ -4382,8 +4374,8 @@ function buildNezerRoom(rng){
     room:{x0,z0,w,d,cx,cz,state:'DORMANT',stateT:20+rng()*40},
     ent:{g:entG,x:cx,z:cz,active:false,vibT:0,freed:false},
     glass:{hp:100,taps:0,tapT:0,cracks,panes,lid,cells,broken:false},
-    agitation:0,watchT:0,sparkT:0,
-  };
+    agitation:0,watchT:0,sparkT:0,door:nezerDoor([[x0+(w>>1),z0],[x0+(w>>1)+1,z0]],cx+.5,cz-7),
+  };nezerDoorFrame(0);
   subtitle('This room does not appear on the floor plan.','#a04ae8',4);
 }
 
@@ -4427,7 +4419,7 @@ function nezerBreach(){
 // per-frame Nezer logic
 function nezerUpdate(dt){
   if(!nezer)return;
-  const r=nezer.room, e=nezer.ent, g=nezer.glass;
+  const r=nezer.room, e=nezer.ent, g=nezer.glass;nezerDoorFrame(dt);nezerAlive(dt);
   // room state machine: Dormant <-> Chaotic, unpredictable
   r.stateT-=dt;
   if(r.stateT<=0){
@@ -4455,7 +4447,7 @@ function nezerUpdate(dt){
   if(!e.freed){
     // provocations
     if(nearRoom&&playerCanSee(e.x,e.z)){ nezer.watchT+=dt;      // extended observation
-      if(nezer.watchT>6){ nezer.watchT=0; nezer.agitation+=25;
+      if(nezer.watchT>10){ nezer.watchT=0; nezer.agitation+=25;
         subtitle('It is aware of the observation schedule.','#a04ae8',3); } }
     else nezer.watchT=Math.max(0,nezer.watchT-dt*0.5);
     for(let i=noiseEvents.length-1;i>=0;i--){ const n=noiseEvents[i];   // loud noises
@@ -4466,28 +4458,15 @@ function nezerUpdate(dt){
     if(nezer.agitation>=100)nezerActivate('agitation');
     // active-but-contained: lunging, limb distortion, vibration, breach attempts
     if(e.active){
-      e.vibT+=dt;
-      e.g.position.set(e.x+Math.sin(e.vibT*60)*0.05,Math.abs(Math.sin(e.vibT*8))*0.15,e.z+Math.cos(e.vibT*53)*0.05);
-      e.g.scale.y=1+Math.sin(e.vibT*23)*0.03;e.g.userData.pose(e.vibT,.55+.45*Math.abs(Math.sin(e.vibT*2.3)));   // limb distortion
-      e.g.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);
-      if(Math.random()<dt*0.5){ e.g.position.z+=0.3; AudioEngine.clank&&AudioEngine.clank(); } // lunge at glass
       g.hp-=dt*6;                                                       // breach attempts
       if(g.hp<60&&g.cracks[0].material.opacity<0.25)nezerFracture();
       if(g.hp<30&&g.cracks[0].material.opacity<0.55)nezerFracture();
       if(g.hp<=0)nezerBreach();
-    } else {
-      // motionless. exactly. But it faces you again every time you look away
-      const dx=e.x-player.x,dz=e.z-player.z,l=Math.hypot(dx,dz)||1;if((dx*Math.sin(player.yaw)+dz*Math.cos(player.yaw))/l<.35)e.g.rotation.y=Math.atan2(-dx,-dz);
-      e.g.position.set(e.x,0,e.z); e.g.scale.y=1;
     }
   } else {
     // BREACHED: fatal aggression. It does not path. It closes.
     const dx=player.x-e.x,dz=player.z-e.z,l=Math.hypot(dx,dz)||1;
     e.x+=dx/l*6.2*dt; e.z+=dz/l*6.2*dt;
-    e.vibT+=dt;
-    e.g.position.set(e.x+Math.sin(e.vibT*40)*0.06,Math.abs(Math.sin(e.vibT*10))*0.2,e.z);
-    e.g.rotation.y=Math.atan2(dx,dz);
-    e.g.scale.y=1+Math.sin(e.vibT*19)*0.05;e.g.userData.pose(e.vibT,1);
     addFear(dt*12);
     if(l<1.3&&!cheats.unseen)die('nezer');                                              // instant death
   }
