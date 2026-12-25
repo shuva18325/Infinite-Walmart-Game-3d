@@ -1512,7 +1512,7 @@ function buildElevatorRoom(rng){
   // A through exit in the lobby. Platform 020 opens directly onto the station itself.
   if(!metro&&!annex){
    const door=[[76,6],[76,7]];carveRoom(76,2,9,9,door);
-   const a=joint(world,31.96,0,-25);a.rotation.y=-Math.PI/2;entranceArch(a,'FREIGHT LIFT','L  /  STAFF ACCESS',true);
+   const a=joint(world,31.96,0,-25);a.rotation.y=-Math.PI/2;entranceArch(a,'FREIGHT LIFT','L  /  STAFF ACCESS',true,true);
   }
   const built=artElevatorCabin(cx,cz),angle=metro||annex?Math.PI:-Math.PI/2;built.cab.rotation.y=angle;
   elevatorInfo={x:cx,z:cz,busy:false,...built,angle,aperture:1};
@@ -7481,16 +7481,16 @@ function hazardTape(){
 function brushed(tint,rough=.43){
  return coat(tint,rough,.32,{map:Night.maps.metal_plate_02_diff,normalMap:Night.maps.metal_plate_02_nor_gl,normalScale:new THREE.Vector2(.2,.2),envMapIntensity:.54})
 }
-function entranceArch(p,a,b,yellow){
+function entranceArch(p,a,b,yellow,bare){             // bare: just the sign, the blast door brings its own frame
  const m=coat(0x2c383f),edge=coat(0xb8c0bc),light=flat(0xffdeb2),gold=coat(0xcb8131);
- for(let s of [-1,1]){
+ const up=bare?.42:0;if(!bare)for(let s of [-1,1]){
   block(p,m,s*1.16,1.91,0,.32,3.82,.3);block(p,gold,s*1.16,1.6,.162,.13,3.2,.04);
   rod(p,edge,[s*1.49,0,.25],[s*1.49,1.09,.25],.103,.099,14);
   for(let h of [.49,.85])rod(p,gold,[s*1.49,h,.25],[s*1.49,h+.14,.25],.106,.107);
   for(let i=0;i<10;i++)block(p,m,s*1.16,.2+.3*i,.18,.13,.086,.03).rotation.z=.5*s
  }
- rounds(p,m,0,3.43,0,4.44,1.14,.43,.11);block(p,light,0,2.9,.25,3.4,.051,.16);
- sign(p,stenciled(a,b,yellow?'#ffcc65':'#93f6dd','#0e1c24',4,true),0,3.43,.239,4.14,.911);union(p)
+ rounds(p,m,0,3.43+up,0,4.44,1.14,.43,.11);block(p,light,0,2.9+up,.25,3.4,.051,.16);
+ sign(p,stenciled(a,b,yellow?'#ffcc65':'#93f6dd','#0e1c24',4,true),0,3.43+up,.239,4.14,.911);union(p)
 }
 function plantRoom(x,z){
  const g=joint(world,x,0,z),main=joint(g),graph=coat(0x243437),lit=flat(0xacf3ed),red=coat(0xb53927),yellow=coat(0xe69928),steel=coat(0x74858a),tin=coat(0x9d9990),rubber=coat(0x0e1519),copper=coat(0x97502e),fuel=coat(0x194843),tape=hazardTape();
