@@ -19,7 +19,7 @@ punch the New shift card. To get one self-contained file instead:
 - `src/game.html` game logic and UI. `src/*.js` are inserted at the `@@INCLUDE@@` lines:
   `engine` (light, reflections, post), `people` (characters), `dress` (floor props),
   `hands`, `gear` (items and tools), `goods` (groceries), `places` (skies, metro, finale),
-  `motion` (weapon and hand animation), `physics` (loose props, carts, limp bodies; cannon-es), `table` (basket and workbench), `fire`, `clock` (the time clock main menu), `hub` (settings, cheats and game menu), `smooth` (loading screen, shader and texture streaming)
+  `motion` (weapon and hand animation), `physics` (loose props, carts, limp bodies; cannon-es), `table` (basket and workbench), `fire`, `clock` (the time clock main menu), `hub` (settings, cheats and game menu), `gate` (the lift safety gate), `nezer` (the Nezer class room), `smooth` (loading screen, shader and texture streaming)
 - `src/assets`, `src/blobs` packed scans, characters, sounds
 - `tools/build.py` builds `web/`. The other scripts in `tools/` convert the source scans
 - Credits and licences are listed in the game under Controls and credits
