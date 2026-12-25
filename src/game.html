@@ -1994,6 +1994,10 @@ class Enemy{
     const dx=tx-this.x, dz=tz-this.z, l=Math.hypot(dx,dz)||1;
     this.vx=dx/l*speed; this.vz=dz/l*speed;
   }
+  toSound(speed,dt){                               // Market Street: a sound from inside the train means walking round to its door
+    if(Pit.on&&dist2d(this.noiseX,this.noiseZ,player.x,player.z)<3&&!losClear(this.x,this.z,this.noiseX,this.noiseZ))this.followFlow(speed);
+    else this.seek(this.noiseX,this.noiseZ,speed,dt);
+  }
   followFlow(speed){
     if(this.type!=='manager'&&Lobby.quiet()){ this.state='WANDER'; this.wanderTick(0,speed*.4); return; }   // you are behind steel and silent: it has nothing to go on
     const [cx,cz]=worldToCell(this.x,this.z);
@@ -2110,7 +2114,7 @@ class Enemy{
       if(dist2d(this.x,this.z,this.noiseX,this.noiseZ)<1.4){ this.noiseMemT=-99; }
       // hunt the SOUND. if close to player and player noisy, flow-chase
       if(dist2d(this.x,this.z,player.x,player.z)<9&&Lobby.hears()>0.15){ this.followFlow(d.speed*1.15); }
-      else this.seek(this.noiseX,this.noiseZ,d.speed,dt);
+      else this.toSound(d.speed,dt);
     } else { this.state='WANDER'; this.wanderTick(dt,d.speed*0.4); }
   }
   brainRoller(dt,d){
